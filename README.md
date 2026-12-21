@@ -212,7 +212,7 @@ Volgens de standaard in `~/Code/_standards/SEO.md`.
 1. `site` in `astro.config.mjs` omzetten naar `https://narwalcreative.com` (canonical, sitemap, `llms.txt` en JSON-LD volgen vanzelf). Afwijking van de standaard: tot die tijd staat `site` op netlify.app, omdat op het domein nog de oude site draait.
 2. `SITE_URL` in `sanity.config.ts` omzetten en de Studio opnieuw deployen.
 3. Echte adres- en contactgegevens invullen in Site Settings → Footer.
-4. Vimeo-mp4's ("Direct URL", carrousel, projectkaarten) laden vóór toestemming: uploaden naar Sanity of achter toestemming zetten.
+4. Vimeo-mp4's ("Direct URL", carrousel, projectkaarten) laden vóór toestemming en zetten de cookie `__cf_bm`. Voorlopig bewust zo gelaten (december 2026); noem Vimeo in de privacyverklaring.
 5. Privacyverklaring plaatsen vóór Google Analytics aan gaat (inhoud: `_standards/CONSENT.md` §5).
 6. Redirects voor de oude URL's `/contact/` en `/2026/`.
 7. Controleren: `curl -sI https://narwalcreative.com/ | grep -i x-robots-tag` geeft niets terug.
