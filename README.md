@@ -190,8 +190,8 @@ curl -s -H "Cookie: sanity-preview=true" -H "Sec-Fetch-Dest: iframe" http://loca
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [Astro](https://astro.build) 5.15.1
-- **CMS**: [Sanity](https://www.sanity.io) 4.11.0
+- **Framework**: [Astro](https://astro.build) 5.18.2
+- **CMS**: [Sanity](https://www.sanity.io) 4.22.1
 - **Styling**: SCSS + Tailwind CSS
 - **Type Safety**: TypeScript
 - **Image Optimization**: @sanity/image-url
