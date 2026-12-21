@@ -577,6 +577,16 @@ const foregroundSlides = processedSlides.map((slide: any) => {
     background: none;
   }
 
+  /* De themaknop (DarkMode.astro) staat vast rechtsonder en komt tot 3.5rem hoog.
+     Tot deze breedte is de paginamarge te smal om ernaast te passen: tekst en
+     knoppen staan er dan samen boven. */
+  @media (max-width: 96rem) {
+    .slide-layout,
+    .controls {
+      padding-block-end: max(var(--space-s-xl), 4.5rem);
+    }
+  }
+
   .controls-wrapper {
     grid-column: page;
     display: flex;
