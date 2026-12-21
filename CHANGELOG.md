@@ -10,6 +10,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ## [Unreleased]
 
 ### Toegevoegd
+- Footer: kolommen zelf toevoegen, verwijderen, hernoemen en verslepen (Site Settings → Footer → Columns), met een vrije kolom voor tekst en links. Vervangt het veld *Newsletter title*
 - Studio: tabblad *Manual* met de handleiding voor de redactie (`docs/handleiding.md` en `docs/handleiding-general.md`), volgens `_standards/SANITY.md` §7
 - Site Settings → Analytics: optioneel Google Ads-ID (`AW-…`) naast Google Analytics. De cookiebanner krijgt dan een aparte keuze *Advertising* en vraagt iedereen opnieuw. Via Consent Mode krijgt Google de keuze door; zonder toestemming voor advertenties staan die signalen op `denied`.
 - SEO-basis volgens `_standards/SEO.md`: `/robots.txt`, `/sitemap.xml`, `/llms.txt` en JSON-LD (Organization, WebSite en CreativeWork per project). Voorbeeldgegevens uit de footer (adres, e-mail, telefoon) blijven uit JSON-LD en `llms.txt`.

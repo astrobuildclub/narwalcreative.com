@@ -1,10 +1,12 @@
 ---
-// Kop, nieuwsbrief en voorwaarden: Site Settings → Footer. Naam: General.
+// Kop, kolommen (titel en volgorde) en voorwaarden: Site Settings → Footer. Naam: General.
 // Adres, contact en socials: Organisation (ook voor JSON-LD). Wat leeg is, valt weg.
 import { stegaClean } from '@sanity/client/stega';
+import { PortableText } from 'astro-portabletext';
+import PortableTextLink from '../components/PortableTextLink.astro';
 import Widget from '../components/Widget.astro';
 import Newsletter from '../components/Newsletter.astro';
-import type { SanitySiteSettings } from '../sanity/types';
+import type { SanityFooterColumn, SanitySiteSettings } from '../sanity/types';
 
 interface Props {
   siteSettings: SanitySiteSettings;
@@ -18,6 +20,26 @@ const headline = footer?.headline?.split('\n') ?? [];
 const cityLine = [org?.postalCode, org?.city].filter(Boolean).join(' ');
 const address = [org?.street, cityLine, org?.country].filter(Boolean);
 const socials = (org?.socials ?? []).filter(({ url }) => url);
+
+const DEFAULT_COLUMNS: SanityFooterColumn[] = [
+  { _type: 'footerNewsletter', title: 'Join our Newsletter' },
+  { _type: 'footerAddress', title: 'Address' },
+  { _type: 'footerSocials', title: 'Socialize' },
+  { _type: 'footerContact', title: 'Get in touch' },
+];
+// Een kolom zonder inhoud valt weg, zodat er geen losse titel overblijft.
+const hasContent = ({ _type, text }: SanityFooterColumn) =>
+  ({
+    footerNewsletter: true,
+    footerAddress: address.length > 0,
+    footerSocials: socials.length > 0,
+    footerContact: Boolean(org?.phone || org?.email),
+    footerText: Boolean(text?.length),
+  })[_type];
+const columns = (
+  footer?.columns?.length ? footer.columns : DEFAULT_COLUMNS
+).filter(hasContent);
+
 const termsUrl = footer?.termsAndConditions?.asset?.url;
 ---
 
@@ -44,64 +66,62 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
   >
     <div class="grid grid-cols-1 gap-12 md:grid-cols-4 lg:gap-24">
       {
-        footer?.newsletterTitle && (
-          <Widget title={footer.newsletterTitle}>
-            <Newsletter />
-          </Widget>
-        )
-      }
-      {
-        address.length > 0 && (
-          <Widget title="Address">
-            <address>
+        columns.map(({ _type, title: heading, text }) => (
+          <Widget title={heading}>
+            {_type === 'footerNewsletter' && <Newsletter />}
+            {_type === 'footerAddress' && (
+              <address>
+                <ul role="list" class="list-none">
+                  <li>{title}</li>
+                  {address.map((line) => (
+                    <li>{line}</li>
+                  ))}
+                </ul>
+              </address>
+            )}
+            {_type === 'footerSocials' && (
               <ul role="list" class="list-none">
-                <li>{title}</li>
-                {address.map((line) => (
-                  <li>{line}</li>
+                {socials.map(({ label, url }) => (
+                  <li>
+                    <a
+                      href={stegaClean(url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {label}
+                    </a>
+                  </li>
                 ))}
               </ul>
-            </address>
+            )}
+            {_type === 'footerContact' && (
+              <ul role="list" class="list-none">
+                {org.phone && (
+                  <li>
+                    <a href={`tel:${link.phone?.replace(/\(0\)|[^\d+]/g, '')}`}>
+                      {org.phone}
+                    </a>
+                  </li>
+                )}
+                {org.email && (
+                  <li>
+                    <a href={`mailto:${link.email}?subject=Hello!`}>
+                      {org.email}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
+            {_type === 'footerText' && (
+              <div class="footer-text">
+                <PortableText
+                  value={text ?? []}
+                  components={{ mark: { link: PortableTextLink } }}
+                />
+              </div>
+            )}
           </Widget>
-        )
-      }
-      {
-        socials.length > 0 && (
-          <Widget title="Socialize">
-            <ul role="list" class="list-none">
-              {socials.map(({ label, url }) => (
-                <li>
-                  <a
-                    href={stegaClean(url)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Widget>
-        )
-      }
-      {
-        (org?.phone || org?.email) && (
-          <Widget title="Get in touch">
-            <ul role="list" class="list-none">
-              {org.phone && (
-                <li>
-                  <a href={`tel:${link.phone?.replace(/\(0\)|[^\d+]/g, '')}`}>
-                    {org.phone}
-                  </a>
-                </li>
-              )}
-              {org.email && (
-                <li>
-                  <a href={`mailto:${link.email}?subject=Hello!`}>{org.email}</a>
-                </li>
-              )}
-            </ul>
-          </Widget>
-        )
+        ))
       }
     </div>
     <div
@@ -165,6 +185,26 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
   }
 
   ul li a {
+    opacity: 0.9;
+    text-decoration: none;
+    color: var(--footer-link);
+  }
+
+  .footer-text {
+    font-size: var(--fs--3);
+    line-height: 150%;
+  }
+
+  .footer-text :global(p) {
+    margin-block: 0;
+    font-size: inherit;
+  }
+
+  .footer-text :global(p + p) {
+    margin-block-start: 0.75em;
+  }
+
+  .footer-text :global(a) {
     opacity: 0.9;
     text-decoration: none;
     color: var(--footer-link);

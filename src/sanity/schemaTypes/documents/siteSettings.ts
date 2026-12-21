@@ -1,5 +1,6 @@
 import { defineType, defineField, type StringRule } from 'sanity';
 import { CogIcon } from '@sanity/icons';
+import { footerColumns } from '../objects/footerColumns';
 import { ADS_ID, GA_ID } from '../../../lib/analytics';
 
 // Verplicht zodra de bijbehorende dienst is gekozen.
@@ -205,12 +206,7 @@ export default defineType({
           description: 'Press Enter for a new line.',
           rows: 2,
         }),
-        defineField({
-          name: 'newsletterTitle',
-          type: 'string',
-          title: 'Newsletter title',
-          description: 'Empty = no newsletter form.',
-        }),
+        footerColumns,
         defineField({
           name: 'termsAndConditions',
           type: 'file',

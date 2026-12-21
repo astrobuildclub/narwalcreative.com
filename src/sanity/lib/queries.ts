@@ -739,7 +739,25 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
   },
   footer {
     headline,
-    newsletterTitle,
+    columns[] {
+      _key,
+      _type,
+      title,
+      text[] {
+        ...,
+        markDefs[] {
+          ...,
+          link {
+            ...,
+            internalLink-> {
+              _type,
+              pageType,
+              "slug": slug.current
+            }
+          }
+        }
+      }
+    },
     termsAndConditions {
       asset-> {
         _id,
