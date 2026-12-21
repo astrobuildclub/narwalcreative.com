@@ -8,7 +8,7 @@ import { stegaClean } from '@sanity/client/stega';
 const MAX_DESCRIPTION = 160;
 
 export function getSiteName(settings: SanitySiteSettings): string {
-  return settings.openGraphSiteName || settings.title;
+  return settings.title;
 }
 
 /** Eén regel platte tekst van maximaal 160 tekens, afgebroken op een woord. */
@@ -114,41 +114,13 @@ export function getSeoData(
   };
 }
 
-// Voorbeeldwaarden die nog in Site Settings → Footer staan. Die horen niet als
-// feit in JSON-LD of llms.txt. Mag weg zodra de echte gegevens zijn ingevuld.
-const PLACEHOLDERS = ['Address', 'City', 'info@mail.com', '+31612345678'];
-
-function real(value?: string): string | undefined {
-  const clean = value?.trim();
-  return clean && !PLACEHOLDERS.includes(clean) ? clean : undefined;
-}
-
-/** Contactgegevens uit de footer, zonder voorbeeldwaarden. */
-export function getContact(rawSettings: SanitySiteSettings) {
-  const { footer } = stegaClean(rawSettings);
-  const { street, city, country } = footer?.address ?? {};
-  return {
-    email: real(footer?.contact?.email),
-    phone: real(footer?.contact?.phone),
-    address: real(city)
-      ? { street: real(street), city: real(city), country }
-      : undefined,
-    // https://instagram.com/ zonder profielnaam zegt niets over de organisatie
-    sameAs: Object.values(footer?.social ?? {}).filter(
-      (url): url is string =>
-        typeof url === 'string' &&
-        URL.canParse(url) &&
-        new URL(url).pathname !== '/',
-    ),
-  };
-}
-
 const entityId = (site: URL) => new URL('/#entity', site).href;
 
 /** Wie staat er achter de site. */
 export function entityJsonLd(rawSettings: SanitySiteSettings, site: URL) {
   const settings = stegaClean(rawSettings);
-  const { email, phone, address, sameAs } = getContact(settings);
+  const org = settings.organisation ?? {};
+  const sameAs = (org.socials ?? []).map(({ url }) => url).filter(Boolean);
   const logo = (settings.logo?.asset as any)?.url;
 
   return {
@@ -159,16 +131,25 @@ export function entityJsonLd(rawSettings: SanitySiteSettings, site: URL) {
     url: site.href,
     ...(settings.description && { description: settings.description }),
     ...(logo && { logo }),
-    ...(email && { email }),
-    ...(phone && { telephone: phone }),
-    ...(address && {
+    ...(org.email && { email: org.email }),
+    ...(org.phone && { telephone: org.phone }),
+    ...(org.city && {
       address: {
         '@type': 'PostalAddress',
-        ...(address.street && { streetAddress: address.street }),
-        addressLocality: address.city,
-        ...(address.country && { addressCountry: address.country }),
+        ...(org.street && { streetAddress: org.street }),
+        ...(org.postalCode && { postalCode: org.postalCode }),
+        addressLocality: org.city,
+        ...(org.country && { addressCountry: org.country }),
       },
     }),
+    ...(org.kvk && {
+      identifier: {
+        '@type': 'PropertyValue',
+        propertyID: 'KvK',
+        value: org.kvk,
+      },
+    }),
+    ...(org.vat && { vatID: org.vat }),
     ...(sameAs.length > 0 && { sameAs }),
   };
 }

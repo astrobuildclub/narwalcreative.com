@@ -1,13 +1,10 @@
 ---
-import { getSiteSettings } from '../lib/sanity'; // Nieuwe import
+import type { SanitySiteSettings } from '../sanity/types';
 
-// Test de nieuwe functie
-const siteSettings = await getSiteSettings();
-
-// DEBUG: Log site settings data
-// if (import.meta.env.DEV) {
-//   console.log('🧭 SiteNavigation received siteSettings via sanity.ts:', JSON.stringify(siteSettings, null, 2));
-// }
+interface Props {
+  siteSettings: SanitySiteSettings;
+}
+const { siteSettings } = Astro.props;
 
 // Verwerk navigation data
 const menuItems = siteSettings?.navigation?.menuItems || [];

@@ -5,6 +5,7 @@ import { schemaTypes } from './src/sanity/schemaTypes';
 import { presentationTool } from 'sanity/presentation';
 import { resolve } from './src/sanity/lib/resolve';
 import { structure } from './src/sanity/deskStructure';
+import { singletonActions, withoutSingletons } from './src/sanity/lib/singletons';
 // plug-ins
 import { linkField } from 'sanity-plugin-link-field';
 import seofields from 'sanity-plugin-seofields';
@@ -84,5 +85,9 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
+    templates: withoutSingletons,
+  },
+  document: {
+    actions: singletonActions,
   },
 });
