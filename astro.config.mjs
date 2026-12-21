@@ -3,7 +3,6 @@ import { defineConfig } from 'astro/config';
 
 import sanity from '@sanity/astro';
 import react from '@astrojs/react';
-import tailwind from '@astrojs/tailwind';
 import netlify from '@astrojs/netlify';
 
 import { loadEnv } from 'vite';
@@ -37,9 +36,6 @@ export default defineConfig({
       },
     }),
     react(),
-    tailwind({
-      applyBaseStyles: false,
-    }),
   ],
 
   vite: {
