@@ -45,9 +45,9 @@ export const footerColumns = defineField({
   type: 'array',
   title: 'Columns',
   description:
-    'Drag to change the order. A column without details is left out. Empty list = newsletter, address, social media and contact.',
+    'Drag to change the order. The newsletter always gets its own row below the columns. A column without details is left out. Empty list = newsletter, address, social media and contact.',
   of: [
-    column('footerNewsletter', 'Newsletter', 'Sign-up form', EnvelopeIcon, 'Join our Newsletter'),
+    column('footerNewsletter', 'Newsletter', 'Sign-up form, on its own row below the columns', EnvelopeIcon, 'Join our Newsletter'),
     column('footerAddress', 'Address', 'Address from Organisation', PinIcon, 'Address'),
     column('footerSocials', 'Social media', 'Social media from Organisation', UsersIcon, 'Socialize'),
     column('footerContact', 'Contact', 'Phone and email from Organisation', MobileDeviceIcon, 'Get in touch'),
@@ -107,6 +107,6 @@ export const footerColumns = defineField({
         'Newsletter, address, social media and contact can each be used once.'
       );
     }),
-    Rule.max(4).warning('More than 4 columns continue on a second row.'),
+    Rule.max(5).warning('More than 4 columns next to the newsletter get narrow or continue on a second row.'),
   ],
 });
