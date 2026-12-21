@@ -153,7 +153,7 @@ Blocks kunnen deze sizes gebruiken voor responsieve, flexibele layouts.
 
 ## 🔄 Navigatie & Page Transitions
 
-De site gebruikt **Astro's `ClientRouter`** (`astro:transitions`, zie `src/components/SiteMeta.astro`) als navigatiemechanisme: een same-document implementatie van de browser View Transitions API met een JS-router. Bij een interne link-klik fetcht de router de nieuwe pagina, swapt de DOM binnen een `document.startViewTransition()`, en valt op browsers zonder View Transitions-support terug op een gewone, ongeanimeerde DOM-swap (`fallback="swap"` — geen animatie, wel altijd een werkende pagina). Dit is bewust géén native *cross-document* view transition (`@view-transition { navigation: auto }`): die werkt alleen in Chromium, zonder polyfill, en zou de bestaande prefetching en persisted elements (zie hieronder) kosten zonder visueel iets toe te voegen.
+Elke interne link loopt via **Astro's `ClientRouter`** (`src/components/SiteMeta.astro`) met daarop [Interlude](https://github.com/codrops/interlude) (MIT, commit `3f1a9ce`): een vlak schuift over de pagina, daaronder wisselt de inhoud, en het vlak schuift weer weg. Bij terug loopt alles andersom. Volgens `~/Code/_standards/TRANSITIONS.md` §7.
 
 **Belangrijkste onderdelen:**
 
@@ -161,17 +161,17 @@ De site gebruikt **Astro's `ClientRouter`** (`astro:transitions`, zie `src/compo
 | --- | --- | --- |
 | Router | `src/components/SiteMeta.astro` | `<ClientRouter fallback="swap" />`, site-wide via `DefaultLayout.astro` |
 | Prefetch | `astro.config.mjs` | `viewport`-strategie: links prefetchen zodra ze in beeld scrollen, zodat swaps meestal instant aanvoelen |
-| Voortgangsbalk + hooks | `src/components/PageProgress.astro` + `src/lib/page-transitions.ts` | Dunne balk bovenin, pas na 150 ms (snelle navigaties tonen niets). Biedt `onLeave`/`onEnter` voor een eventuele GSAP-transitie en vuurt `page:transition-end`. Volgens `~/Code/_standards/TRANSITIONS.md` |
-| Crossfade | `src/layouts/DefaultLayout.astro` (`::view-transition-old/new(page-main)`) | Named view transition op `.page-stack[data-page]`, de enige transitie. Canonieke plek voor deze CSS (niet dupliceren in `global.css`) |
+| Transitie | `src/transitions/curtain-narwal.ts` | Duur, easing en beweging. Menu, inhoud en footer drijven mee. Kleur: `--interlude-color` in `DefaultLayout.astro` |
+| Engine + laag | `src/lib/interlude/`, `src/components/Interlude.astro` | Niet aanpassen: `_standards/scripts/add-interlude.sh` overschrijft ze. Instellingen in `src/interlude.config.ts` |
 | Intro (eerste load) | `src/components/Intro.astro` | 1× per sessie, ±1,2 s, puur CSS. Zonder JS, bij reduced motion en in de Presentation tool geen intro. Vuurt `intro:leave` als de overlay begint te faden |
 | Thema | `src/components/ThemeScript.astro` + `src/components/DarkMode.astro` | Zet `data-theme` vóór de eerste paint en opnieuw op `astro:after-swap` |
-| Smooth scroll | `src/lib/lenis.ts` | Eén Lenis-instantie; `stop()` op `astro:before-preparation`, `start()` op `astro:page-load` |
-| Content reveal | `src/lib/reveal-on-view.ts` + `global.css` (`.fade-on-view`, `.stagger-on-view-item`, `.reveal-on-view`) | IntersectionObserver-gedreven fade/slide-in. Wat bij binnenkomst al in beeld is, onthult via `whenPageReady()` (`src/lib/gsap-inview.ts`): na `page:transition-end` of `intro:leave` |
+| Smooth scroll | `src/lib/lenis.ts` | Eén Lenis-instantie; `stop()` op `interlude:leave`, `start()` op `interlude:idle` |
+| Content reveal | `src/lib/reveal-on-view.ts` + `global.css` (`.fade-on-view`, `.stagger-on-view-item`, `.reveal-on-view`) | IntersectionObserver-gedreven fade/slide-in. Wat bij binnenkomst al in beeld is, onthult via `whenPageReady()` (`src/lib/gsap-inview.ts`): na `interlude:enter` of `intro:leave` |
 | Project thumbs | `src/components/ProjectCard.astro` (`data-reveal-children`) | Gebruikt hetzelfde reveal-systeem als hierboven |
 
-**Volgorde bij een klik:** Lenis stopt → (na 150 ms) balk → DOM-swap + crossfade → `astro:page-load` → `page:transition-end` → content boven de vouw onthult. Geen timers die op elkaar wachten.
+**Volgorde bij een klik:** `interlude:leave` (Lenis stopt, vlak schuift dicht, pagina wordt opgehaald) → `interlude:covered` → DOM-swap → `interlude:enter` (vlak schuift weg, content boven de vouw onthult) → `interlude:idle` (Lenis start).
 
-**Toegankelijkheid:** crossfade, balk, intro en reveals respecteren `prefers-reduced-motion: reduce` en tonen content dan direct. De ingebouwde route-announcer van `ClientRouter` blijft ongemoeid voor screenreader-gebruikers; de balk is `aria-hidden`.
+**Toegankelijkheid:** bij `prefers-reduced-motion: reduce` wisselt de pagina direct, zonder vlak. Tijdens de transitie is de pagina `inert`; daarna gaat de focus naar `<main>`. De route-announcer van `ClientRouter` blijft werken.
 
 ## ✏️ Visual Editing (live preview)
 

@@ -1,3 +1,6 @@
+import gsap from 'gsap';
+import type {} from './interlude';
+
 export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -10,22 +13,27 @@ export function isInInitialView(el: Element) {
 
 /**
  * Voer `fn` uit zodra de pagina klaar is om te tonen:
- * - tijdens een ClientRouter-navigatie (`data-navigating` op <html>, gezet door
- *   page-transitions.ts) pas na `page:transition-end`;
+ * - ligt het vlak van Interlude nog over de pagina, dan bij `interlude:enter`
+ *   plus de `entrance` van de transitie (het vlak is dan aan het wegschuiven);
  * - tijdens de intro bij de eerste load (`data-intro=""`, Intro.astro) pas
  *   wanneer de overlay begint weg te faden (`intro:leave`).
  * Zo onthult content boven de vouw niet al achter de transitie of de intro.
  */
 export function whenPageReady(fn: () => void) {
-  const root = document.documentElement;
-  const waitFor = root.hasAttribute('data-navigating')
-    ? 'page:transition-end'
-    : root.getAttribute('data-intro') === ''
-      ? 'intro:leave'
-      : null;
+  const layer = document.querySelector<HTMLElement>('[data-interlude]');
+  const state = layer?.dataset.state;
 
-  if (waitFor) document.addEventListener(waitFor, () => fn(), { once: true });
-  else fn();
+  if (state === 'covered' || state === 'leaving') {
+    document.addEventListener(
+      'interlude:enter',
+      ({ detail }) => gsap.delayedCall(detail.entrance || 0, fn),
+      { once: true },
+    );
+  } else if (document.documentElement.getAttribute('data-intro') === '') {
+    document.addEventListener('intro:leave', () => fn(), { once: true });
+  } else {
+    fn();
+  }
 }
 
 export function createInViewController() {

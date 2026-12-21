@@ -6,7 +6,7 @@
 
   Init op `astro:page-load` (en DOMContentLoaded bij de eerste load, want Astro
   vuurt de eerste page-load pas na window.load). Wat bij init al in beeld staat,
-  onthult via whenPageReady(): bij een navigatie pas na `page:transition-end`.
+  onthult via whenPageReady(): bij een navigatie pas als het vlak van Interlude wegschuift.
   Observers worden opgeruimd op `astro:before-swap`.
 */
 import { isInInitialView, prefersReducedMotion, whenPageReady } from './gsap-inview';

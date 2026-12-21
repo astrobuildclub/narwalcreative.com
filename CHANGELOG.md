@@ -19,6 +19,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Paginatransities met Interlude (`curtain-narwal`): een vlak schuift over de pagina, menu en footer drijven mee, terug speelt andersom. Vervangt de crossfade en de voortgangsbalk (`PageProgress`, `page-transitions.ts`)
 - Astro 5 → 7 (Vite 8, `@astrojs/netlify` 8, `@astrojs/react` 7, `@sanity/astro` 3.6). Tailwind 3 loopt via `postcss.config.mjs`, omdat `@astrojs/tailwind` Astro 6 en hoger niet ondersteunt. `SANITY_API_READ_TOKEN` wordt met `getSecret()` gelezen, zodat de waarde niet in de serverbuild komt
 - Footer volledig uit Site Settings: naam, adres, contact, KvK, btw en socials staan nog op één plek (*Organisation*) en voeden ook JSON-LD en `/llms.txt`. Kop en nieuwsbrieftitel zijn bewerkbaar en lege onderdelen vallen weg. Dubbele velden `url` en `openGraphSiteName` verwijderd.
 - Studio: Site Settings is een singleton en opent direct. Volgorde: Projects en Pages, de overige types, dan Site Settings, gescheiden door lijnen. Projects heeft een mapicoon.

@@ -1,7 +1,7 @@
 ---
 /*
   Intro bij de eerste load, volgens _standards/TRANSITIONS.md §5.
-  Direct na <PageProgress /> in DefaultLayout; niet in de Presentation tool.
+  Na <Interlude /> in DefaultLayout; niet in de Presentation tool.
 
   - Standaard display: none. Het inline-script zet `data-intro` op <html> alleen
     bij de eerste pageview van de sessie (sessionStorage) en niet bij reduced motion.
@@ -11,8 +11,8 @@
   - Bij de start van de fade-out zet het script data-intro="leaving" en vuurt
     `intro:leave`: whenPageReady() (gsap-inview.ts) laat reveals boven de vouw
     daarop wachten. Na de fade-out gaat het attribuut weg.
-  - Geen onEnter-hook: een hook in page-transitions.ts schakelt de CSS view
-    transition uit, en de eerste astro:page-load komt pas na window.load.
+  - Los van Interlude (`revealOnLoad: false`): die wacht op media en zou de eerste
+    paint vertragen.
 */
 ---
 

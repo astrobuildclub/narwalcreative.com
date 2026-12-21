@@ -1,16 +1,14 @@
 /*
   Lenis smooth scroll, gekoppeld aan de GSAP-ticker en ScrollTrigger.
 
-  Eén instantie voor de hele ClientRouter-levensduur (zie _standards/TRANSITIONS.md §4):
-  - astro:before-preparation → stop(): geen scroll-inertie tijdens het wisselen.
-  - astro:page-load          → start() + resize() + ScrollTrigger.refresh().
-  De scrollpositie zet Astro zelf (boven bij vooruit, hersteld bij terug); Lenis
-  neemt die over via zijn native scroll-listener, dus geen eigen scrollTo hier.
+  Eén instantie voor de hele ClientRouter-levensduur (zie _standards/TRANSITIONS.md §7):
+  - interlude:leave  → stop(): geen scroll-inertie onder het vlak.
+  - astro:after-swap → scrollpositie van de router overnemen (boven, of hersteld bij terug).
+  - interlude:idle   → start() + ScrollTrigger.refresh(). Pas dan, want tijdens de
+    transitie staat de pagina verschoven en zou ScrollTrigger verkeerd meten.
 
-  Bewust géén onLeave-hook uit page-transitions.ts: elke hook schakelt de CSS
-  view transition uit. En géén autoToggle: die werkt via inline overflow en
-  classes op <html>, en Astro vervangt de attributen van <html> bij elke swap.
-  stop()/start() zetten de lenis-classes zelf terug.
+  Geen autoToggle: die werkt via inline overflow en classes op <html>, en Astro
+  vervangt de attributen van <html> bij elke swap.
 */
 import Lenis from 'lenis';
 import gsap from 'gsap';
@@ -36,15 +34,22 @@ window.__lenis = lenis;
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((time) => lenis.raf(time * 1000));
 
-document.addEventListener('astro:before-preparation', () => lenis.stop());
-document.addEventListener('astro:page-load', () => {
-  lenis.start();
-  // Na de swap is de pagina-hoogte anders; wacht één frame op de layout.
-  requestAnimationFrame(() => {
-    lenis.resize();
-    ScrollTrigger.refresh();
-  });
+const refresh = () => {
+  lenis.resize();
+  ScrollTrigger.refresh();
+};
+
+document.addEventListener('interlude:leave', () => lenis.stop());
+document.addEventListener('astro:after-swap', () => {
+  lenis.resize();
+  lenis.scrollTo(window.scrollY, { immediate: true, force: true });
 });
+document.addEventListener('interlude:idle', () => {
+  lenis.start();
+  refresh();
+});
+// Eerste load: de hoogte klopt pas als alle afbeeldingen er zijn.
+window.addEventListener('load', refresh, { once: true });
 
 export function getLenis() {
   return lenis;
