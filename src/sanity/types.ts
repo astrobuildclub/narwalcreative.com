@@ -354,6 +354,13 @@ export interface SanitySiteSettings {
     headline?: string;
     /** Leeg = de standaardkolommen in SiteFooter.astro */
     columns?: SanityFooterColumn[] | null;
+    logos?: Array<{
+      _key: string;
+      name?: string;
+      url?: string;
+      src?: string;
+      ratio?: number;
+    }> | null;
     termsAndConditions?: {
       asset?: {
         _id: string;

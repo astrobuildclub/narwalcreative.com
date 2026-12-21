@@ -764,6 +764,13 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
         }
       }
     },
+    logos[] {
+      _key,
+      name,
+      url,
+      "src": image.asset->url,
+      "ratio": image.asset->metadata.dimensions.aspectRatio
+    },
     termsAndConditions {
       asset-> {
         _id,

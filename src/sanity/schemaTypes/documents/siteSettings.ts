@@ -1,6 +1,7 @@
 import { defineType, defineField, type StringRule } from 'sanity';
 import { CogIcon } from '@sanity/icons';
 import { footerColumns } from '../objects/footerColumns';
+import { footerLogos } from '../objects/footerLogos';
 import { ADS_ID, GA_ID } from '../../../lib/analytics';
 
 // Verplicht zodra de bijbehorende dienst is gekozen.
@@ -207,6 +208,7 @@ export default defineType({
           rows: 2,
         }),
         footerColumns,
+        footerLogos,
         defineField({
           name: 'termsAndConditions',
           type: 'file',

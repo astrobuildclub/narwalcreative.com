@@ -6,6 +6,7 @@ import { PortableText } from 'astro-portabletext';
 import PortableTextLink from '../components/PortableTextLink.astro';
 import Widget from '../components/Widget.astro';
 import Newsletter from '../components/Newsletter.astro';
+import { svgDataUri } from '../lib/svg-data-uri';
 import type { SanityFooterColumn, SanitySiteSettings } from '../sanity/types';
 
 interface Props {
@@ -40,6 +41,14 @@ const columns = (
   footer?.columns?.length ? footer.columns : DEFAULT_COLUMNS
 ).filter(hasContent);
 
+const logos = (
+  await Promise.all(
+    (stegaClean(footer?.logos) ?? []).map(async (logo) => ({
+      ...logo,
+      mask: logo.src && (await svgDataUri(logo.src)),
+    })),
+  )
+).filter(({ mask }) => mask);
 const termsUrl = footer?.termsAndConditions?.asset?.url;
 ---
 
@@ -64,7 +73,14 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
   <div
     class="page footer__widgets flex flex-1 flex-col justify-end gap-[var(--space-l)]"
   >
-    <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 xl:gap-24">
+    <div
+      class:list={[
+        'grid grid-cols-1 gap-12 md:grid-cols-2',
+        logos.length
+          ? 'lg:grid-cols-3 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]'
+          : 'lg:grid-cols-4 xl:gap-24',
+      ]}
+    >
       {
         columns.map(({ _type, title: heading, text }) => (
           <Widget title={heading}>
@@ -122,6 +138,30 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
             )}
           </Widget>
         ))
+      }
+      {
+        logos.length > 0 && (
+          <ul role="list" class="footer-logos list-none">
+            {logos.map(({ name, url, mask, ratio }) => {
+              const Tag = url ? 'a' : 'span';
+              const attrs = url
+                ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
+                : {};
+              return (
+                <li>
+                  <Tag class="footer-logo" {...attrs}>
+                    <span
+                      class="footer-logo__mark"
+                      role="img"
+                      aria-label={name}
+                      style={`--logo: url("${mask}"); aspect-ratio: ${ratio || 1};`}
+                    />
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+        )
       }
     </div>
     <div
@@ -182,7 +222,7 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
   .footer__widgets ul,
   .footer-text {
     max-width: 45ch;
-    font-size: var(--fs--1);
+    font-size: max(var(--fs--1), 1rem);
     font-weight: 400;
     line-height: 133%;
     text-wrap: pretty;
@@ -213,8 +253,35 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
     text-underline-offset: 20%;
   }
 
+  .footer__widgets .footer-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: var(--space-m);
+    max-width: none;
+  }
+
+  .footer-logo {
+    display: block;
+  }
+
+  /* Het logo als masker over de tekstkleur: één bestand werkt in licht en donker */
+  .footer-logo__mark {
+    display: block;
+    block-size: 3.5rem;
+    background: var(--footer-text);
+    mask: var(--logo) center / contain no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .footer-logo__mark {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
   footer .legal {
-    font-size: var(--fs--3);
+    font-size: max(var(--fs--2), 0.875rem);
     /* Ruimte voor de vaste themaknop rechtsonder */
     padding-inline-end: 4rem;
   }
