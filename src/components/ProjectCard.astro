@@ -323,6 +323,11 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
     padding-top: 1.5rem;
   }
 
+  /* Komt bovenop de gap: 1,5x de ruimte tussen klantnaam en titel */
+  .project-card .project-meta .tag-group {
+    margin-block-start: calc(var(--space-3xs) / 2);
+  }
+
   .project-client {
     font-size: var(--fs--1);
     font-weight: 500;
