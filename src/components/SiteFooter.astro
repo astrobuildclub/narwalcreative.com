@@ -6,6 +6,7 @@ import { PortableText } from 'astro-portabletext';
 import PortableTextLink from '../components/PortableTextLink.astro';
 import Widget from '../components/Widget.astro';
 import Newsletter from '../components/Newsletter.astro';
+import { resolveHref } from '../lib/resolveHref';
 import { svgDataUri } from '../lib/svg-data-uri';
 import type { SanityFooterColumn, SanitySiteSettings } from '../sanity/types';
 
@@ -54,8 +55,10 @@ const logos = (
     })),
   )
 ).filter(({ mask }) => mask);
+// Voorwaarden: de pagina als die er is, anders de pdf in een nieuw tabblad
+const termsPage = resolveHref(stegaClean(footer?.termsPage));
+const termsUrl = termsPage ?? footer?.termsAndConditions?.asset?.url;
 const columnCount = Math.min(columns.length + (logos.length ? 1 : 0), 5);
-const termsUrl = footer?.termsAndConditions?.asset?.url;
 ---
 
 <footer class="page-layout flex flex-col">
@@ -180,7 +183,13 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
       {org?.vat && <p>VAT {org.vat}</p>}
       {
         termsUrl && (
-          <a href={termsUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            href={termsUrl}
+            {...(!termsPage && {
+              target: '_blank',
+              rel: 'noopener noreferrer',
+            })}
+          >
             Terms & Conditions
           </a>
         )

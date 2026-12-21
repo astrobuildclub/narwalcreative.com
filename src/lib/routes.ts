@@ -6,6 +6,7 @@ import Single from '../components/templates/Single.astro';
 import WorkOverview from '../components/templates/WorkOverview.astro';
 import WorkDetail from '../components/templates/WorkDetail.astro';
 import Page from '../components/templates/Page.astro';
+import Terms from '../components/templates/Terms.astro';
 import Home from '../components/templates/Home.astro';
 
 export async function getNodeData(slug: string) {
@@ -95,6 +96,7 @@ export function getTemplateByRoute(node: any) {
           //   console.log('📁 Selected WorkOverview template');
           return WorkOverview;
         }
+        if (node.pageType === 'terms') return Terms;
         // if (import.meta.env.DEV)
         //   console.log('📄 Selected Page template');
         return Page;

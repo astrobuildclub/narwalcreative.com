@@ -71,6 +71,14 @@ Everything is in **Site Settings**, in one place:
 - **Navigation:** the menu items and their order.
 - **Footer:** the headline, the columns and the terms and conditions as a PDF. Under **Columns** you add, remove, rename and drag columns: newsletter, address, social media, contact, or your own text with links. The newsletter always has its own row below the columns; remove it to hide the sign-up form. The details themselves come from **Organisation**; a column without details is left out. Under **Logos** you add memberships such as BNO: upload an SVG, fill in the name and optionally a link. Every logo takes the text colour of the footer, so a white or black file both work.
 
+## Terms and conditions
+
+1. Upload the PDF in **Site Settings → Footer → Terms & Conditions**.
+2. Create a page and set **Page Type** to *Terms & Conditions*. Put the version and a short introduction in the intro column.
+3. Add a **Text Block** with the full text: article headings as *H2*, clauses as a numbered list, sub-items one level deeper (Tab). Leave out the numbers themselves: 1, 1.1 and a. are added automatically.
+
+The page offers the PDF as a download. As soon as it is published, the footer links to the page instead of the PDF.
+
 ## Newsletter
 
 Sign-ups go straight to Mailchimp. New subscribers first get an email with a confirmation link and only join the list after clicking it. You write and send newsletters in Mailchimp.

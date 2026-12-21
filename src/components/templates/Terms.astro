@@ -1,0 +1,111 @@
+---
+// Voorwaarden: titel, intro, pdf als download en de tekst. De pdf komt uit Site Settings → Footer.
+// Nummering ("1", "1.1", "a.") komt uit CSS-counters: H2 = artikel, genummerde lijst = leden.
+import { PortableText } from 'astro-portabletext';
+import { stegaClean } from '@sanity/client/stega';
+import BlockRenderer from '../BlockRenderer.astro';
+import PageIntro from '../PageIntro.astro';
+import PageTitle from '../PageTitle.astro';
+
+const { data } = Astro.props;
+const intro = data?.introCols?.[0]?.content;
+const pdf = stegaClean(data?.termsPdf);
+const pdfSize = pdf?.size && `${Math.ceil(pdf.size / 1024)} KB`;
+---
+
+<PageTitle title={data?.title} />
+{
+  intro && (
+    <PageIntro>
+      <Fragment slot="column-one">
+        <PortableText value={intro} />
+      </Fragment>
+    </PageIntro>
+  )
+}
+
+<article class="full terms">
+  {
+    pdf?.url && (
+      <div class="page-layout terms-download">
+        {/* ?dl= laat Sanity het bestand als download aanbieden */}
+        <p>
+          <a href={`${pdf.url}?dl=`}>
+            Download as PDF{pdfSize && ` (${pdfSize})`}
+          </a>
+        </p>
+      </div>
+    )
+  }
+  {data?.content && <BlockRenderer prefix="TermsContent" blocks={data.content} />}
+</article>
+
+<style>
+  .terms {
+    counter-reset: article;
+  }
+
+  .terms-download {
+    margin-block-end: var(--space-l);
+    font-size: var(--fs-0);
+  }
+
+  .terms :global(.textblock-content) {
+    max-inline-size: 70ch;
+    line-height: 150%;
+  }
+
+  .terms :global(h2) {
+    counter-increment: article;
+    counter-reset: clause;
+    margin-block: var(--space-xl) var(--space-s);
+    font-size: var(--fs-2);
+    font-weight: 500;
+    line-height: 112.5%;
+    text-wrap: balance;
+  }
+
+  .terms :global(.textblock-content > h2:first-child) {
+    margin-block-start: 0;
+  }
+
+  .terms :global(h2)::before {
+    content: counter(article) '. ';
+  }
+
+  .terms :global(ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .terms :global(ol > li) {
+    counter-increment: clause;
+    position: relative;
+    margin-block: 0 var(--space-s);
+    padding-inline-start: 2.75em;
+  }
+
+  .terms :global(ol > li)::before {
+    content: counter(article) '.' counter(clause);
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .terms :global(ol ol) {
+    counter-reset: item;
+    margin-block-start: var(--space-xs);
+  }
+
+  .terms :global(ol ol > li) {
+    counter-increment: item;
+    margin-block-end: var(--space-2xs);
+    padding-inline-start: 1.75em;
+  }
+
+  .terms :global(ol ol > li)::before {
+    content: counter(item, lower-alpha) '.';
+  }
+</style>

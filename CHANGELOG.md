@@ -10,6 +10,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ## [Unreleased]
 
 ### Toegevoegd
+- Paginatype *Terms & Conditions*: voorwaarden als leesbare tekst met automatische nummering en de pdf als download. De footer linkt naar deze pagina zodra die er is, anders naar de pdf. Text Block kent nu ook H2
 - Address Block: adres, routelink, e-mail en telefoon uit Site Settings → Organisation, met een foto (4:3) ernaast
 - Footer: logokolom (Site Settings → Footer → Logos), in de tekstkleur van de footer
 - Expertise per project (Branding, Campaigns, Experiences): filter op Work en klikbare tags op Home en Work, in plaats van services. Services staan alleen nog op de Services-pagina en onder de case

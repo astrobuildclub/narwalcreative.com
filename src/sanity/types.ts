@@ -129,7 +129,9 @@ export interface SanityPage {
   slug: {
     current: string;
   };
-  pageType: 'default' | 'about' | 'services' | 'contact' | 'work';
+  pageType: 'default' | 'about' | 'services' | 'contact' | 'work' | 'terms';
+  /** Alleen bij pageType 'terms': de pdf uit Site Settings → Footer */
+  termsPdf?: { url: string; size?: number };
   /** Alleen bij pageType 'work'; leeg = "Expertise" */
   expertiseHeading?: string;
   hero?: {
@@ -371,6 +373,8 @@ export interface SanitySiteSettings {
       src?: string;
       ratio?: number;
     }> | null;
+    /** Pagina met pageType 'terms', als die er is */
+    termsPage?: { _type: string; pageType?: string; slug: string } | null;
     termsAndConditions?: {
       asset?: {
         _id: string;

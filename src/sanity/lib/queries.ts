@@ -541,6 +541,9 @@ export const PAGE_BY_SLUG_QUERY = `*[_type == "page" && slug.current == $slug][0
   title,
   "slug": slug.current,
   pageType,
+  pageType == "terms" => {
+    "termsPdf": *[_type == "siteSettings"][0].footer.termsAndConditions.asset-> { url, size }
+  },
   hero {
     title,
     col1,
@@ -776,6 +779,11 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
       url,
       "src": image.asset->url,
       "ratio": image.asset->metadata.dimensions.aspectRatio
+    },
+    "termsPage": *[_type == "page" && pageType == "terms" && defined(slug.current)][0] {
+      _type,
+      pageType,
+      "slug": slug.current
     },
     termsAndConditions {
       asset-> {
