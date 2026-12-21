@@ -13,6 +13,7 @@ interface Props {
 const { analytics } = Astro.props;
 const config: ConsentConfig = {
   googleId: analytics.googleId,
+  googleAdsId: analytics.googleAdsId,
   cookieless: analytics.cookieless?.name,
 };
 ---

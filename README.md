@@ -15,7 +15,7 @@ Modern, toegankelijke website gebouwd met [Astro](https://astro.build) en [Sanit
 ### 🎬 Media & Embedding
 
 - **YouTube/Vimeo-embeds na toestemming**: de vraag staat op de video zelf (`src/lib/consent.ts`)
-- **Statistiek**: dienst en ID in Site Settings → Analytics. Alleen Google Analytics toont een cookiebanner
+- **Statistiek**: dienst en ID in Site Settings → Analytics. Alleen Google Analytics toont een cookiebanner; met een Google Ads-ID erbij krijgt die een aparte keuze voor advertenties
 - **MP4 upload** ondersteuning voor directe video hosting
 - **Custom poster images** voor alle video types
 - **Responsive image handling** met Sanity CDN optimalisatie

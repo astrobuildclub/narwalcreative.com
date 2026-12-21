@@ -1,6 +1,6 @@
 import { defineType, defineField, type StringRule } from 'sanity';
 import { CogIcon } from '@sanity/icons';
-import { GA_ID } from '../../../lib/analytics';
+import { ADS_ID, GA_ID } from '../../../lib/analytics';
 
 // Verplicht zodra de bijbehorende dienst is gekozen.
 const requiredFor =
@@ -316,6 +316,18 @@ export default defineType({
           validation: requiredFor('google', (id) =>
             GA_ID.test(id) ? true : 'Must look like G-XXXXXXXXXX.',
           ),
+        }),
+        defineField({
+          name: 'googleAdsId',
+          type: 'string',
+          title: 'Google Ads ID (AW-…)',
+          description:
+            'Optional, for conversions and remarketing. Adds a separate choice for advertising to the cookie banner, and asks all visitors again.',
+          hidden: ({ parent }) => parent?.dienst !== 'google',
+          validation: (Rule) =>
+            Rule.custom((id) =>
+              !id || ADS_ID.test(id) ? true : 'Must look like AW-123456789.',
+            ),
         }),
       ],
     }),
