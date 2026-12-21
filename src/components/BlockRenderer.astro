@@ -120,7 +120,7 @@ const { prefix, blocks } = Astro.props;
               />
             );
           case 'embedBlock':
-            return <EmbedBlock code={block.code} size={cleanSize(block.size, ['inline', 'popout', 'feature', 'full', 'inherit'])} />;
+            return <EmbedBlock code={block.code} title={block.title} aspectRatio={block.aspectRatio} size={cleanSize(block.size, ['inline', 'popout', 'feature', 'full', 'inherit'])} />;
 
           default:
             if (import.meta.env.DEV) {

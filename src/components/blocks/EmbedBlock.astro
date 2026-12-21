@@ -1,42 +1,64 @@
 ---
-// Import Components & Scripts
-import { getAspectRatioFromEmbedString } from '../../lib/utils';
-import { cleanSize } from '../../lib/stega-clean';
+import { cleanSize, cleanString } from '../../lib/stega-clean';
+import { embedRatio, parseEmbed } from '../../lib/embed';
 
-// Define Types
 interface Props {
   code?: string;
+  title?: string;
+  aspectRatio?: string;
   size?: 'inline' | 'popout' | 'feature' | 'full' | 'inherit';
 }
 
-// Define vars
-const { code } = Astro.props;
+const code = cleanString(Astro.props.code);
+const title = cleanString(Astro.props.title);
 const size = cleanSize(Astro.props.size);
 
-// Code Start
-const aspectRatio = getAspectRatioFromEmbedString(code);
+// Nooit de geplakte code zelf plaatsen: die zou laden zonder toestemming. Alleen het video-ID
+// wordt gebruikt; src/lib/consent.ts toont de melding en laadt de video na een klik.
+const video = parseEmbed(code);
+const ratio = embedRatio(code, cleanString(Astro.props.aspectRatio));
+const params = new URLSearchParams();
+if (video?.service === 'vimeo') {
+  if (video.hash) params.set('h', video.hash);
+  params.set('dnt', '1');
+}
 ---
 
-<!--EmbedBlock-->
-<div class:list={['embedblock', size]}>
-  <div class="embedblock-code" set:html={code} />
-</div>
+{
+  video && (
+    <div class:list={['embedblock', size]} style={`--embed-ratio: ${ratio}`}>
+      <div
+        data-service={video.service}
+        data-id={video.id}
+        data-title={title || undefined}
+        data-iframe-title={
+          title || `${video.service === 'vimeo' ? 'Vimeo' : 'YouTube'} video`
+        }
+        data-params={params.toString() || undefined}
+        data-autoscale
+      />
+    </div>
+  )
+}
+{
+  !video && Astro.locals.visualEditing && (
+    <p class:list={[size]}>
+      This embed is not shown: only YouTube and Vimeo are supported.
+    </p>
+  )
+}
 
-<style is:global define:vars={{ aspectRatio }}>
+<style>
   .embedblock {
-    position: relative;
-    aspect-ratio: var(--aspectRatio);
-    height: auto;
     overflow: hidden;
     border-radius: var(--radius-md);
   }
-  .embedblock-code iframe {
-    position: absolute;
-    margin: 0;
-    top: 0;
-    left: 0;
-    width: 100% !important;
-    height: 100%;
+  .embedblock > div[data-service] {
     display: block;
+    aspect-ratio: var(--embed-ratio);
+  }
+  /* iframemanager maakt de hoogte met een ::before; hier doet aspect-ratio dat. */
+  .embedblock > div[data-service]::before {
+    display: none;
   }
 </style>
