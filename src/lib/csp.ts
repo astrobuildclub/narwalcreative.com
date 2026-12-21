@@ -1,3 +1,11 @@
+// Google Ads (conversies en remarketing), alleen gebruikt na toestemming
+const googleAds = [
+  'https://www.googleadservices.com',
+  'https://*.doubleclick.net',
+  'https://www.google.com',
+  'https://www.google.nl',
+];
+
 /**
  * Content-Security-Policy, voorlopig alleen Report-Only (src/middleware.ts): de browser
  * blokkeert niets, maar meldt in de console wat een echte policy zou tegenhouden.
@@ -17,6 +25,7 @@ const directives: Record<string, string[]> = {
     "'self'",
     "'unsafe-inline'",
     'https://www.googletagmanager.com',
+    ...googleAds,
   ],
   'style-src': ["'self'", "'unsafe-inline'"],
   'img-src': [
@@ -25,6 +34,7 @@ const directives: Record<string, string[]> = {
     'https://cdn.sanity.io',
     'https://*.google-analytics.com',
     'https://*.googletagmanager.com',
+    ...googleAds,
   ],
   'media-src': [
     "'self'",
@@ -38,8 +48,11 @@ const directives: Record<string, string[]> = {
     'https://*.google-analytics.com',
     'https://*.analytics.google.com',
     'https://*.googletagmanager.com',
+    ...googleAds,
   ],
   'frame-src': [
+    'https://td.doubleclick.net',
+    'https://www.googletagmanager.com',
     'https://www.youtube-nocookie.com',
     'https://player.vimeo.com',
   ],

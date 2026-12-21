@@ -4,6 +4,8 @@
 // - Video's: de vraag staat op de video zelf ("Load video" / "Always allow"), los van de banner.
 // - Google Analytics (Site Settings → Analytics): alleen dan een banner, en GA laadt pas na
 //   "Accept". Zonder geldig ID, in dev en in de Presentation tool: geen banner.
+// - Google Ads (optioneel, zelfde tab): eigen categorie, los te weigeren. De keuze gaat via
+//   Consent Mode ook naar Google.
 // - Umami en Plausible: geen cookies, dus geen banner (script in DefaultLayout.astro).
 // "Cookie Preferences" in de footer opent altijd het voorkeurenvenster.
 import * as CookieConsent from 'vanilla-cookieconsent';
@@ -12,32 +14,38 @@ import '@orestbida/iframemanager';
 export interface ConsentConfig {
   /** GA4 meet-ID: alleen dan een banner en een categorie Analytics. */
   googleId?: string;
+  /** Google Ads-ID: aparte categorie Advertising, los te weigeren. */
+  googleAdsId?: string;
   /** Naam van een cookieloze dienst, voor de uitleg in het voorkeurenvenster. */
   cookieless?: string;
 }
 
-// ── Google Analytics ─────────────────────────────────────────
-// Eigen vlag in plaats van zoeken naar het <script>: de ClientRouter haalt dat bij de swap
-// uit de <head>. Een tweede keer laden zou elke pagina dubbel tellen.
-let gaLoaded = false;
+// ── Google Analytics en Google Ads ───────────────────────────
+// Welke ID's op deze pagina al meten. Een eigen lijst in plaats van zoeken naar het <script>:
+// de ClientRouter haalt dat bij de swap uit de <head>. Twee keer laden zou dubbel tellen.
+const loadedIds = new Set<string>();
 
-function syncGoogleAnalytics(id?: string) {
-  if (!id) return;
+function syncGoogle({ googleId, googleAdsId }: ConsentConfig) {
+  const analytics = !!googleId && CookieConsent.acceptedCategory('analytics');
+  const ads = !!googleAdsId && CookieConsent.acceptedCategory('ads');
+  const allowed = [analytics && googleId, ads && googleAdsId].filter(
+    (id): id is string => !!id,
+  );
   const w = window as unknown as Record<string, unknown> & {
     dataLayer?: unknown[];
   };
 
-  if (!CookieConsent.acceptedCategory('analytics')) {
-    // Ingetrokken: cookieconsent wist de _ga-cookies (autoClear). Meten direct stoppen en
-    // herladen, zodat ook het script weg is.
-    if (gaLoaded) {
-      w[`ga-disable-${id}`] = true;
-      location.reload();
-    }
+  // Ingetrokken: cookieconsent wist de cookies (autoClear). Meten direct stoppen en herladen,
+  // zodat ook het script weg is.
+  const revoked = [...loadedIds].filter((id) => !allowed.includes(id));
+  if (revoked.length > 0) {
+    revoked.forEach((id) => (w[`ga-disable-${id}`] = true));
+    location.reload();
     return;
   }
-  if (gaLoaded) return;
-  gaLoaded = true;
+
+  const added = allowed.filter((id) => !loadedIds.has(id));
+  if (added.length === 0) return;
 
   const dataLayer = (w.dataLayer ??= []);
   function gtag(..._args: unknown[]) {
@@ -45,15 +53,33 @@ function syncGoogleAnalytics(id?: string) {
     // eslint-disable-next-line prefer-rest-params
     dataLayer.push(arguments);
   }
-  gtag('js', new Date());
+
+  // Consent Mode: geeft de keuze door aan Google. Zonder toestemming voor advertenties
+  // gebruikt ook een aan Google Ads gekoppeld Analytics-account de gegevens daar niet voor.
+  const state = (granted: boolean) => (granted ? 'granted' : 'denied');
+  const first = loadedIds.size === 0;
+  gtag('consent', first ? 'default' : 'update', {
+    analytics_storage: state(analytics),
+    ad_storage: state(ads),
+    ad_user_data: state(ads),
+    ad_personalization: state(ads),
+  });
+
+  if (first) gtag('js', new Date());
   // Telt de eerste pagina. Paginawissels van de ClientRouter telt GA4 zelf via de
   // browsergeschiedenis (enhanced measurement), dus hier geen eigen page_view.
-  gtag('config', id);
+  added.forEach((id) => {
+    loadedIds.add(id);
+    gtag('config', id);
+  });
 
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-  document.head.append(script);
+  // Eén script is genoeg: gtag.js laadt wat andere ID's nodig hebben zelf bij.
+  if (first) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(added[0])}`;
+    document.head.append(script);
+  }
 }
 
 // ── Video's ──────────────────────────────────────────────────
@@ -136,7 +162,7 @@ function scanEmbeds() {
   syncEmbeds();
 }
 
-function bindListeners() {
+function bindListeners(config: ConsentConfig) {
   // Cookieconsent koppelt [data-cc] maar één keer; knoppen die de ClientRouter later in de
   // pagina zet, zou hij missen. Daarom één listener op document. Capture-fase, zodat
   // cookieconsents eigen handler op de knop niet ook nog afgaat.
@@ -152,7 +178,7 @@ function bindListeners() {
     true,
   );
 
-  // De banner gaat alleen over Google Analytics. Cookieconsents eigen knoppen zouden met
+  // De banner gaat alleen over Google (Analytics en eventueel Ads). Cookieconsents eigen knoppen zouden met
   // "Accept" ook YouTube en Vimeo toestaan, en met "Reject" een eerdere videokeuze wissen.
   document.addEventListener(
     'click',
@@ -167,7 +193,9 @@ function bindListeners() {
       const media =
         CookieConsent.getUserPreferences().acceptedServices.media ?? [];
       CookieConsent.acceptCategory(
-        button.dataset.role === 'all' ? ['analytics'] : [],
+        button.dataset.role === 'all'
+          ? ['analytics', ...(config.googleAdsId ? ['ads'] : [])]
+          : [],
       );
       if (media.length) CookieConsent.acceptService(media, 'media');
       CookieConsent.hide();
@@ -204,7 +232,11 @@ const mediaService = (name: (typeof MEDIA)[number], label: string) => ({
   onReject: () => im().rejectService(name),
 });
 
-const analyticsSection = ({ googleId, cookieless }: ConsentConfig) => {
+const analyticsSection = ({
+  googleId,
+  googleAdsId,
+  cookieless,
+}: ConsentConfig) => {
   if (googleId) {
     return [
       {
@@ -213,6 +245,16 @@ const analyticsSection = ({ googleId, cookieless }: ConsentConfig) => {
           'Google Analytics shows us how visitors use the site. It sets cookies and sends data to Google. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a>.',
         linkedCategory: 'analytics',
       },
+      ...(googleAdsId
+        ? [
+            {
+              title: 'Advertising',
+              description:
+                'Google Ads shows us which ads lead to a visit or contact, and can show you our ads on other sites. It sets cookies and sends data to Google. <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">How Google uses this data</a>.',
+              linkedCategory: 'ads',
+            },
+          ]
+        : []),
     ];
   }
   if (cookieless) {
@@ -230,10 +272,11 @@ const startCookieConsent = (config: ConsentConfig) =>
   CookieConsent.run({
     autoShow: !!config.googleId, // banner alleen als er vooraf iets te vragen valt
     // Oude keuzes gelden niet voor Google: vóór december 2026 betekende "analytics" hier video's.
-    revision: config.googleId ? 1 : 0,
+    // Komt Google Ads erbij, dan vragen we het opnieuw.
+    revision: config.googleAdsId ? 2 : config.googleId ? 1 : 0,
     hideFromBots: false, // anders start hij niet in Playwright-tests
-    onConsent: () => syncGoogleAnalytics(config.googleId),
-    onChange: () => syncGoogleAnalytics(config.googleId),
+    onConsent: () => syncGoogle(config),
+    onChange: () => syncGoogle(config),
     guiOptions: {
       consentModal: {
         layout: 'box',
@@ -255,6 +298,9 @@ const startCookieConsent = (config: ConsentConfig) =>
           autoClear: { cookies: [{ name: /^_ga/ }, { name: '_gid' }] },
         },
       }),
+      ...(config.googleAdsId && {
+        ads: { autoClear: { cookies: [{ name: /^_gcl/ }] } },
+      }),
     },
     language: {
       default: 'en',
@@ -262,8 +308,9 @@ const startCookieConsent = (config: ConsentConfig) =>
         en: {
           consentModal: {
             title: 'Cookies',
-            description:
-              'May we use Google Analytics to see how the site is used? It sets cookies and sends data to Google. Videos ask for permission separately.',
+            description: config.googleAdsId
+              ? 'May we use Google Analytics to see how the site is used, and Google Ads to measure and personalise our ads? Both set cookies and send data to Google. Videos ask for permission separately.'
+              : 'May we use Google Analytics to see how the site is used? It sets cookies and sends data to Google. Videos ask for permission separately.',
             acceptAllBtn: 'Accept',
             acceptNecessaryBtn: 'Reject',
             showPreferencesBtn: 'Preferences',
@@ -305,7 +352,7 @@ let started: Promise<void> | undefined;
 /** Bij elke astro:page-load. Cookieconsent start één keer, video's worden per pagina gekoppeld. */
 export async function initConsent(config: ConsentConfig) {
   if (!started) {
-    bindListeners();
+    bindListeners(config);
     started = startCookieConsent(config);
   }
   await started;

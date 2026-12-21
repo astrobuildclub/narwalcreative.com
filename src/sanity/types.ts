@@ -291,6 +291,7 @@ export interface SanityAnalytics {
   plausibleDomein?: string;
   plausibleScript?: string;
   googleId?: string;
+  googleAdsId?: string;
 }
 
 export interface SanitySiteSettings {
