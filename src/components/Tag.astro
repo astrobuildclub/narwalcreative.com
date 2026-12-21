@@ -22,7 +22,7 @@ const { label, link, variant = 'filled' } = Astro.props;
 
 <style>
   :root {
-    --clr-tag-text: color-mix(in srgb, var(--black) 50%, transparent);
+    --clr-tag-text: var(--text-muted);
     --clr-tag-bg: color-mix(in srgb, var(--black) 5%, transparent);
     --clr-tag-border: color-mix(in srgb, var(--black) 40%, transparent);
   }

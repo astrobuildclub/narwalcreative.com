@@ -50,9 +50,15 @@
   --easing-easeInQuart: cubic-bezier(0.55, 0.085, 0.68, 0.53);
   --easing-easeOutQuart: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
+  /* Grijstinten voor tekst: dekkend in plaats van `opacity`, zodat het contrast
+     vastligt (WCAG AA) en er geen extra laag nodig is. Draaien mee met het thema,
+     want --black en --white wisselen om. */
+  --text-soft: color-mix(in srgb, var(--black) 80%, var(--white));
+  --text-muted: color-mix(in srgb, var(--black) 70%, var(--white));
+
   --footer-bg: var(--black);
   --footer-text: var(--white);
-  --footer-link: var(--white);
+  --footer-muted: color-mix(in srgb, var(--footer-text) 70%, var(--footer-bg));
   --footer-button-bg: var(--black);
   --footer-button-text: var(--white);
 }
