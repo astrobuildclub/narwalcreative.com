@@ -214,9 +214,9 @@ Volgens de standaard in `~/Code/_standards/SEO.md`.
 3. Echte adres- en contactgegevens invullen in Site Settings → Footer.
 4. Vimeo-mp4's ("Direct URL", carrousel, projectkaarten) laden vóór toestemming: uploaden naar Sanity of achter toestemming zetten.
 5. Privacyverklaring plaatsen vóór Google Analytics aan gaat (inhoud: `_standards/CONSENT.md` §5).
-4. Redirects voor de oude URL's `/contact/` en `/2026/`.
-5. Controleren: `curl -sI https://narwalcreative.com/ | grep -i x-robots-tag` geeft niets terug.
-6. Sitemap indienen in Google Search Console en Bing Webmaster Tools.
+6. Redirects voor de oude URL's `/contact/` en `/2026/`.
+7. Controleren: `curl -sI https://narwalcreative.com/ | grep -i x-robots-tag` geeft niets terug.
+8. Sitemap indienen in Google Search Console en Bing Webmaster Tools.
 
 ## 🛠️ Tech Stack
 
