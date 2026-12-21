@@ -18,6 +18,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Nieuwsbrief met dubbele opt-in: Mailchimp stuurt eerst een bevestigingsmail. De Netlify function is vervangen door de Astro-route `src/pages/api/newsletter.ts`, die ook in `astro dev` werkt. Formulier toegankelijker (zichtbare focus, voorgelezen meldingen) en met uitleg over het gebruik van gegevens.
 - Cookies en video's volgens `_standards/CONSENT.md` (`src/lib/consent.ts`): toestemming op de video zelf in plaats van via een banner ("Load video" / "Always allow"), intrekken via "Cookie Preferences" in de footer. De categorie Advertising is weg. Teksten alleen in het Engels.
 - Embed Block toont alleen nog YouTube en Vimeo, na toestemming. Geplakte code wordt nooit meer rechtstreeks geplaatst.
 - cookieconsent en iframemanager komen gebundeld uit npm in plaats van uit `public/` en cdn.jsdelivr.net.
@@ -34,6 +35,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-scripts uit `DefaultLayout.astro` samengevoegd in `src/lib/reveal-on-view.ts`.
 
 ### Opgelost
+- Nieuwsbrief: inschrijven werkte niet meer na navigeren binnen de site, omdat het script maar één keer koppelde.
 - Thumbnails van YouTube en Vimeo werden vóór toestemming rechtstreeks bij die diensten opgehaald.
 - "Cookie Preferences" deed niets meer na openen en daarna navigeren, en een open banner verdwijnt nu niet meer bij een paginawissel.
 - Pagina's zonder SEO-velden (o.a. About, Services, Projects) hadden allemaal de titel "Narwal Creative".
@@ -47,6 +49,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-gate (`window.__navRevealGateOpen`, `window.__deferReveal`, safety-timer) en het event `preloader:nav-complete`.
 
 ### Beveiliging
+- Nieuwsbrief: alleen verzoeken vanaf de eigen site, een honeypot tegen bots, en geen melding meer of een adres al op de lijst staat.
 - Content-Security-Policy in Report-Only op alle pagina's behalve `/admin` (`src/lib/csp.ts`). Blokkeert nog niets.
 - Security headers op alle pagina's (`src/middleware.ts`): `X-Content-Type-Options`, `Referrer-Policy` en `Permissions-Policy`.
 

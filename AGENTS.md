@@ -39,7 +39,8 @@ Lees eerst `README.md` voor context en `CHANGELOG.md` voor recente wijzigingen.
 - Page transitions (`ClientRouter`) staan in de Presentation tool uit via `data-astro-reload` (script in `DefaultLayout.astro`): de router haalt pagina's op via `fetch` en dan valt Visual Editing weg.
 - Indexeren hangt af van de host (`src/lib/indexing.ts`): `*.netlify.app` krijgt `noindex`. Niet vervangen door `Disallow` in `robots.txt`.
 - Nieuw documenttype met een eigen URL: toevoegen aan `resolveHref()`, `SITEMAP_QUERY` en `LLMS_QUERY`. Noindex staat in `seo.robots.noIndex` (sanity-plugin-seofields), niet in `seo.noindex`.
-- `netlify.toml` stuurt alleen `/api/newsletter` naar de Netlify function. Geen `/api/*`-rewrite terugzetten: dan breekt `/api/preview`.
+- Alles onder `/api/` is een Astro-route (`src/pages/api/`). Geen `/api/*`-rewrite in `netlify.toml` zetten: dan breekt `/api/preview`.
+- Nieuwsbrief: `src/components/Newsletter.astro` → `src/pages/api/newsletter.ts` → `src/lib/newsletter.ts` (Mailchimp). Altijd dubbele opt-in (`status: pending`), nooit direct `subscribed`; de melding verraadt niet of een adres al bekend is; geen e-mailadressen loggen.
 - Security headers voor pagina's staan in `src/middleware.ts`, niet in `netlify.toml` (die gelden niet voor SSR-antwoorden). Geen `X-Frame-Options`: dan laadt de Presentation tool de site niet meer.
 - Consent volgens `~/Code/_standards/CONSENT.md` (`src/lib/consent.ts`): toestemming op de video zelf; een banner alleen bij Google Analytics (Site Settings → Analytics, enige plek voor het ID). Eigen `page_view`-events niet toevoegen: GA4 telt paginawissels zelf. Bij betekeniswijziging van een categorie: `revision` ophogen. Verder thumbnails via `/api/video-thumbnail`. Geen classes op `div[data-service]` zetten: iframemanager verwijdert ze bij elke page swap.
 - Nieuwe externe bron (script, iframe, media)? Ook toevoegen aan `src/lib/csp.ts` (nu Report-Only).
