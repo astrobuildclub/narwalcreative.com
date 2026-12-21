@@ -25,6 +25,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Tags: meer ruimte ertussen en onder de projecttitel, gevulde tag met meer contrast (16% in plaats van 5%) en donkerder tekst
 - Footer: nieuwsbrief op een eigen rij onder de kolommen, invulvelden met één lijn van 1 px in elke staat, kop met gelijke ruimte boven en onder
 - Donker thema: achtergrond `#1b1b1b` in plaats van `#0c0c0c`, ook in de cookiemelding en de carousel
 - Home: introtitel groter, in de volle tekstkleur en de enige H1. Slides met een link zijn helemaal klikbaar, met een streep onder de titel bij hover en focus
