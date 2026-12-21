@@ -18,6 +18,8 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Footer volledig uit Site Settings: naam, adres, contact, KvK, btw en socials staan nog op één plek (*Organisation*) en voeden ook JSON-LD en `/llms.txt`. Kop en nieuwsbrieftitel zijn bewerkbaar en lege onderdelen vallen weg. Dubbele velden `url` en `openGraphSiteName` verwijderd.
+- Studio: Site Settings is een singleton en opent direct. Volgorde: Projects en Pages, de overige types, dan Site Settings, gescheiden door lijnen. Projects heeft een mapicoon.
 - Nieuwsbrief met dubbele opt-in: Mailchimp stuurt eerst een bevestigingsmail. De Netlify function is vervangen door de Astro-route `src/pages/api/newsletter.ts`, die ook in `astro dev` werkt. Formulier toegankelijker (zichtbare focus, voorgelezen meldingen) en met uitleg over het gebruik van gegevens.
 - Cookies en video's volgens `_standards/CONSENT.md` (`src/lib/consent.ts`): toestemming op de video zelf in plaats van via een banner ("Load video" / "Always allow"), intrekken via "Cookie Preferences" in de footer. De categorie Advertising is weg. Teksten alleen in het Engels.
 - Embed Block toont alleen nog YouTube en Vimeo, na toestemming. Geplakte code wordt nooit meer rechtstreeks geplaatst.
@@ -35,6 +37,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-scripts uit `DefaultLayout.astro` samengevoegd in `src/lib/reveal-on-view.ts`.
 
 ### Opgelost
+- Footer: de themaknop viel op desktop over "Terms & Conditions", en zonder PDF stond daar een dode link.
 - Nieuwsbrief: inschrijven werkte niet meer na navigeren binnen de site, omdat het script maar één keer koppelde.
 - Thumbnails van YouTube en Vimeo werden vóór toestemming rechtstreeks bij die diensten opgehaald.
 - "Cookie Preferences" deed niets meer na openen en daarna navigeren, en een open banner verdwijnt nu niet meer bij een paginawissel.

@@ -4,7 +4,7 @@ import { loadQuery } from '../sanity/lib/load-query';
 import { LLMS_QUERY } from '../sanity/lib/queries';
 import { getSiteSettings } from '../lib/sanity';
 import { resolveHref } from '../lib/resolveHref';
-import { getContact, getSiteName, toDescription } from '../lib/seo-helpers';
+import { getSiteName, toDescription } from '../lib/seo-helpers';
 
 type Item = {
   _type: string;
@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ site }) => {
     getSiteSettings(),
     loadQuery<{ pages: Item[]; projects: Item[] }>({ query: LLMS_QUERY }),
   ]);
-  const { email } = getContact(settings);
+  const email = stegaClean(settings.organisation?.email);
   const intro = stegaClean(settings.llmsIntro)?.trim() || settings.description;
 
   const link = (item: Item) => {

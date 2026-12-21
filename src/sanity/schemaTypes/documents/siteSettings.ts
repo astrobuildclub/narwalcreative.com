@@ -19,12 +19,16 @@ export default defineType({
   title: 'Site Settings',
   type: 'document',
   icon: CogIcon,
-  // Singleton - only one instance allowed
+  // Singleton: zie src/sanity/lib/singletons.ts
   groups: [
     {
       name: 'general',
       title: 'General',
       default: true,
+    },
+    {
+      name: 'organisation',
+      title: 'Organisation',
     },
     {
       name: 'navigation',
@@ -51,7 +55,9 @@ export default defineType({
     defineField({
       name: 'title',
       type: 'string',
-      title: 'Site Title',
+      title: 'Name',
+      description:
+        'Used everywhere: page titles, footer, search engines and social media.',
       validation: (Rule) => Rule.required().min(3).max(60),
       group: 'general',
     }),
@@ -60,16 +66,6 @@ export default defineType({
       type: 'text',
       title: 'Site Description',
       validation: (Rule) => Rule.required().min(10).max(160),
-      group: 'general',
-    }),
-    defineField({
-      name: 'url',
-      type: 'url',
-      title: 'Site URL',
-      validation: (Rule) =>
-        Rule.required().uri({
-          scheme: ['http', 'https'],
-        }),
       group: 'general',
     }),
     defineField({
@@ -83,6 +79,70 @@ export default defineType({
           name: 'alt',
           type: 'string',
           title: 'Alt Text',
+        }),
+      ],
+    }),
+    // Enige plek voor deze gegevens: voedt de footer, JSON-LD en /llms.txt
+    defineField({
+      name: 'organisation',
+      type: 'object',
+      title: 'Organisation',
+      description:
+        'The only place for these details. Shown in the footer and passed on to search engines. Empty fields are left out.',
+      group: 'organisation',
+      fields: [
+        defineField({
+          name: 'street',
+          type: 'string',
+          title: 'Street and number',
+        }),
+        defineField({
+          name: 'postalCode',
+          type: 'string',
+          title: 'Postal code',
+        }),
+        defineField({ name: 'city', type: 'string', title: 'City' }),
+        defineField({ name: 'country', type: 'string', title: 'Country' }),
+        defineField({ name: 'phone', type: 'string', title: 'Phone number' }),
+        defineField({
+          name: 'email',
+          type: 'string',
+          title: 'Email address',
+          validation: (Rule) => Rule.email(),
+        }),
+        defineField({
+          name: 'kvk',
+          type: 'string',
+          title: 'Chamber of Commerce number (KvK)',
+        }),
+        defineField({ name: 'vat', type: 'string', title: 'VAT number' }),
+        defineField({
+          name: 'socials',
+          type: 'array',
+          title: 'Social media',
+          description: 'Drag to change the order in the footer.',
+          of: [
+            {
+              type: 'object',
+              name: 'social',
+              fields: [
+                defineField({
+                  name: 'label',
+                  type: 'string',
+                  title: 'Name',
+                  validation: (Rule) => Rule.required(),
+                }),
+                defineField({
+                  name: 'url',
+                  type: 'url',
+                  title: 'Link to the profile',
+                  validation: (Rule) =>
+                    Rule.required().uri({ scheme: ['https'] }),
+                }),
+              ],
+              preview: { select: { title: 'label', subtitle: 'url' } },
+            },
+          ],
         }),
       ],
     }),
@@ -139,91 +199,28 @@ export default defineType({
       group: 'footer',
       fields: [
         defineField({
-          name: 'address',
-          type: 'object',
-          title: 'Address',
-          fields: [
-            defineField({
-              name: 'company',
-              type: 'string',
-              title: 'Company Name',
-            }),
-            defineField({
-              name: 'street',
-              type: 'string',
-              title: 'Street Address',
-            }),
-            defineField({
-              name: 'city',
-              type: 'string',
-              title: 'City',
-            }),
-            defineField({
-              name: 'country',
-              type: 'string',
-              title: 'Country',
-            }),
-          ],
+          name: 'headline',
+          type: 'text',
+          title: 'Headline',
+          description: 'Press Enter for a new line.',
+          rows: 2,
         }),
         defineField({
-          name: 'contact',
-          type: 'object',
-          title: 'Contact Information',
-          fields: [
-            defineField({
-              name: 'phone',
-              type: 'string',
-              title: 'Phone Number',
-            }),
-            defineField({
-              name: 'email',
-              type: 'string',
-              title: 'Email Address',
-              validation: (Rule) => Rule.email(),
-            }),
-          ],
-        }),
-        defineField({
-          name: 'social',
-          type: 'object',
-          title: 'Social Media',
-          fields: [
-            defineField({
-              name: 'instagram',
-              type: 'url',
-              title: 'Instagram URL',
-            }),
-            defineField({
-              name: 'behance',
-              type: 'url',
-              title: 'Behance URL',
-            }),
-            defineField({
-              name: 'linkedin',
-              type: 'url',
-              title: 'LinkedIn URL',
-            }),
-          ],
+          name: 'newsletterTitle',
+          type: 'string',
+          title: 'Newsletter title',
+          description: 'Empty = no newsletter form.',
         }),
         defineField({
           name: 'termsAndConditions',
           type: 'file',
           title: 'Terms & Conditions',
-          description: 'Upload PDF bestand voor Terms & Conditions',
+          description: 'PDF. Empty = no link in the footer.',
           options: {
             accept: '.pdf',
           },
         }),
       ],
-    }),
-    // Site-wide SEO settings (siteName, twitterSite)
-    // These are handled by the plugin's fieldVisibility config for siteSettings
-    defineField({
-      name: 'openGraphSiteName',
-      type: 'string',
-      title: 'Open Graph Site Name',
-      description: 'The name of your site (for social media sharing)',
-      group: 'seo',
     }),
     defineField({
       name: 'twitterSite',

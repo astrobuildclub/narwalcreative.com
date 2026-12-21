@@ -299,7 +299,6 @@ export interface SanitySiteSettings {
   _id: string;
   title: string;
   description: string;
-  url: string;
   logo?: SanityImage;
   navigation?: {
     menuItems: Array<{
@@ -319,22 +318,21 @@ export interface SanitySiteSettings {
       order?: number;
     }>;
   };
+  /** Enige bron voor adres, contact en socials: footer, JSON-LD en llms.txt */
+  organisation?: {
+    street?: string;
+    postalCode?: string;
+    city?: string;
+    country?: string;
+    phone?: string;
+    email?: string;
+    kvk?: string;
+    vat?: string;
+    socials?: Array<{ _key: string; label: string; url: string }>;
+  };
   footer?: {
-    address?: {
-      company?: string;
-      street?: string;
-      city?: string;
-      country?: string;
-    };
-    contact?: {
-      phone?: string;
-      email?: string;
-    };
-    social?: {
-      instagram?: string;
-      behance?: string;
-      linkedin?: string;
-    };
+    headline?: string;
+    newsletterTitle?: string;
     termsAndConditions?: {
       asset?: {
         _id: string;
@@ -343,7 +341,6 @@ export interface SanitySiteSettings {
       };
     };
   };
-  openGraphSiteName?: string;
   twitterSite?: string;
   llmsIntro?: string;
   /** Ontbreekt of leeg = toegestaan */

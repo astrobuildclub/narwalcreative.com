@@ -1,28 +1,42 @@
 import type { StructureResolver } from 'sanity/structure';
 import { orderableDocumentListDeskItem } from '@sanity/orderable-document-list';
+import { CogIcon, FolderIcon } from '@sanity/icons';
+import { SITE_SETTINGS_ID } from './lib/singletons';
 
+// Indeling volgens ~/Code/_standards/SANITY.md §0
 export const structure: StructureResolver = (S, context) =>
   S.list()
     .title('Content')
     .items([
-      // Orderable Projects List
       orderableDocumentListDeskItem({
         type: 'work',
         title: 'Projects',
         id: 'orderable-projects',
+        icon: FolderIcon,
         S,
         context,
       }),
+      S.documentTypeListItem('page').title('Pages'),
 
-      // Divider
       S.divider(),
 
-      // Other document types
-      S.documentTypeListItem('page').title('Pages'),
       S.documentTypeListItem('client').title('Clients'),
       S.documentTypeListItem('service').title('Services'),
       S.documentTypeListItem('industry').title('Industries'),
       S.documentTypeListItem('teamMember').title('Team Members'),
       S.documentTypeListItem('career').title('Careers'),
-      S.documentTypeListItem('siteSettings').title('Site Settings'),
+
+      S.divider(),
+
+      // Singleton: opent direct het document, zonder tussenlijst
+      S.listItem()
+        .title('Site Settings')
+        .id('siteSettings')
+        .icon(CogIcon)
+        .child(
+          S.document()
+            .schemaType('siteSettings')
+            .documentId(SITE_SETTINGS_ID)
+            .title('Site Settings'),
+        ),
     ]);

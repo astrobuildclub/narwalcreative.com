@@ -14,7 +14,7 @@ import ThemeScript from '../components/ThemeScript.astro';
 import Intro from '../components/Intro.astro';
 import VisualEditing from '../sanity/components/VisualEditing';
 
-import { getNavigation } from '../lib/sanity';
+import { getSiteSettings } from '../lib/sanity';
 import { getAnalytics } from '../lib/analytics';
 
 type Props = {
@@ -26,8 +26,8 @@ type Props = {
 };
 
 const { title, node, noindex } = Astro.props;
-const { menus, generalSettings, siteSettings } = await getNavigation();
-const primaryMenu = menus.nodes[0];
+// Eén keer ophalen; navigatie, footer en <head> krijgen ze als prop
+const siteSettings = await getSiteSettings();
 
 // Visual Editing: gezet door src/middleware.ts (preview-cookie + Studio-iframe)
 const visualEditingEnabled = Astro.locals.visualEditing;
@@ -144,12 +144,12 @@ const analytics =
   <body>
     <PageProgress />
     {!visualEditingEnabled && <Intro />}
-    <SiteNavigation menu={primaryMenu} generalSettings={generalSettings} />
+    <SiteNavigation {siteSettings} />
     <div class="page-stack" data-page style="view-transition-name: page-main;">
       <main class="page-layout pb-[var(--space-3xl)]">
         <slot />
       </main>
-      <SiteFooter />
+      <SiteFooter {siteSettings} />
     </div>
     <CookieConsent {analytics} />
     <DarkMode />
