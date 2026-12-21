@@ -1,0 +1,41 @@
+/**
+ * Content-Security-Policy, voorlopig alleen Report-Only (src/middleware.ts): de browser
+ * blokkeert niets, maar meldt in de console wat een echte policy zou tegenhouden.
+ *
+ * - 'unsafe-inline' is nodig voor de is:inline-scripts en de inline styles van Astro, GSAP
+ *   en iframemanager. Strenger kan pas met nonces of hashes.
+ * - media-src met Vimeo: "Direct URL"-video's (carrousel, kaarten, videoblok) laden mp4's van
+ *   player.vimeo.com, dat doorstuurt naar vimeocdn.com. Staan die in Sanity, dan kan dit weg.
+ * - frame-ancestors: de Presentation tool laadt de site in een iframe, ook vanaf
+ *   *.sanity.studio en het Sanity-dashboard.
+ */
+const directives: Record<string, string[]> = {
+  'default-src': ["'self'"],
+  'script-src': ["'self'", "'unsafe-inline'"],
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'img-src': ["'self'", 'data:', 'https://cdn.sanity.io'],
+  'media-src': [
+    "'self'",
+    'https://cdn.sanity.io',
+    'https://player.vimeo.com',
+    'https://*.vimeocdn.com',
+  ],
+  'font-src': ["'self'", 'data:'],
+  'connect-src': ["'self'"],
+  'frame-src': [
+    'https://www.youtube-nocookie.com',
+    'https://player.vimeo.com',
+  ],
+  'object-src': ["'none'"],
+  'base-uri': ["'self'"],
+  'form-action': ["'self'"],
+  'frame-ancestors': [
+    "'self'",
+    'https://*.sanity.studio',
+    'https://www.sanity.io',
+  ],
+};
+
+export const CSP = Object.entries(directives)
+  .map(([name, values]) => `${name} ${values.join(' ')}`)
+  .join('; ');
