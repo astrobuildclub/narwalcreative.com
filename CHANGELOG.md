@@ -11,6 +11,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ### Toegevoegd
 - SEO-basis volgens `_standards/SEO.md`: `/robots.txt`, `/sitemap.xml`, `/llms.txt` en JSON-LD (Organization, WebSite en CreativeWork per project). Voorbeeldgegevens uit de footer (adres, e-mail, telefoon) blijven uit JSON-LD en `llms.txt`.
+- Site Settings → AI: `allowAiTraining` (uit = trainingscrawlers geblokkeerd in `/robots.txt`, AI-zoekmachines blijven toegestaan; leeg telt als aan) en `llmsIntro` (tekst bovenaan `/llms.txt`, terugval: sitebeschrijving).
 - `*.netlify.app` wordt niet meer geïndexeerd: `X-Robots-Tag: noindex` en een meta-tag op basis van de host (`src/lib/indexing.ts`). Op narwalcreative.com staat indexeren vanzelf aan.
 - `public/apple-touch-icon.png`.
 

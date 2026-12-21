@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { stegaClean } from '@sanity/client/stega';
 import { loadQuery } from '../sanity/lib/load-query';
 import { LLMS_QUERY } from '../sanity/lib/queries';
 import { getSiteSettings } from '../lib/sanity';
@@ -21,6 +22,7 @@ export const GET: APIRoute = async ({ site }) => {
     loadQuery<{ pages: Item[]; projects: Item[] }>({ query: LLMS_QUERY }),
   ]);
   const { email } = getContact(settings);
+  const intro = stegaClean(settings.llmsIntro)?.trim() || settings.description;
 
   const link = (item: Item) => {
     const url = new URL(resolveHref(item) ?? '/', site).href;
@@ -32,7 +34,7 @@ export const GET: APIRoute = async ({ site }) => {
   const body = [
     `# ${getSiteName(settings)}`,
     '',
-    `> ${settings.description.replace(/\s+/g, ' ').trim()}`,
+    `> ${intro.replace(/\s+/g, ' ').trim()}`,
     ...(email ? ['', `Contact: ${email}`] : []),
     '',
     '## Pages',

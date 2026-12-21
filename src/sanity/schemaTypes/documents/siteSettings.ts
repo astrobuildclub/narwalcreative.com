@@ -25,6 +25,10 @@ export default defineType({
       name: 'seo',
       title: 'SEO',
     },
+    {
+      name: 'ai',
+      title: 'AI',
+    },
   ],
   fields: [
     defineField({
@@ -218,6 +222,25 @@ export default defineType({
       description:
         'Default SEO settings used as fallback for pages without their own SEO',
       group: 'seo',
+    }),
+    // AI: voedt /llms.txt en /robots.txt, zie _standards/SEO.md
+    defineField({
+      name: 'llmsIntro',
+      type: 'text',
+      title: 'Introduction for AI assistants',
+      description:
+        'Two or three sentences: who, what, for whom, where. Shown at the top of /llms.txt. Empty = the site description.',
+      rows: 4,
+      group: 'ai',
+    }),
+    defineField({
+      name: 'allowAiTraining',
+      type: 'boolean',
+      title: 'AI models may use the content for training',
+      description:
+        'Off = training crawlers (GPTBot, ClaudeBot, Google-Extended, …) are blocked. AI search stays allowed. Not set counts as on.',
+      initialValue: true,
+      group: 'ai',
     }),
   ],
   preview: {

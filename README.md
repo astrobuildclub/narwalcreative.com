@@ -202,6 +202,8 @@ Volgens de standaard in `~/Code/_standards/SEO.md`.
 
 **Fallbacks per veld:** SEO-velden van het document → inhoud van het document (titel, intro, hero-beeld) → Site Settings.
 
+**AI:** in Site Settings → AI staan `llmsIntro` (tekst bovenaan `/llms.txt`) en `allowAiTraining`. Alleen als die uit staat, blokkeert `/robots.txt` de trainingscrawlers uit `src/lib/robots.ts`; AI-zoekmachines blijven altijd toegestaan. Controleer die lijst eens per halfjaar.
+
 **netlify.app blijft uit de index.** Op elke host die eindigt op `.netlify.app` stuurt de middleware `X-Robots-Tag: noindex` mee en zet `SiteMeta` dezelfde waarde in de meta-tag. De check kijkt naar de host van het verzoek, dus op narwalcreative.com staat indexeren vanzelf aan. `robots.txt` blokkeert netlify.app bewust niet: een geblokkeerde crawler ziet de `noindex` niet.
 
 **Bij livegang op narwalcreative.com:**

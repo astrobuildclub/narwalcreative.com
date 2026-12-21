@@ -335,6 +335,9 @@ export interface SanitySiteSettings {
   };
   openGraphSiteName?: string;
   twitterSite?: string;
+  llmsIntro?: string;
+  /** Ontbreekt of leeg = toegestaan */
+  allowAiTraining?: boolean;
   defaultSeo?: SanitySEO;
 }
 
