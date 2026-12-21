@@ -9,7 +9,7 @@ const { title } = Astro.props;
 
 <style>
   .widget-title {
-    font-size: var(--fs--1);
+    font-size: max(var(--fs--1), 1rem);
     line-height: 112.5%;
     margin-bottom: var(--space-2xs);
     color: var(--footer-text);

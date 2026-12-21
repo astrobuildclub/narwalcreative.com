@@ -10,6 +10,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ## [Unreleased]
 
 ### Toegevoegd
+- Footer: logorij (Site Settings → Footer → Logos), in de tekstkleur van de footer
 - Expertise per project (Branding, Campaigns, Experiences): filter op Work en klikbare tags op Home en Work, in plaats van services. Services staan alleen nog op de Services-pagina en onder de case
 - Footer: kolommen zelf toevoegen, verwijderen, hernoemen en verslepen (Site Settings → Footer → Columns), met een vrije kolom voor tekst en links. Vervangt het veld *Newsletter title*
 - Studio: tabblad *Manual* met de handleiding voor de redactie (`docs/handleiding.md` en `docs/handleiding-general.md`), volgens `_standards/SANITY.md` §7
@@ -22,6 +23,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Footer: kolomtekst minimaal 16 px, onderste regel en privacyregel minimaal 14 px
 - Footerkolommen: grotere tekst (`--fs--1`), zelfde stijl als de omschrijvingen in de blokken
 - Gedempte tekst gebruikt dekkende grijstinten (`--text-soft`, `--text-muted`, `--footer-muted`) in plaats van `opacity`; labels die te licht waren voor WCAG AA zijn donkerder
 - Paginatransities met Interlude (`curtain-narwal`): een vlak schuift over de pagina, menu en footer drijven mee, terug speelt andersom. Vervangt de crossfade en de voortgangsbalk (`PageProgress`, `page-transitions.ts`)
