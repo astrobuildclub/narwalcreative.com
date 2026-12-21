@@ -18,7 +18,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Ongebruikte packages verwijderd: `@astrojs/node`, `@astrojs/partytown`, `@astrojs/mdx`, `graphql`, `graphql-tag`, `dotenv`, `accessible-astro-components`, `astro-compress`, `astro-icon`, `@iconify-json/ion`, `@iconify-json/mdi`, `svgo` en `concurrently`.
 - Bewust vastgezet:
   - `@sanity/astro` op 3.3.0: vanaf 3.3.1 hoort daar `@sanity/visual-editing` 5.x bij, een major die samen met onze eigen `VisualEditing`-component getest moet worden.
-  - `sanity-plugin-seofields` op 1.0.8: 1.12 voegt AI-koppelingen, een pro-package en nieuwe Studio-velden toe.
+  - `sanity-plugin-seofields` op 1.0.8: 1.12 voegt AI-koppelingen, een pro-package en nieuwe Studio-velden toe, en nieuwere versies weigeren vier waarden uit onze `hiddenFields`.
   - `@astrojs/check` op 0.9.10 en `@astrojs/language-server` op 2.16 (via `overrides`): versie 2.17 werkt niet naast `sharp`, dat een oudere `@emnapi/runtime` in de lockfile houdt.
 - `.github/dependabot.yml`: wekelijkse updates naar `staging`, gegroepeerd (Astro, Sanity, minor/patch). `.github` stond in `.gitignore` (overblijfsel uit 2024) en is daaruit gehaald.
 
