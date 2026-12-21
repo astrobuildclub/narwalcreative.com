@@ -37,7 +37,7 @@ Modern, toegankelijke website gebouwd met [Astro](https://astro.build) en [Sanit
 
 ## ♿ (Accessibility) Features
 
-- Astro 4.0
+- Astro 7
 - Tailwind CSS support
 - Prettier integration with `prettier-plugin-astro` and `prettier-plugin-tailwind`
 - ESLint integration with strict accessibility settings for `eslint-plugin-jsx-a11y`
@@ -222,7 +222,7 @@ Volgens de standaard in `~/Code/_standards/SEO.md`.
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [Astro](https://astro.build) 5.18.2
+- **Framework**: [Astro](https://astro.build) 7.5
 - **CMS**: [Sanity](https://www.sanity.io) 4.22.1
 - **Styling**: SCSS + Tailwind CSS
 - **Type Safety**: TypeScript

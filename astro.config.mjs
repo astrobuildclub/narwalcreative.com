@@ -39,12 +39,23 @@ export default defineConfig({
   ],
 
   vite: {
+    // Browsers die we ondersteunen; zonder dit laat Vite 8 oudere vendor-prefixes weg.
+    build: {
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+    },
     optimizeDeps: {
       force: true,
       include: [
         'react',
         'react-dom',
+        // Alles wat de Studio laadt vooraf bundelen, anders kan /admin in dev wit blijven.
         'sanity',
+        'sanity/structure',
+        'sanity/presentation',
+        'sanity-plugin-seofields',
+        '@sanity/orderable-document-list',
+        '@sanity/icons',
+        '@sanity/client/stega',
         '@sanity/astro',
         'sanity-plugin-link-field',
         'styled-components',
@@ -59,6 +70,9 @@ export default defineConfig({
       },
     },
   },
+
+  // Astro 7 haalt standaard ('jsx') spaties tussen inline-elementen weg; zo blijven ze staan.
+  compressHTML: true,
 
   // SSR: Visual Editing toont drafts per request (zie src/middleware.ts)
   output: 'server',

@@ -6,7 +6,7 @@ Lees eerst `README.md` voor context en `CHANGELOG.md` voor recente wijzigingen.
 ## Project
 - Klant: Narwal Creative · Bedrijf: All This
 - De repo is public: geen persoonsgegevens, SLA, prijzen of klantafspraken in code of docs (zie `~/Code/_standards/GITHUB.md#public-repos`).
-- Stack: Astro 5, Sanity 4 (Studio op `/admin`), Netlify SSR, Node 22 (zie `.nvmrc`)
+- Stack: Astro 7, Tailwind 3 (via `postcss.config.mjs`), Sanity 4 (Studio op `/admin`), Netlify SSR, Node 22 (zie `.nvmrc`)
 
 ## Werkwijze
 - Werk nooit direct op `main`. Branch vanaf `staging` → PR naar `staging` → deploy preview → merge. Naar `main` alleen gebundelde releases en hotfixes, volgens `~/Code/_standards/DEPLOY.md` (elke productiedeploy kost Netlify-credits).
