@@ -16,6 +16,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `public/apple-touch-icon.png`.
 
 ### Gewijzigd
+- Nieuwsbrief met dubbele opt-in: Mailchimp stuurt eerst een bevestigingsmail. De Netlify function is vervangen door de Astro-route `src/pages/api/newsletter.ts`, die ook in `astro dev` werkt. Formulier toegankelijker (zichtbare focus, voorgelezen meldingen) en met uitleg over het gebruik van gegevens.
 - Deploy-workflow volgens `_standards/DEPLOY.md`: features via PR naar `staging` (branch deploy op `staging--narwalcreative.netlify.app`), gebundelde releases naar `main`. Branch protection op `staging`.
 - `netlify.toml`: geen build bij commits met alleen documentatie. Met twee vergelijkingen, zodat een merge naar `staging` of `main` niet ten onrechte wordt overgeslagen.
 - GitHub: `staging` is de standaardbranch, `main` is ook beschermd en branches worden na een merge automatisch verwijderd.
@@ -28,6 +29,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-scripts uit `DefaultLayout.astro` samengevoegd in `src/lib/reveal-on-view.ts`.
 
 ### Opgelost
+- Nieuwsbrief: inschrijven werkte niet meer na navigeren binnen de site, omdat het script maar één keer koppelde.
 - Pagina's zonder SEO-velden (o.a. About, Services, Projects) hadden allemaal de titel "Narwal Creative".
 - Canonical en `og:url` bevatten een dubbele slash (`netlify.app//about/`); `/home` heeft nu `/` als canonical.
 - 404-pagina: Engels, in de layout, met `noindex` en zonder dubbele `<main>`. Onbekende URL's gebruiken dezelfde `src/pages/404.astro`.
@@ -39,6 +41,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-gate (`window.__navRevealGateOpen`, `window.__deferReveal`, safety-timer) en het event `preloader:nav-complete`.
 
 ### Beveiliging
+- Nieuwsbrief: alleen verzoeken vanaf de eigen site, een honeypot tegen bots, en geen melding meer of een adres al op de lijst staat.
 - Security headers op alle pagina's (`src/middleware.ts`): `X-Content-Type-Options`, `Referrer-Policy` en `Permissions-Policy`.
 
 ### Opgelost

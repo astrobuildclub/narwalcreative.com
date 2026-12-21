@@ -91,6 +91,8 @@ npm install
    - `MAILCHIMP_API_KEY`: Je Mailchimp API key (vind je in Account → Extras → API keys)
    - `MAILCHIMP_LIST_ID`: Je Mailchimp Audience/List ID (vind je in Audience → Settings → Audience name and defaults → Audience ID)
 
+   Nieuwe inschrijvingen krijgen eerst een bevestigingsmail (dubbele opt-in) en staan tot de klik als *Pending* in Mailchimp. De tekst van die mail pas je in Mailchimp aan bij de *opt-in confirmation email*. Let op: ook lokaal schrijf je in op de echte lijst.
+
 
 **Tip – Afbeeldingen:** Upload afbeeldingen bij voorkeur in hoge resolutie (bijv. 1920px breed of groter voor full-width). De site optimaliseert ze automatisch via Astro Image (responsive srcset, AVIF).
 

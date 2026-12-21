@@ -39,5 +39,6 @@ Lees eerst `README.md` voor context en `CHANGELOG.md` voor recente wijzigingen.
 - Page transitions (`ClientRouter`) staan in de Presentation tool uit via `data-astro-reload` (script in `DefaultLayout.astro`): de router haalt pagina's op via `fetch` en dan valt Visual Editing weg.
 - Indexeren hangt af van de host (`src/lib/indexing.ts`): `*.netlify.app` krijgt `noindex`. Niet vervangen door `Disallow` in `robots.txt`.
 - Nieuw documenttype met een eigen URL: toevoegen aan `resolveHref()`, `SITEMAP_QUERY` en `LLMS_QUERY`. Noindex staat in `seo.robots.noIndex` (sanity-plugin-seofields), niet in `seo.noindex`.
-- `netlify.toml` stuurt alleen `/api/newsletter` naar de Netlify function. Geen `/api/*`-rewrite terugzetten: dan breekt `/api/preview`.
+- Alles onder `/api/` is een Astro-route (`src/pages/api/`). Geen `/api/*`-rewrite in `netlify.toml` zetten: dan breekt `/api/preview`.
+- Nieuwsbrief: `src/components/Newsletter.astro` → `src/pages/api/newsletter.ts` → `src/lib/newsletter.ts` (Mailchimp). Altijd dubbele opt-in (`status: pending`), nooit direct `subscribed`; de melding verraadt niet of een adres al bekend is; geen e-mailadressen loggen.
 - Security headers voor pagina's staan in `src/middleware.ts`, niet in `netlify.toml` (die gelden niet voor SSR-antwoorden). Geen `X-Frame-Options`: dan laadt de Presentation tool de site niet meer.
