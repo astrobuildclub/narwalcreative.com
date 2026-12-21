@@ -14,6 +14,16 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `netlify.toml`: geen build bij commits met alleen documentatie. Met twee vergelijkingen, zodat een merge naar `staging` of `main` niet ten onrechte wordt overgeslagen.
 - GitHub: `staging` is de standaardbranch, `main` is ook beschermd en branches worden na een merge automatisch verwijderd.
 - `AGENTS.md`: regel over de public repo, afwijken van de flow melden; SLA-regel verwijderd.
+- Paginatransities volgens `_standards/TRANSITIONS.md`: één CSS-crossfade, voortgangsbalk `PageProgress` + `src/lib/page-transitions.ts` (met fixes voor de swap van `<html>`-attributen, een late eerste `page-load` en dubbelklikken). Reveals boven de vouw starten op `page:transition-end` in plaats van de reveal-gate.
+- Eerste-load-preloader vervangen door `Intro.astro` volgens §5: 1× per sessie, ±1,2 s, puur CSS, niet bij reduced motion of in de Presentation tool, wacht niet op afbeeldingen.
+- Thema bij navigatie via `ThemeScript.astro` (`astro:after-swap`) in plaats van de `before-swap`-hack.
+- Lenis wordt één keer aangemaakt en rond navigaties gestopt/gestart in plaats van steeds opnieuw opgebouwd.
+- Reveal-scripts uit `DefaultLayout.astro` samengevoegd in `src/lib/reveal-on-view.ts`.
+
+### Verwijderd
+- `public/js/preloader.js`, `public/css/preloader.css`, `src/components/Preloader.astro`, `docs/preloader-blueprint.md`.
+- Blur/grayscale-filter tijdens navigatie (`nav-transition-active`) en de Safari-UA-sniff (`is-safari`).
+- Reveal-gate (`window.__navRevealGateOpen`, `window.__deferReveal`, safety-timer) en het event `preloader:nav-complete`.
 
 ### Beveiliging
 - Security headers op alle pagina's (`src/middleware.ts`): `X-Content-Type-Options`, `Referrer-Policy` en `Permissions-Policy`.
