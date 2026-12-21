@@ -31,8 +31,7 @@
 
 /* Typography is now handled by SCSS font module */
 
-/* View transitions (page-main crossfade) staan in src/layouts/DefaultLayout.astro;
-   voortgangsbalk en hooks in src/lib/page-transitions.ts (zie _standards/TRANSITIONS.md). */
+/* Paginatransities: Interlude, zie README en _standards/TRANSITIONS.md §7. */
 
 img.fade-on-view {
   opacity: 0;
