@@ -23,6 +23,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Donker thema: achtergrond `#1b1b1b` in plaats van `#0c0c0c`, ook in de cookiemelding en de carousel
 - Home: introtitel groter, in de volle tekstkleur en de enige H1. Slides met een link zijn helemaal klikbaar, met een streep onder de titel bij hover en focus
 - Footer: kolomtekst minimaal 16 px, onderste regel en privacyregel minimaal 14 px
 - Footerkolommen: grotere tekst (`--fs--1`), zelfde stijl als de omschrijvingen in de blokken
