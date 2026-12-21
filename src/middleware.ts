@@ -6,6 +6,15 @@ import {
   runWithVisualEditing,
 } from './sanity/lib/visual-editing';
 
+// Headers uit netlify.toml gelden alleen voor statische bestanden, niet voor
+// SSR-antwoorden. Daarom hier. Bewust geen X-Frame-Options: de Presentation tool
+// laadt de site in een iframe, ook vanaf *.sanity.studio.
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+};
+
 export const onRequest = defineMiddleware(async (context, next) => {
   // De ondertekende cookie is de beveiliging: alleen /api/preview zet hem, met
   // een geldig secret uit de Studio. Sec-Fetch-Dest beperkt het tot de iframe
@@ -21,6 +30,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Zo kan loadQuery() de status lezen zonder dat elke page of component
   // hem moet doorgeven.
   const response = await runWithVisualEditing(visualEditing, next);
+
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    response.headers.set(name, value);
+  }
 
   // Met preview-cookie nooit cachen (ook geen prefetch die later als
   // navigatie wordt hergebruikt): de inhoud verschilt per iframe/tab.
