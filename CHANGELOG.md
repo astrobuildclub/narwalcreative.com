@@ -10,6 +10,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ## [Unreleased]
 
 ### Toegevoegd
+- Expertise per project (Branding, Campaigns, Experiences): filter op Work en klikbare tags op Home en Work, in plaats van services. Services staan alleen nog op de Services-pagina en onder de case
 - Footer: kolommen zelf toevoegen, verwijderen, hernoemen en verslepen (Site Settings → Footer → Columns), met een vrije kolom voor tekst en links. Vervangt het veld *Newsletter title*
 - Studio: tabblad *Manual* met de handleiding voor de redactie (`docs/handleiding.md` en `docs/handleiding-general.md`), volgens `_standards/SANITY.md` §7
 - Site Settings → Analytics: optioneel Google Ads-ID (`AW-…`) naast Google Analytics. De cookiebanner krijgt dan een aparte keuze *Advertising* en vraagt iedereen opnieuw. Via Consent Mode krijgt Google de keuze door; zonder toestemming voor advertenties staan die signalen op `denied`.

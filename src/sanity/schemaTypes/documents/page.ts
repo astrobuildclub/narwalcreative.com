@@ -63,6 +63,15 @@ export default defineType({
       group: 'content',
     }),
     defineField({
+      name: 'expertiseHeading',
+      type: 'string',
+      title: 'Filter heading',
+      description: 'Heading above the expertise filter. Empty = "Expertise".',
+      placeholder: 'Expertise',
+      hidden: ({ document }) => document?.pageType !== 'work',
+      group: 'content',
+    }),
+    defineField({
       name: 'introCols',
       type: 'array',
       title: 'Intro Columns',

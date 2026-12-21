@@ -2,6 +2,7 @@
 // Import Components
 import { Image, getImage } from 'astro:assets';
 import TagGroup from '../components/TagGroup.astro';
+import { getExpertises } from '../lib/expertise';
 import { slugify } from '../lib/utils.js';
 import { urlForImage } from '../../src/sanity/lib/image';
 
@@ -19,7 +20,7 @@ type ProjectProps = {
   vidsrc?: string;
   link?: string;
   size?: string;
-  services?: TaxonomyItem[];
+  expertise?: string[] | null;
   industry?: TaxonomyItem | null;
   filterBasePath?: string;
   fitCards?: boolean;
@@ -38,7 +39,7 @@ const {
   vidsrc,
   link,
   size,
-  services,
+  expertise,
   industry,
   filterBasePath,
   fitCards,
@@ -52,7 +53,7 @@ const {
 const clientName = client?.title || clientname || '';
 const projectTitle = title || '';
 const projectLink = link || '#';
-const projectServices = Array.isArray(services) ? services : [];
+const projectExpertises = getExpertises(expertise);
 const projectIndustry =
   industry && (industry.title || industry.slug) ? industry : null;
 const projectSize = thumbnail?.size || size;
@@ -64,14 +65,11 @@ function taxonomySlug(item: TaxonomyItem): string {
 }
 
 function filterLink(
-  param: 'industry' | 'service',
+  param: 'industry' | 'expertise',
   value: string,
 ): string | undefined {
   if (!filterBasePath || !value) return undefined;
-  const base = filterBasePath.endsWith('/')
-    ? filterBasePath
-    : `${filterBasePath}/`;
-  return `${base}?${param}=${encodeURIComponent(value)}`;
+  return `${filterBasePath.replace(/\/$/, '')}?${param}=${encodeURIComponent(value)}`;
 }
 
 const tagItems = [
@@ -84,13 +82,11 @@ const tagItems = [
         },
       ]
     : []),
-  ...projectServices
-    .filter((service) => service?.title)
-    .map((service) => ({
-      title: service.title,
-      variant: 'filled' as const,
-      link: filterLink('service', taxonomySlug(service)),
-    })),
+  ...projectExpertises.map(({ title, value }) => ({
+    title,
+    variant: 'filled' as const,
+    link: filterLink('expertise', value),
+  })),
 ];
 
 // Calculate height based on aspect ratio
@@ -203,8 +199,7 @@ if (!projectFitCards) {
 }
 
 // Taxonomy slugs for filtering
-const serviceTitles =
-  projectServices.map((service) => taxonomySlug(service)).join(' ') || '';
+const expertiseValues = projectExpertises.map(({ value }) => value).join(' ');
 const industrySlug = projectIndustry ? taxonomySlug(projectIndustry) : '';
 
 // Aspect ratio CSS class
@@ -213,7 +208,7 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
 
 <div
   class={`project-card ${cardClasses}`}
-  data-services={serviceTitles}
+  data-expertises={expertiseValues}
   data-industry={industrySlug}
   data-reveal-children=".project-media"
   style="--reveal-duration: 0.9s; --reveal-distance: 3rem; --reveal-delay: 200ms;"
