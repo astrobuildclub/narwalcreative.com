@@ -1,0 +1,81 @@
+# Manual Narwal Creative
+
+How to manage the site: where everything is and how to change it. The second half explains how the Studio works in general.
+
+## Logging in
+
+| | Address |
+|---|---|
+| **Studio** | `/admin` after the address of the site, for example `narwalcreative.com/admin` |
+
+Always log in the same way you accepted the invitation (Google, GitHub or email). No access? Ask All This to add you.
+
+## Where everything is
+
+| Section | What is in it |
+|---|---|
+| **Projects** | All cases. Drag them into the order you want on the site |
+| **Pages** | Home, Work, Services, About and any page you add |
+| **Clients**, **Services**, **Industries** | Lists you pick from in projects and blocks. Change a name here and it changes everywhere |
+| **Team Members** | People you can show with a *Team Block* |
+| **Careers** | Vacancies. Not shown on the site yet |
+| **Site Settings** | Name, contact details, menu, footer, SEO, AI and analytics |
+
+## Adding a project
+
+1. Open **Projects** and create a new document.
+2. **General:** title, slug, hero (title, intro and cover) and client. The slug is the address: `/project/your-slug`.
+3. **Content:** build the page with [blocks](#blocks).
+4. **Footer:** info, credits, industry and services. The filters on the Work page use industry and services.
+5. **Meta:** the thumbnail (image or video, size and aspect ratio) and related projects. One related project appears at random as *Next Project* at the bottom of the page.
+6. Check the result in **Presentation** and click **Publish**.
+
+Changing the slug of a published project breaks existing links to it. Avoid that if you can.
+
+## The homepage
+
+Open **Pages**, then the page with page type *Homepage*. The **Homepage Settings** tab holds the carousel slides and the featured projects.
+
+## Blocks
+
+Pages and projects are built from blocks. Drag a block to move it.
+
+| Block | Use it for |
+|---|---|
+| **Text Block** | Running text with headings, links and lists |
+| **Text Grid Block** | Short texts side by side, with or without an image |
+| **Columns Block** | Other blocks next to each other |
+| **Image Block** | One image |
+| **Gallery Block** | Several images in a grid |
+| **Carousel Block** | Images you swipe through |
+| **Video Block** | A video from YouTube, Vimeo, a file or a direct link |
+| **Color Block** | Content on a coloured background |
+| **Testimonial Block** | A quote with name and photo |
+| **Clients**, **Services** and **Team Block** | A selection from those lists |
+| **Embed Block** | A YouTube or Vimeo embed code |
+
+**Size** sets the width: *Content* is the narrowest, then *Popout* and *Feature*; *Full Width* runs edge to edge.
+
+## Menu, footer and contact details
+
+Everything is in **Site Settings**, in one place:
+
+- **Organisation:** address, phone, email, KvK, VAT and social media. These appear in the footer and are also passed on to search engines. Empty fields are left out.
+- **Navigation:** the menu items and their order.
+- **Footer:** the headline, the newsletter title and the terms and conditions as a PDF. Without a newsletter title there is no sign-up form.
+
+## Newsletter
+
+Sign-ups go straight to Mailchimp. New subscribers first get an email with a confirmation link and only join the list after clicking it. You write and send newsletters in Mailchimp.
+
+## Statistics and ads
+
+In **Site Settings → Analytics** you choose the service and enter the IDs.
+
+- **Google Analytics** and **Google Ads** use cookies. The site shows a cookie banner and loads them only after consent, so your figures are lower than the real number of visitors.
+- Fill in the **Google Ads ID** only if you advertise. Visitors choose about ads separately, and everyone is asked again once.
+- Don't add the same Google tag in another way, or visits are counted twice.
+
+## AI assistants
+
+In **Site Settings → AI** you write a short introduction for AI assistants and choose whether AI models may train on the site. Changes can take up to an hour to appear.
