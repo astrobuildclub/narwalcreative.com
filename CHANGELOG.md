@@ -23,6 +23,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Home: introtitel groter, in de volle tekstkleur en de enige H1. Slides met een link zijn helemaal klikbaar, met een streep onder de titel bij hover en focus
 - Footer: kolomtekst minimaal 16 px, onderste regel en privacyregel minimaal 14 px
 - Footerkolommen: grotere tekst (`--fs--1`), zelfde stijl als de omschrijvingen in de blokken
 - Gedempte tekst gebruikt dekkende grijstinten (`--text-soft`, `--text-muted`, `--footer-muted`) in plaats van `opacity`; labels die te licht waren voor WCAG AA zijn donkerder

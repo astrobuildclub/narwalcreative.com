@@ -4,6 +4,7 @@ const { class: customClass } = Astro.props;
 
 <section class={`page-intro page ${customClass}`}>
   <div class="page grid content-baseline gap-4 lg:grid-cols-2 lg:gap-12">
+    <slot name="title" />
     <div class="col-1 col self-baseline">
       <slot name="column-one" />
     </div>
@@ -54,6 +55,23 @@ const { class: customClass } = Astro.props;
 
   section div > div:has(.project-filter) {
     max-width: none;
+  }
+
+  /* H1 van de homepage: over beide kolommen, in de volle tekstkleur */
+  :global(.home .intro-title) {
+    grid-column: 1 / -1;
+    margin-block: 0 var(--space-s);
+    max-inline-size: 14ch;
+    font-size: clamp(2.75rem, 1.6rem + 4.9vw, 6rem);
+    font-weight: 400;
+    line-height: 95%;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--black);
+  }
+
+  :global([data-theme='dark'] .home .intro-title) {
+    color: #fff;
   }
 
   :global(.home .col h3) {
