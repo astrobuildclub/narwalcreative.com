@@ -4,11 +4,13 @@ Instructies voor AI-agents (Claude Code, Cursor, Codex) en ontwikkelaars die aan
 Lees eerst `README.md` voor context en `CHANGELOG.md` voor recente wijzigingen.
 
 ## Project
-- Klant: Narwal Creative · Bedrijf: All This · SLA: TODO
+- Klant: Narwal Creative · Bedrijf: All This
+- De repo is public: geen persoonsgegevens, SLA, prijzen of klantafspraken in code of docs (zie `~/Code/_standards/GITHUB.md#public-repos`).
 - Stack: Astro 5, Sanity 4 (Studio op `/admin`), Netlify SSR, Node 22 (zie `.nvmrc`)
 
 ## Werkwijze
 - Werk nooit direct op `main`. Branch vanaf `staging` → PR naar `staging` → deploy preview → merge. Naar `main` alleen gebundelde releases en hotfixes, volgens `~/Code/_standards/DEPLOY.md` (elke productiedeploy kost Netlify-credits).
+- Afwijken (gestapelde PR's, PR naar `main`): melden in de chat en bovenaan de PR, met de merge-volgorde.
 - Branchnamen: `feat/…`, `fix/…`, `chore/…`, `docs/…`.
 - Commit nooit `.env`-bestanden of tokens. Nieuwe variabelen: naam toevoegen aan `.env.example` en de README-tabel.
 - Variabelen met `PUBLIC_` komen in de browser terecht: nooit voor tokens.
@@ -36,3 +38,4 @@ Lees eerst `README.md` voor context en `CHANGELOG.md` voor recente wijzigingen.
 - Paginatransities volgens `~/Code/_standards/TRANSITIONS.md`: één CSS-crossfade, `PageProgress` + `src/lib/page-transitions.ts`, reveals op `page:transition-end` (via `whenPageReady()`). Geen eigen timers, `window.__…`-globals of tweede transitiesysteem toevoegen. Een `onLeave`/`onEnter`-hook schakelt de CSS-crossfade uit.
 - Page transitions (`ClientRouter`) staan in de Presentation tool uit via `data-astro-reload` (script in `DefaultLayout.astro`): de router haalt pagina's op via `fetch` en dan valt Visual Editing weg.
 - `netlify.toml` stuurt alleen `/api/newsletter` naar de Netlify function. Geen `/api/*`-rewrite terugzetten: dan breekt `/api/preview`.
+- Security headers voor pagina's staan in `src/middleware.ts`, niet in `netlify.toml` (die gelden niet voor SSR-antwoorden). Geen `X-Frame-Options`: dan laadt de Presentation tool de site niet meer.

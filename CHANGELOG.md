@@ -11,7 +11,9 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ### Gewijzigd
 - Deploy-workflow volgens `_standards/DEPLOY.md`: features via PR naar `staging` (branch deploy op `staging--narwalcreative.netlify.app`), gebundelde releases naar `main`. Branch protection op `staging`.
-- `netlify.toml`: geen build bij commits met alleen documentatie.
+- `netlify.toml`: geen build bij commits met alleen documentatie. Met twee vergelijkingen, zodat een merge naar `staging` of `main` niet ten onrechte wordt overgeslagen.
+- GitHub: `staging` is de standaardbranch, `main` is ook beschermd en branches worden na een merge automatisch verwijderd.
+- `AGENTS.md`: regel over de public repo, afwijken van de flow melden; SLA-regel verwijderd.
 - Paginatransities volgens `_standards/TRANSITIONS.md`: één CSS-crossfade, voortgangsbalk `PageProgress` + `src/lib/page-transitions.ts` (met fixes voor de swap van `<html>`-attributen, een late eerste `page-load` en dubbelklikken). Reveals boven de vouw starten op `page:transition-end` in plaats van de reveal-gate.
 - Eerste-load-preloader vervangen door `Intro.astro` volgens §5: 1× per sessie, ±1,2 s, puur CSS, niet bij reduced motion of in de Presentation tool, wacht niet op afbeeldingen.
 - Thema bij navigatie via `ThemeScript.astro` (`astro:after-swap`) in plaats van de `before-swap`-hack.
@@ -23,8 +25,18 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Blur/grayscale-filter tijdens navigatie (`nav-transition-active`) en de Safari-UA-sniff (`is-safari`).
 - Reveal-gate (`window.__navRevealGateOpen`, `window.__deferReveal`, safety-timer) en het event `preloader:nav-complete`.
 
+### Beveiliging
+- Security headers op alle pagina's (`src/middleware.ts`): `X-Content-Type-Options`, `Referrer-Policy` en `Permissions-Policy`.
+
 ### Onderhoud
+- Updateronde december 2026: patches en minors bijgewerkt, o.a. Astro 5.18.2, Sanity 4.22.1, `@astrojs/netlify` 6.6.5, React 19.3.1 en Vite 7.3.8. `npm audit` van 119 naar 55 meldingen; de rest vraagt een major.
+- Ongebruikte packages verwijderd: `@astrojs/node`, `@astrojs/partytown`, `@astrojs/mdx`, `graphql`, `graphql-tag`, `dotenv`, `accessible-astro-components`, `astro-compress`, `astro-icon`, `@iconify-json/ion`, `@iconify-json/mdi`, `svgo` en `concurrently`.
+- Bewust vastgezet:
+  - `@sanity/astro` op 3.3.0: vanaf 3.3.1 hoort daar `@sanity/visual-editing` 5.x bij, een major die samen met onze eigen `VisualEditing`-component getest moet worden.
+  - `sanity-plugin-seofields` op 1.0.8: 1.12 voegt AI-koppelingen, een pro-package en nieuwe Studio-velden toe, en nieuwere versies weigeren vier waarden uit onze `hiddenFields`.
+  - `@astrojs/check` op 0.9.10 en `@astrojs/language-server` op 2.16 (via `overrides`): versie 2.17 werkt niet naast `sharp`, dat een oudere `@emnapi/runtime` in de lockfile houdt.
 - `.github/dependabot.yml`: wekelijkse updates naar `staging`, gegroepeerd (Astro, Sanity, minor/patch). `.github` stond in `.gitignore` (overblijfsel uit 2024) en is daaruit gehaald.
+- Verwijderd: lege testbestanden (`debug-pages.js`, `test-sanity.js`) en het verouderde `SECURITY_REPORT.md` (januari 2025).
 
 ## [2026-10-07] (PR #39)
 
