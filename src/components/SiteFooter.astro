@@ -64,7 +64,7 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
   <div
     class="page footer__widgets flex flex-1 flex-col justify-end gap-[var(--space-l)]"
   >
-    <div class="grid grid-cols-1 gap-12 md:grid-cols-4 lg:gap-24">
+    <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 xl:gap-24">
       {
         columns.map(({ _type, title: heading, text }) => (
           <Widget title={heading}>
@@ -178,36 +178,39 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
     margin-block: 0;
   }
 
-  ul li {
-    margin-block: 0.0125em;
-    font-size: var(--fs--3);
-    line-height: 150%;
-  }
-
-  ul li a {
-    opacity: 0.9;
-    text-decoration: none;
-    color: var(--footer-link);
-  }
-
+  /* Zelfde stijl als de omschrijvingen in TextGridBlock en ServicesBlock */
+  .footer__widgets ul,
   .footer-text {
-    font-size: var(--fs--3);
-    line-height: 150%;
+    max-width: 45ch;
+    font-size: var(--fs--1);
+    font-weight: 400;
+    line-height: 133%;
+    text-wrap: pretty;
+    color: var(--footer-muted);
   }
 
+  .footer__widgets li,
   .footer-text :global(p) {
     margin-block: 0;
     font-size: inherit;
+    line-height: inherit;
   }
 
   .footer-text :global(p + p) {
     margin-block-start: 0.75em;
   }
 
+  .footer__widgets li a,
   .footer-text :global(a) {
-    opacity: 0.9;
+    color: inherit;
     text-decoration: none;
+  }
+
+  .footer__widgets li a:hover,
+  .footer-text :global(a:hover) {
     color: var(--footer-link);
+    text-decoration: underline;
+    text-underline-offset: 20%;
   }
 
   footer .legal {

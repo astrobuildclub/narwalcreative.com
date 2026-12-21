@@ -24,8 +24,7 @@ const { class: customClass } = Astro.props;
   .col-1 {
     font-size: var(--fs-3);
     line-height: 112.5%;
-    color: var(--text);
-    opacity: 0.8;
+    color: var(--text-soft);
   }
 
   .col-2 {
@@ -33,7 +32,7 @@ const { class: customClass } = Astro.props;
     line-height: 112.5%;
     font-weight: 600;
     letter-spacing: -0.0125em;
-    opacity: 0.8;
+    color: var(--text-soft);
   }
 
   .page .col-1 {
@@ -41,12 +40,10 @@ const { class: customClass } = Astro.props;
     line-height: 112.5%;
     /* font-weight:600; */
     /* letter-spacing: -0.0125em; */
-    color: var(--text);
   }
   .page .col-2 {
     font-size: var(--fs-0);
     line-height: 112.5%;
-    color: var(--text);
 
     font-weight: 400;
   }
@@ -85,11 +82,11 @@ const { class: customClass } = Astro.props;
     text-decoration: underline;
 
     color: inherit;
-    transition: opacity 0.2s ease;
+    transition: color 0.2s ease;
   }
 
   :global(.page-intro a:hover) {
-    opacity: 0.7;
+    color: var(--text-muted);
   }
 
   /* Video hover link styling */
