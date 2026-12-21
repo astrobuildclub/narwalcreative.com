@@ -23,6 +23,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Footer: nieuwsbrief op een eigen rij onder de kolommen, invulvelden met één lijn van 1 px in elke staat, kop met gelijke ruimte boven en onder
 - Home: introtitel groter, in de volle tekstkleur en de enige H1. Slides met een link zijn helemaal klikbaar, met een streep onder de titel bij hover en focus
 - Footer: kolomtekst minimaal 16 px, onderste regel en privacyregel minimaal 14 px
 - Footerkolommen: grotere tekst (`--fs--1`), zelfde stijl als de omschrijvingen in de blokken
@@ -48,6 +49,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-scripts uit `DefaultLayout.astro` samengevoegd in `src/lib/reveal-on-view.ts`.
 
 ### Opgelost
+- Footerkop verschijnt zodra hij vrijkomt in plaats van pas in de laatste 10% van de scroll; op Projects bleef het vlak daardoor leeg
 - Footer: de themaknop viel op desktop over "Terms & Conditions", en zonder PDF stond daar een dode link.
 - Nieuwsbrief: inschrijven werkte niet meer na navigeren binnen de site, omdat het script maar één keer koppelde.
 - Thumbnails van YouTube en Vimeo werden vóór toestemming rechtstreeks bij die diensten opgehaald.
