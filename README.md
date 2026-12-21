@@ -40,8 +40,6 @@ Modern, toegankelijke website gebouwd met [Astro](https://astro.build) en [Sanit
 - Tailwind CSS support
 - Prettier integration with `prettier-plugin-astro` and `prettier-plugin-tailwind`
 - ESLint integration with strict accessibility settings for `eslint-plugin-jsx-a11y`
-- Markdown and MDX support with examples included in the theme
-- Uses the awesome `astro-icon` package for the icons
 - Excellent Lighthouse/PageSpeed scores
 - Accessible landmarks such as `header`, `main`, `footer`, `section` and `nav`
 - Outline focus indicator which works on dark and light backgrounds
@@ -192,8 +190,8 @@ curl -s -H "Cookie: sanity-preview=true" -H "Sec-Fetch-Dest: iframe" http://loca
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [Astro](https://astro.build) 5.15.1
-- **CMS**: [Sanity](https://www.sanity.io) 4.11.0
+- **Framework**: [Astro](https://astro.build) 5.18.2
+- **CMS**: [Sanity](https://www.sanity.io) 4.22.1
 - **Styling**: SCSS + Tailwind CSS
 - **Type Safety**: TypeScript
 - **Image Optimization**: @sanity/image-url
