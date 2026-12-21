@@ -1,7 +1,7 @@
 ---
 import { urlForImage } from '../../../sanity/lib/image';
 import type { SanityVideoBlock } from '../../sanity/types';
-import { cleanSize } from '../../lib/stega-clean';
+import { cleanSize, cleanString } from '../../lib/stega-clean';
 
 // Define Types - following EmbedBlock structure
 interface Props {
@@ -31,7 +31,7 @@ const {
 } = video;
 
 // Type guard for videoType to help TypeScript
-const currentVideoType: 'upload' | 'youtube' | 'vimeo' | 'direct' = videoType || 'upload';
+const currentVideoType: 'upload' | 'youtube' | 'vimeo' | 'direct' = (cleanString(videoType) as typeof videoType) || 'upload';
 
 // Determine service from videoType
 const service = currentVideoType === 'youtube' ? 'youtube' : currentVideoType === 'vimeo' ? 'vimeo' : undefined;
@@ -42,19 +42,25 @@ const cleanedVideoSize = cleanSize(videoSize);
 const cleanedSize = cleanSize(size);
 const finalSize = cleanedVideoSize || cleanedSize || 'page';
 
-// Generate embed parameters from toggles for YouTube/Vimeo
-function generateEmbedParams(autoplay: boolean, muted: boolean, loop: boolean): string {
-  const params: string[] = [];
-  if (autoplay) params.push('autoplay=1');
-  if (muted) params.push('mute=1');
-  if (loop) params.push('loop=1');
-  params.push('enablejsapi=1');
-  return params.join('&');
+// Stega-tekens breken de ID-check van /api/video-thumbnail en de embed-URL.
+const videoId = cleanString(id)?.trim();
+
+// Parameters voor de iframe; iframemanager zet ze achter de embed-URL.
+function generateEmbedParams(): string {
+  const params = new URLSearchParams();
+  if (autoplay) params.set('autoplay', '1');
+  if (loop) params.set('loop', '1');
+  if (service === 'vimeo') {
+    if (muted) params.set('muted', '1');
+    params.set('dnt', '1'); // Vimeo: geen tracking van de kijker
+  } else {
+    if (muted) params.set('mute', '1');
+    if (loop && videoId) params.set('playlist', videoId); // YouTube loopt alleen met een playlist
+  }
+  return params.toString();
 }
 
-const embedParams = (currentVideoType === 'youtube' || currentVideoType === 'vimeo') 
-  ? generateEmbedParams(autoplay, muted, loop)
-  : '';
+const embedParams = service ? generateEmbedParams() : '';
 
 // Generate thumbnail URL using @sanity/image-url
 let thumbnailUrl = '';
@@ -85,7 +91,8 @@ const aspectRatioMap = {
   '5:4': '5/4'
 };
 
-const aspectRatioCSS = ratio && aspectRatioMap.hasOwnProperty(ratio) ? aspectRatioMap[ratio] : '16/9';
+const cleanRatio = cleanString(ratio);
+const aspectRatioCSS = cleanRatio && aspectRatioMap.hasOwnProperty(cleanRatio) ? aspectRatioMap[cleanRatio as keyof typeof aspectRatioMap] : '16/9';
 
 // Generate video file URL
 let videoFileUrl = '';
@@ -161,19 +168,22 @@ function getSizeClass(size: string) {
         </div>
       )}
 
-      {(currentVideoType === 'youtube' || currentVideoType === 'vimeo') && id && (
-        <!-- YouTube/Vimeo Embed with IframeManager - exact EmbedBlock structure -->
-        <div
-          class="embed"
-          data-service={service}
-          data-id={id}
-          data-title={title || 'Video'}
-          data-params={embedParams}
-          data-thumbnail={thumbnailUrl}
-          data-ratio={ratio}
-          data-autoscale={autoscale ? "" : undefined}
-          data-widget={widget ? "" : undefined}
-        >
+      {service && videoId && (
+        <!-- YouTube/Vimeo: laadt pas na toestemming (src/lib/consent.ts). Class op de wrapper:
+             iframemanager verwijdert bij een reset alle classes van div[data-service]. -->
+        <div class="embed">
+          <div
+            data-service={service}
+            data-id={videoId}
+            data-title={cleanString(title) || undefined}
+            data-iframe-title={cleanString(title) || `${service === 'vimeo' ? 'Vimeo' : 'YouTube'} video`}
+            data-params={embedParams}
+            data-thumbnail={thumbnailUrl || undefined}
+            data-ratio={cleanRatio}
+            data-autoscale={autoscale ? "" : undefined}
+            data-widget={widget ? "" : undefined}
+          >
+          </div>
         </div>
       )}
 
@@ -191,7 +201,7 @@ function getSizeClass(size: string) {
         </div>
       )}
 
-      {(currentVideoType === 'youtube' || currentVideoType === 'vimeo') && !id && (
+      {(currentVideoType === 'youtube' || currentVideoType === 'vimeo') && !videoId && (
         <!-- Fallback for missing video ID -->
         <div class="videoblock error">
           <p>Video ID niet gevonden</p>
@@ -236,13 +246,6 @@ function getSizeClass(size: string) {
     color: #666;
     text-align: center;
     padding: 2rem;
-  }
-
-  /* EmbedBlock structure - let iframemanager handle the styling */
-  div[data-service],
-  div[data-service] .cll,
-  div[data-service] .cll a,
-  div[data-service] .cll button {
   }
 
   /* Size-based styling - following EmbedBlock pattern */

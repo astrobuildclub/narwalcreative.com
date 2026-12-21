@@ -1,5 +1,6 @@
 import { defineType, defineField } from 'sanity';
 import { CodeIcon } from '@sanity/icons';
+import { parseEmbed } from '../../../lib/embed';
 
 export default defineType({
   name: 'embedBlock',
@@ -16,8 +17,14 @@ export default defineType({
       name: 'code',
       type: 'text',
       title: 'Embed Code',
-      description: 'Paste the iframe embed code here',
-      validation: (Rule) => Rule.required(),
+      description:
+        'YouTube or Vimeo only: paste the embed code or the video URL. The video loads after the visitor allows it.',
+      validation: (Rule) =>
+        Rule.required().custom((code?: string) =>
+          !code || parseEmbed(code)
+            ? true
+            : 'Only YouTube and Vimeo videos are supported.',
+        ),
     }),
     defineField({
       name: 'size',

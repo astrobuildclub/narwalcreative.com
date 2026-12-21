@@ -1,5 +1,18 @@
-import { defineType, defineField } from 'sanity';
+import { defineType, defineField, type StringRule } from 'sanity';
 import { CogIcon } from '@sanity/icons';
+import { GA_ID } from '../../../lib/analytics';
+
+// Verplicht zodra de bijbehorende dienst is gekozen.
+const requiredFor =
+  (service: string, check?: (value: string) => true | string) =>
+  (Rule: StringRule) =>
+    Rule.custom((value, { parent }) => {
+      if ((parent as { dienst?: string } | undefined)?.dienst !== service) {
+        return true;
+      }
+      if (!value) return 'Required for this service.';
+      return check?.(value) ?? true;
+    });
 
 export default defineType({
   name: 'siteSettings',
@@ -28,6 +41,10 @@ export default defineType({
     {
       name: 'ai',
       title: 'AI',
+    },
+    {
+      name: 'analytics',
+      title: 'Analytics',
     },
   ],
   fields: [
@@ -241,6 +258,69 @@ export default defineType({
         'Off = training crawlers (GPTBot, ClaudeBot, Google-Extended, …) are blocked. AI search stays allowed. Not set counts as on.',
       initialValue: true,
       group: 'ai',
+    }),
+    // Statistiek: enige plek voor de dienst en het ID, zie _standards/CONSENT.md §2
+    defineField({
+      name: 'analytics',
+      type: 'object',
+      title: 'Analytics',
+      description:
+        'Changes apply without a deploy. Google Analytics turns on the cookie banner and only loads after consent.',
+      group: 'analytics',
+      fields: [
+        defineField({
+          name: 'dienst',
+          type: 'string',
+          title: 'Service',
+          initialValue: 'geen',
+          options: {
+            layout: 'radio',
+            list: [
+              { title: 'None', value: 'geen' },
+              { title: 'Umami (no cookies)', value: 'umami' },
+              { title: 'Plausible (no cookies)', value: 'plausible' },
+              { title: 'Google Analytics (with consent)', value: 'google' },
+            ],
+          },
+        }),
+        defineField({
+          name: 'umamiId',
+          type: 'string',
+          title: 'Umami website ID',
+          hidden: ({ parent }) => parent?.dienst !== 'umami',
+          validation: requiredFor('umami'),
+        }),
+        defineField({
+          name: 'umamiScript',
+          type: 'url',
+          title: 'Umami script (empty = Umami Cloud)',
+          hidden: ({ parent }) => parent?.dienst !== 'umami',
+        }),
+        defineField({
+          name: 'plausibleDomein',
+          type: 'string',
+          title: 'Plausible domain',
+          hidden: ({ parent }) => parent?.dienst !== 'plausible',
+          validation: requiredFor('plausible'),
+        }),
+        defineField({
+          name: 'plausibleScript',
+          type: 'url',
+          title: 'Plausible script (empty = plausible.io)',
+          hidden: ({ parent }) => parent?.dienst !== 'plausible',
+        }),
+        defineField({
+          name: 'googleId',
+          type: 'string',
+          title: 'GA4 measurement ID (G-…)',
+          description:
+            'Google Analytics → Admin → Data streams. Keep "Page changes based on browser history events" on there: that is how page changes on this site are counted.',
+          hidden: ({ parent }) => parent?.dienst !== 'google',
+          validation: requiredFor('google', (id) =>
+            GA_ID.test(id) ? true : 'Must look like G-XXXXXXXXXX.',
+          ),
+        }),
+      ],
     }),
   ],
   preview: {

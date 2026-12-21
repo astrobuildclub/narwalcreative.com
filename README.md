@@ -14,7 +14,8 @@ Modern, toegankelijke website gebouwd met [Astro](https://astro.build) en [Sanit
 
 ### 🎬 Media & Embedding
 
-- **GDPR-compliant video embeds** (YouTube/Vimeo) met cookie consent
+- **YouTube/Vimeo-embeds na toestemming**: de vraag staat op de video zelf (`src/lib/consent.ts`)
+- **Statistiek**: dienst en ID in Site Settings → Analytics. Alleen Google Analytics toont een cookiebanner
 - **MP4 upload** ondersteuning voor directe video hosting
 - **Custom poster images** voor alle video types
 - **Responsive image handling** met Sanity CDN optimalisatie
@@ -126,14 +127,14 @@ Het project bevat 11 verschillende content blocks die je in Sanity Studio kunt g
 | -------------------- | ---------------------------------------------------- |
 | **TextBlock**        | Rijke tekst content met Portable Text                |
 | **ImageBlock**       | Afbeeldingen met optionele captions en sizing        |
-| **VideoBlock**       | YouTube/Vimeo embeds (GDPR-compliant) of MP4 uploads |
+| **VideoBlock**       | YouTube/Vimeo embeds (na toestemming) of MP4 uploads |
 | **ColumnsBlock**     | 2-4 kolommen met geneste content blocks              |
 | **ServicesBlock**    | Service overzicht met optionele beschrijvingen       |
 | **TeamBlock**        | Team member presentatie                              |
 | **TestimonialBlock** | Klant testimonials met foto's                        |
 | **ClientsBlock**     | Client logos overzicht                               |
 | **ColorBlock**       | Volledige breedte kleur blokken                      |
-| **EmbedBlock**       | Custom embed code                                    |
+| **EmbedBlock**       | YouTube/Vimeo via embedcode of URL (na toestemming)  |
 | **TextGridBlock**    | Grid layout voor tekst content                       |
 
 Alle blocks ondersteunen verschillende size opties (content, popout, feature, page, full) voor flexibele layout controle.
@@ -213,9 +214,11 @@ Volgens de standaard in `~/Code/_standards/SEO.md`.
 1. `site` in `astro.config.mjs` omzetten naar `https://narwalcreative.com` (canonical, sitemap, `llms.txt` en JSON-LD volgen vanzelf). Afwijking van de standaard: tot die tijd staat `site` op netlify.app, omdat op het domein nog de oude site draait.
 2. `SITE_URL` in `sanity.config.ts` omzetten en de Studio opnieuw deployen.
 3. Echte adres- en contactgegevens invullen in Site Settings → Footer.
-4. Redirects voor de oude URL's `/contact/` en `/2026/`.
-5. Controleren: `curl -sI https://narwalcreative.com/ | grep -i x-robots-tag` geeft niets terug.
-6. Sitemap indienen in Google Search Console en Bing Webmaster Tools.
+4. Vimeo-mp4's ("Direct URL", carrousel, projectkaarten) laden vóór toestemming en zetten de cookie `__cf_bm`. Voorlopig bewust zo gelaten (december 2026); noem Vimeo in de privacyverklaring.
+5. Privacyverklaring plaatsen vóór Google Analytics aan gaat (inhoud: `_standards/CONSENT.md` §5).
+6. Redirects voor de oude URL's `/contact/` en `/2026/`.
+7. Controleren: `curl -sI https://narwalcreative.com/ | grep -i x-robots-tag` geeft niets terug.
+8. Sitemap indienen in Google Search Console en Bing Webmaster Tools.
 
 ## 🛠️ Tech Stack
 
