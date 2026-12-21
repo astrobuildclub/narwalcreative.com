@@ -11,10 +11,16 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ### Gewijzigd
 - Deploy-workflow volgens `_standards/DEPLOY.md`: features via PR naar `staging` (branch deploy op `staging--narwalcreative.netlify.app`), gebundelde releases naar `main`. Branch protection op `staging`.
-- `netlify.toml`: geen build bij commits met alleen documentatie.
+- `netlify.toml`: geen build bij commits met alleen documentatie. Met twee vergelijkingen, zodat een merge naar `staging` of `main` niet ten onrechte wordt overgeslagen.
+- GitHub: `staging` is de standaardbranch, `main` is ook beschermd en branches worden na een merge automatisch verwijderd.
+- `AGENTS.md`: regel over de public repo, afwijken van de flow melden; SLA-regel verwijderd.
+
+### Beveiliging
+- Security headers op alle pagina's (`src/middleware.ts`): `X-Content-Type-Options`, `Referrer-Policy` en `Permissions-Policy`.
 
 ### Onderhoud
 - `.github/dependabot.yml`: wekelijkse updates naar `staging`, gegroepeerd (Astro, Sanity, minor/patch). `.github` stond in `.gitignore` (overblijfsel uit 2024) en is daaruit gehaald.
+- Verwijderd: lege testbestanden (`debug-pages.js`, `test-sanity.js`) en het verouderde `SECURITY_REPORT.md` (januari 2025).
 
 ## [2026-10-07] (PR #39)
 
