@@ -37,5 +37,7 @@ Lees eerst `README.md` voor context en `CHANGELOG.md` voor recente wijzigingen.
 - `<VisualEditing>` komt uit `src/sanity/components/VisualEditing.tsx`, niet uit `@sanity/astro`: die heeft geen history-adapter, waardoor de Presentation tool na navigatie de verkeerde URL en het verkeerde document toont.
 - Paginatransities volgens `~/Code/_standards/TRANSITIONS.md`: één CSS-crossfade, `PageProgress` + `src/lib/page-transitions.ts`, reveals op `page:transition-end` (via `whenPageReady()`). Geen eigen timers, `window.__…`-globals of tweede transitiesysteem toevoegen. Een `onLeave`/`onEnter`-hook schakelt de CSS-crossfade uit.
 - Page transitions (`ClientRouter`) staan in de Presentation tool uit via `data-astro-reload` (script in `DefaultLayout.astro`): de router haalt pagina's op via `fetch` en dan valt Visual Editing weg.
+- Indexeren hangt af van de host (`src/lib/indexing.ts`): `*.netlify.app` krijgt `noindex`. Niet vervangen door `Disallow` in `robots.txt`.
+- Nieuw documenttype met een eigen URL: toevoegen aan `resolveHref()`, `SITEMAP_QUERY` en `LLMS_QUERY`. Noindex staat in `seo.robots.noIndex` (sanity-plugin-seofields), niet in `seo.noindex`.
 - `netlify.toml` stuurt alleen `/api/newsletter` naar de Netlify function. Geen `/api/*`-rewrite terugzetten: dan breekt `/api/preview`.
 - Security headers voor pagina's staan in `src/middleware.ts`, niet in `netlify.toml` (die gelden niet voor SSR-antwoorden). Geen `X-Frame-Options`: dan laadt de Presentation tool de site niet meer.

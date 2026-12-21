@@ -232,6 +232,7 @@ export async function getNavigation() {
     return {
       menus,
       generalSettings,
+      siteSettings,
     };
   } catch (error) {
     console.error('❌ Failed to load navigation:', error);

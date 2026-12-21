@@ -189,6 +189,30 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4321/api/preview   # 4
 curl -s -H "Cookie: sanity-preview=true" -H "Sec-Fetch-Dest: iframe" http://localhost:4321/ | grep -c astro-island   # 0: nagemaakte cookie werkt niet
 ```
 
+## 🔎 SEO en AI readiness
+
+Volgens de standaard in `~/Code/_standards/SEO.md`.
+
+| Onderdeel | Bestand |
+| --- | --- |
+| Titel, beschrijving, canonical, Open Graph, JSON-LD | `src/components/SiteMeta.astro` + `src/lib/seo-helpers.ts` |
+| `/robots.txt`, `/sitemap.xml`, `/llms.txt` | `src/pages/*.ts`, queries in `src/sanity/lib/queries.ts` |
+| 404 | `src/pages/404.astro`; `[...uri].astro` stuurt onbekende URL's hierheen met `Astro.rewrite` |
+| Niet indexeren op netlify.app | `src/lib/indexing.ts` + `src/middleware.ts` |
+
+**Fallbacks per veld:** SEO-velden van het document → inhoud van het document (titel, intro, hero-beeld) → Site Settings.
+
+**netlify.app blijft uit de index.** Op elke host die eindigt op `.netlify.app` stuurt de middleware `X-Robots-Tag: noindex` mee en zet `SiteMeta` dezelfde waarde in de meta-tag. De check kijkt naar de host van het verzoek, dus op narwalcreative.com staat indexeren vanzelf aan. `robots.txt` blokkeert netlify.app bewust niet: een geblokkeerde crawler ziet de `noindex` niet.
+
+**Bij livegang op narwalcreative.com:**
+
+1. `site` in `astro.config.mjs` omzetten naar `https://narwalcreative.com` (canonical, sitemap, `llms.txt` en JSON-LD volgen vanzelf). Afwijking van de standaard: tot die tijd staat `site` op netlify.app, omdat op het domein nog de oude site draait.
+2. `SITE_URL` in `sanity.config.ts` omzetten en de Studio opnieuw deployen.
+3. Echte adres- en contactgegevens invullen in Site Settings → Footer.
+4. Redirects voor de oude URL's `/contact/` en `/2026/`.
+5. Controleren: `curl -sI https://narwalcreative.com/ | grep -i x-robots-tag` geeft niets terug.
+6. Sitemap indienen in Google Search Console en Bing Webmaster Tools.
+
 ## 🛠️ Tech Stack
 
 - **Framework**: [Astro](https://astro.build) 5.18.2

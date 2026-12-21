@@ -1,5 +1,29 @@
 ---
+// Ook [...uri].astro toont deze pagina, via Astro.rewrite('/404').
+// Niet prerenderen: de layout haalt menu en footer per request op.
+import DefaultLayout from '../layouts/DefaultLayout.astro';
+import PageTitle from '../components/PageTitle.astro';
 
+export const prerender = false;
+
+Astro.response.status = 404;
 ---
 
-<div>We can't find shit</div>
+<DefaultLayout title="Page not found" noindex>
+  <PageTitle title="Page not found" />
+  <section class="page not-found">
+    <p>This page doesn't exist or has been moved.</p>
+    <p><a href="/">Go to the homepage</a></p>
+  </section>
+</DefaultLayout>
+
+<style>
+  .not-found {
+    margin-block: var(--space-2xl);
+    font-size: var(--fs-1);
+  }
+
+  .not-found a {
+    text-decoration: underline;
+  }
+</style>

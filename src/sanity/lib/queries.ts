@@ -818,3 +818,37 @@ export const ALL_SLUGS_QUERY = `{
   "projects": *[_type == "work" && defined(slug.current)].slug.current,
   "homepage": *[_type == "page" && pageType == "homepage"][0].slug.current
 }`;
+
+// Alle URL's voor /sitemap.xml. sanity-plugin-seofields bewaart noindex in
+// seo.robots.noIndex. Nieuw documenttype met een eigen URL? Hier toevoegen, en in
+// LLMS_QUERY en resolveHref().
+export const SITEMAP_QUERY = `*[
+  _type in ["page", "work"] && defined(slug.current) && seo.robots.noIndex != true
+] | order(_type asc, slug.current asc) {
+  _type,
+  "slug": slug.current,
+  pageType,
+  _updatedAt
+}`;
+
+// Index voor /llms.txt
+export const LLMS_QUERY = `{
+  "pages": *[
+    _type == "page" && defined(slug.current) && seo.robots.noIndex != true
+  ] | order(title asc) {
+    _type,
+    title,
+    "slug": slug.current,
+    pageType,
+    "description": coalesce(seo.description, pt::text(introCols[0].content))
+  },
+  "projects": *[
+    _type == "work" && defined(slug.current) && seo.robots.noIndex != true
+  ] | order(orderRank) {
+    _type,
+    title,
+    "slug": slug.current,
+    "client": client->title,
+    "description": coalesce(seo.description, hero.intro)
+  }
+}`;

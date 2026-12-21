@@ -19,31 +19,18 @@ import { getNavigation } from '../lib/sanity';
 type Props = {
   children?: any;
   title: string;
-  description?: string;
-  image?: any;
-  author?: any;
-  seo?: any;
-  url?: string;
+  /** Sanity-document van de pagina (page of work); leeg bij de 404. */
+  node?: any;
+  noindex?: boolean;
 };
 
-const {
-  title,
-  description,
-  image = '/social-preview-image.png',
-  author = 'AstroBuildClub™',
-  seo,
-  url,
-} = Astro.props;
-const { menus, generalSettings } = await getNavigation();
+const { title, node, noindex } = Astro.props;
+const { menus, generalSettings, siteSettings } = await getNavigation();
 const primaryMenu = menus.nodes[0];
 
 // Visual Editing: gezet door src/middleware.ts (preview-cookie + Studio-iframe)
 const visualEditingEnabled = Astro.locals.visualEditing;
 
-// Debug logging (uitgecomment - alleen nodig bij troubleshooting)
-// if (import.meta.env.DEV && seo) {
-//   console.log('🎯 Layout SEO:', { title: seo.title?.substring(0, 30), url });
-// }
 ---
 
 <html lang="en" dir="ltr">
@@ -131,6 +118,7 @@ const visualEditingEnabled = Astro.locals.visualEditing;
 
     </style>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- CookieConsent CSS -->
     <link rel="stylesheet" href="/css/iframemanager.css" />
@@ -141,16 +129,7 @@ const visualEditingEnabled = Astro.locals.visualEditing;
       href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@v3.0.1/dist/cookieconsent.css"
     />
 
-    <SiteMeta
-      title={seo?.title || title}
-      description={seo?.description || description}
-      url={seo?.canonicalUrl ||
-        url ||
-        (Astro.site ? Astro.site.toString() : 'https://accessible-astro.dev')}
-      image={seo?.metaImage || seo?.openGraph?.image || image}
-      author={author}
-      seo={seo}
-    />
+    <SiteMeta {title} {node} {siteSettings} {noindex} />
   </head>
 
   <body>
