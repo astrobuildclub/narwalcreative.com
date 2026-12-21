@@ -6,6 +6,11 @@ import { presentationTool } from 'sanity/presentation';
 import { resolve } from './src/sanity/lib/resolve';
 import { structure } from './src/sanity/deskStructure';
 import { singletonActions, withoutSingletons } from './src/sanity/lib/singletons';
+// Tabblad Manual (_standards/SANITY.md §7): eerst de Narwal-tekst, dan de algemene uitleg over de Studio.
+// docs/handleiding-general.md is een vertaling van algemeen.md: wijzigt de standaard, werk hem dan bij.
+import { handleiding } from './src/sanity/handleiding/handleiding';
+import general from './docs/handleiding-general.md?raw';
+import site from './docs/handleiding.md?raw';
 // plug-ins
 import { linkField } from 'sanity-plugin-link-field';
 import seofields from 'sanity-plugin-seofields';
@@ -40,6 +45,7 @@ export default defineConfig({
         },
       },
     }),
+    handleiding({ taal: 'en', inhoud: [site, general] }),
     linkField({
       linkableSchemaTypes: ['page', 'work'],
     }),
