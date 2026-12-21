@@ -73,7 +73,14 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
   <div
     class="page footer__widgets flex flex-1 flex-col justify-end gap-[var(--space-l)]"
   >
-    <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 xl:gap-24">
+    <div
+      class:list={[
+        'grid grid-cols-1 gap-12 md:grid-cols-2',
+        logos.length
+          ? 'lg:grid-cols-3 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]'
+          : 'lg:grid-cols-4 xl:gap-24',
+      ]}
+    >
       {
         columns.map(({ _type, title: heading, text }) => (
           <Widget title={heading}>
@@ -132,31 +139,31 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
           </Widget>
         ))
       }
+      {
+        logos.length > 0 && (
+          <ul role="list" class="footer-logos list-none">
+            {logos.map(({ name, url, mask, ratio }) => {
+              const Tag = url ? 'a' : 'span';
+              const attrs = url
+                ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
+                : {};
+              return (
+                <li>
+                  <Tag class="footer-logo" {...attrs}>
+                    <span
+                      class="footer-logo__mark"
+                      role="img"
+                      aria-label={name}
+                      style={`--logo: url("${mask}"); aspect-ratio: ${ratio || 1};`}
+                    />
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
     </div>
-    {
-      logos.length > 0 && (
-        <ul role="list" class="footer-logos list-none">
-          {logos.map(({ name, url, mask, ratio }) => {
-            const Tag = url ? 'a' : 'span';
-            const attrs = url
-              ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
-              : {};
-            return (
-              <li>
-                <Tag class="footer-logo" {...attrs}>
-                  <span
-                    class="footer-logo__mark"
-                    role="img"
-                    aria-label={name}
-                    style={`--logo: url("${mask}"); aspect-ratio: ${ratio || 1};`}
-                  />
-                </Tag>
-              </li>
-            );
-          })}
-        </ul>
-      )
-    }
     <div
       class="text-2xs legal page flex flex-wrap items-end justify-between gap-x-6 gap-y-2 py-[var(--space-s)] text-xs"
     >
@@ -249,7 +256,7 @@ const termsUrl = footer?.termsAndConditions?.asset?.url;
   .footer__widgets .footer-logos {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-content: start;
     gap: var(--space-m);
     max-width: none;
   }

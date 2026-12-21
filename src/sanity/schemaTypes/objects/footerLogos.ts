@@ -1,12 +1,12 @@
 import { defineArrayMember, defineField } from 'sanity';
 
-/** Logorij boven de onderste regel van de footer. Weergave: SiteFooter.astro. */
+/** Logokolom rechts in de footer. Weergave: SiteFooter.astro. */
 export const footerLogos = defineField({
   name: 'logos',
   type: 'array',
   title: 'Logos',
   description:
-    'Memberships, certificates or partners. Shown in a row above the bottom line. Drag to change the order.',
+    'Memberships, certificates or partners. Shown in the last column. Drag to change the order.',
   of: [
     defineArrayMember({
       type: 'object',
