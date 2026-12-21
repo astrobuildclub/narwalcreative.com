@@ -294,6 +294,19 @@ export interface SanityAnalytics {
   googleAdsId?: string;
 }
 
+export interface SanityFooterColumn {
+  _key?: string;
+  _type:
+    | 'footerNewsletter'
+    | 'footerAddress'
+    | 'footerSocials'
+    | 'footerContact'
+    | 'footerText';
+  title?: string;
+  /** Alleen bij footerText */
+  text?: any[];
+}
+
 export interface SanitySiteSettings {
   analytics?: SanityAnalytics;
   _type: 'siteSettings';
@@ -333,7 +346,8 @@ export interface SanitySiteSettings {
   };
   footer?: {
     headline?: string;
-    newsletterTitle?: string;
+    /** Leeg = de standaardkolommen in SiteFooter.astro */
+    columns?: SanityFooterColumn[] | null;
     termsAndConditions?: {
       asset?: {
         _id: string;

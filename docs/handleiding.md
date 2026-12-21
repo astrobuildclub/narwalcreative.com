@@ -62,7 +62,7 @@ Everything is in **Site Settings**, in one place:
 
 - **Organisation:** address, phone, email, KvK, VAT and social media. These appear in the footer and are also passed on to search engines. Empty fields are left out.
 - **Navigation:** the menu items and their order.
-- **Footer:** the headline, the newsletter title and the terms and conditions as a PDF. Without a newsletter title there is no sign-up form.
+- **Footer:** the headline, the columns and the terms and conditions as a PDF. Under **Columns** you add, remove, rename and drag columns: newsletter, address, social media, contact, or your own text with links. Remove the newsletter column to hide the sign-up form. The details themselves come from **Organisation**; a column without details is left out.
 
 ## Newsletter
 
