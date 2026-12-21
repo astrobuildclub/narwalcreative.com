@@ -380,6 +380,7 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
     position: relative;
     overflow: hidden;
     border-radius: var(--radius-md);
+    isolation: isolate; /* Safari: ronde hoeken ook bij video afsnijden */
   }
 
   .project-media::after {
@@ -425,9 +426,13 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
     inset: 0;
   }
 
+  /* 1px groter dan de kaart: op halve pixels schijnt anders de poster langs de rand door */
   .project-video:has(.project-video-poster) video {
     position: absolute;
-    inset: 0;
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    max-width: none;
     opacity: 0;
     transition: opacity 0.9s var(--easing-easeOutExpo);
   }
@@ -436,9 +441,20 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
     opacity: 1;
   }
 
+  /* Poster pas weg als de fade van de video klaar is: anders blijft hij zichtbaar in de
+     zachte rand van de kaart. Opacity in plaats van visibility, zodat de alt-tekst blijft werken. */
+  .project-video:has(video.is-ready) .project-video-poster {
+    opacity: 0;
+    transition: opacity 0s 0.9s;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .project-video:has(.project-video-poster) video {
       opacity: 1;
+      transition: none;
+    }
+
+    .project-video:has(video.is-ready) .project-video-poster {
       transition: none;
     }
   }
