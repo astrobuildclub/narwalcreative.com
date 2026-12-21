@@ -707,7 +707,6 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
   _type,
   title,
   description,
-  url,
   logo {
     ...,
     asset->
@@ -727,22 +726,20 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
       order
     }
   },
+  organisation {
+    street,
+    postalCode,
+    city,
+    country,
+    phone,
+    email,
+    kvk,
+    vat,
+    socials[] { _key, label, url }
+  },
   footer {
-    address {
-      company,
-      street,
-      city,
-      country
-    },
-    contact {
-      phone,
-      email
-    },
-    social {
-      instagram,
-      behance,
-      linkedin
-    },
+    headline,
+    newsletterTitle,
     termsAndConditions {
       asset-> {
         _id,
@@ -751,7 +748,6 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
       }
     }
   },
-  openGraphSiteName,
   twitterSite,
   llmsIntro,
   allowAiTraining,

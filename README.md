@@ -92,6 +92,8 @@ npm install
    - `MAILCHIMP_API_KEY`: Je Mailchimp API key (vind je in Account → Extras → API keys)
    - `MAILCHIMP_LIST_ID`: Je Mailchimp Audience/List ID (vind je in Audience → Settings → Audience name and defaults → Audience ID)
 
+   Nieuwe inschrijvingen krijgen eerst een bevestigingsmail (dubbele opt-in) en staan tot de klik als *Pending* in Mailchimp. De tekst van die mail pas je in Mailchimp aan bij de *opt-in confirmation email*. Let op: ook lokaal schrijf je in op de echte lijst.
+
 
 **Tip – Afbeeldingen:** Upload afbeeldingen bij voorkeur in hoge resolutie (bijv. 1920px breed of groter voor full-width). De site optimaliseert ze automatisch via Astro Image (responsive srcset, AVIF).
 
@@ -211,7 +213,7 @@ Volgens de standaard in `~/Code/_standards/SEO.md`.
 
 1. `site` in `astro.config.mjs` omzetten naar `https://narwalcreative.com` (canonical, sitemap, `llms.txt` en JSON-LD volgen vanzelf). Afwijking van de standaard: tot die tijd staat `site` op netlify.app, omdat op het domein nog de oude site draait.
 2. `SITE_URL` in `sanity.config.ts` omzetten en de Studio opnieuw deployen.
-3. Echte adres- en contactgegevens invullen in Site Settings → Footer.
+3. Echte adres- en contactgegevens invullen in Site Settings → Organisation.
 4. Vimeo-mp4's ("Direct URL", carrousel, projectkaarten) laden vóór toestemming en zetten de cookie `__cf_bm`. Voorlopig bewust zo gelaten (december 2026); noem Vimeo in de privacyverklaring.
 5. Privacyverklaring plaatsen vóór Google Analytics aan gaat (inhoud: `_standards/CONSENT.md` §5).
 6. Redirects voor de oude URL's `/contact/` en `/2026/`.
