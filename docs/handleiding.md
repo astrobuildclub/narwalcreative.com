@@ -58,6 +58,7 @@ Pages and projects are built from blocks. Drag a block to move it.
 | **Color Block** | Content on a coloured background |
 | **Testimonial Block** | A quote with name and photo |
 | **Clients**, **Services** and **Team Block** | A selection from those lists |
+| **Address Block** | Address, email and phone with a photo next to it. The details come from **Site Settings → Organisation** |
 | **Embed Block** | A YouTube or Vimeo embed code |
 
 **Size** sets the width: *Content* is the narrowest, then *Popout* and *Feature*; *Full Width* runs edge to edge.

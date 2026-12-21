@@ -289,6 +289,16 @@ export interface SanityClientsBlock extends SanityBlock {
   }>;
 }
 
+export interface SanityAddressBlock extends SanityBlock {
+  _type: 'addressBlock';
+  title?: string;
+  image?: SanityImage;
+  /** Uit Site Settings, niet uit het blok */
+  organisation?: { name?: string } & NonNullable<
+    SanitySiteSettings['organisation']
+  >;
+}
+
 // Site Settings types
 export interface SanityAnalytics {
   dienst?: 'geen' | 'umami' | 'plausible' | 'google';
