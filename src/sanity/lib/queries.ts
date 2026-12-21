@@ -647,6 +647,12 @@ export const PAGE_BY_SLUG_QUERY = `*[_type == "page" && slug.current == $slug][0
       title,
       content
     },
+    _type == "addressBlock" => {
+      "organisation": *[_type == "siteSettings"][0] {
+        "name": title,
+        ...organisation { street, postalCode, city, country, phone, email }
+      }
+    },
     "clients": clients[]-> {
       _id,
       title,

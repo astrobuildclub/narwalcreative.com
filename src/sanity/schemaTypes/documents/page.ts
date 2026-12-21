@@ -212,6 +212,7 @@ export default defineType({
         { type: 'teamBlock' },
         { type: 'servicesBlock' },
         { type: 'clientsBlock' },
+        { type: 'addressBlock' },
       ],
       group: 'content',
     }),

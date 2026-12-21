@@ -1,0 +1,136 @@
+---
+// Gegevens komen uit Site Settings → Organisation (via de query), alleen kop en foto uit het blok.
+import { Image } from 'astro:assets';
+import { stegaClean } from '@sanity/client/stega';
+import { urlForImage } from '../../sanity/lib/image';
+import type { SanityAddressBlock } from '../../sanity/types';
+
+type Props = Pick<SanityAddressBlock, 'title' | 'image' | 'organisation'>;
+
+const { title, image, organisation: org } = Astro.props;
+
+const cityLine = [org?.postalCode, org?.city].filter(Boolean).join(' ');
+const address = [org?.street, cityLine, org?.country].filter(Boolean);
+
+// Links zonder stega-tekens. Toevoegingen tussen haakjes ("(and 5)") verwarren Google Maps.
+const link = stegaClean(org) ?? {};
+const mapsQuery = [
+  link.street?.replace(/\s*\(.*?\)/g, ''),
+  [link.postalCode, link.city].filter(Boolean).join(' '),
+  link.country,
+]
+  .filter(Boolean)
+  .join(', ');
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
+
+const photoWidth = 1600;
+const photoHeight = 1200;
+const photoUrl = urlForImage(image)
+  ?.width(photoWidth)
+  .height(photoHeight)
+  .fit('crop')
+  .url();
+---
+
+{
+  address.length > 0 && (
+    <section class="addressblock page">
+      <div>
+        {title && <h2 class="addressblock-title">{title}</h2>}
+        <address>
+          <p>
+            {org?.name && (
+              <>
+                {org.name}
+                <br />
+              </>
+            )}
+            {address.map((line, i) => (
+              <>
+                {i > 0 && <br />}
+                {line}
+              </>
+            ))}
+          </p>
+          <p>
+            <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
+              Get directions
+              <span class="sr-only"> (opens Google Maps in a new tab)</span>
+            </a>
+          </p>
+          {(org?.email || org?.phone) && (
+            <p>
+              {org.email && <a href={`mailto:${link.email}`}>{org.email}</a>}
+              {org.email && org.phone && <br />}
+              {org.phone && (
+                <a href={`tel:${link.phone?.replace(/[^+\d]/g, '')}`}>
+                  {org.phone}
+                </a>
+              )}
+            </p>
+          )}
+        </address>
+      </div>
+      {photoUrl && (
+        <Image
+          src={photoUrl}
+          width={photoWidth}
+          height={photoHeight}
+          widths={[400, 800, 1200, 1600]}
+          sizes="(min-width: 768px) 45vw, 90vw"
+          format="webp"
+          alt={stegaClean(image?.alt) || ''}
+          loading="lazy"
+          class="addressblock-photo"
+        />
+      )}
+    </section>
+  )
+}
+
+<style>
+  .addressblock {
+    display: grid;
+    gap: var(--space-xl) var(--gap-default);
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .addressblock {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .addressblock-title {
+    font-size: var(--fs-5);
+    line-height: 112.5%;
+    margin-block: 0 var(--space-xl);
+    font-weight: 500;
+  }
+
+  address {
+    display: grid;
+    gap: var(--space-s);
+    font-style: normal;
+    font-size: var(--fs-1);
+    line-height: 133%;
+  }
+
+  address p {
+    margin: 0;
+  }
+
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .addressblock-photo {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+</style>

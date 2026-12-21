@@ -1,9 +1,14 @@
 ---
 // Nieuwsbriefformulier in de footer. Verstuurt naar src/pages/api/newsletter.ts,
 // die het adres met dubbele opt-in aan Mailchimp toevoegt.
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
 ---
 
 <div class="newsletter">
+  {title && <h5 class="newsletter-title font-medium">{title}</h5>}
   <form
     data-newsletter
     method="post"
@@ -44,11 +49,11 @@
         autocomplete="off"
       />
     </div>
+    <button class="field-submit" type="submit">Subscribe</button>
     <p class="note" id="newsletter-note">
       We only use your details to send you our newsletter, via Mailchimp.
       Unsubscribe any time with the link in every email.
     </p>
-    <button class="field-submit" type="submit">Subscribe</button>
     <!-- Altijd in de pagina, zodat schermlezers de melding voorlezen -->
     <p class="status" id="newsletter-status" role="status"></p>
   </form>
@@ -108,17 +113,79 @@
 
 <style>
   .newsletter {
-    padding-block-start: 0.65rem;
+    display: grid;
+    gap: var(--space-s) var(--gap-default);
   }
 
+  .newsletter-title {
+    margin: 0;
+    font-size: max(var(--fs--1), 1rem);
+    line-height: 112.5%;
+    color: var(--footer-text);
+  }
+
+  form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* Kop in de eerste kolom, daarnaast de velden en de knop op één lijn */
+  @media (min-width: 768px) {
+    form {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+      column-gap: var(--gap-default);
+      align-items: center;
+    }
+
+    .note,
+    .status {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .newsletter {
+      /* Eerste kolom even breed als een van de vier footerkolommen */
+      grid-template-columns: calc((100% - 3 * var(--gap-default)) / 4) minmax(0, 1fr);
+    }
+
+    .newsletter-title {
+      padding-block-start: 0.75rem;
+    }
+  }
+
+  /* Eén lijn van 1px in elke staat; alleen de kleur verandert. De rustkleur haalt
+     3:1 op de achtergrond én 3:1 ten opzichte van de focuskleur (WCAG 1.4.11). */
   .field-input {
     inline-size: 100%;
-    padding: 0.5rem 1rem;
-    margin-block-end: 1rem;
-    border: 2px solid var(--footer-text);
+    padding: 0.625rem 1rem;
+    border: 1px solid
+      color-mix(in srgb, var(--footer-text) 50%, var(--footer-bg));
     border-radius: 100vw;
     background-color: var(--footer-bg);
     color: var(--footer-text);
+    transition: border-color 0.2s ease;
+  }
+
+  .field-input:hover,
+  .field-input:focus,
+  .field-input[aria-invalid='true'] {
+    border-color: var(--footer-text);
+  }
+
+  .field-input:focus {
+    /* Doorzichtig: alleen zichtbaar in hoogcontrastmodus */
+    outline: 1px solid transparent;
+    box-shadow: none;
+  }
+
+  /* Browsers kleuren automatisch ingevulde velden; de schaduw naar binnen dekt dat af */
+  .field-input:autofill,
+  .field-input:autofill:hover,
+  .field-input:autofill:focus {
+    -webkit-text-fill-color: var(--footer-text);
+    caret-color: var(--footer-text);
+    box-shadow: inset 0 0 0 100vh var(--footer-bg);
   }
 
   .field-input::placeholder {
@@ -126,7 +193,6 @@
     opacity: 1; /* Firefox maakt placeholders zelf lichter */
   }
 
-  .field-input:focus-visible,
   .field-submit:focus-visible {
     outline: 2px solid var(--footer-text);
     outline-offset: 3px;
@@ -153,7 +219,8 @@
   }
 
   .field-submit {
-    padding: 0.75rem 0;
+    justify-self: start;
+    padding: 0.625rem 0;
     border: none;
     background: transparent;
     color: var(--footer-text);
@@ -166,6 +233,10 @@
   .field-submit[aria-disabled='true'] {
     opacity: 0.6;
     cursor: progress;
+  }
+
+  .status:empty {
+    margin-block-start: -1rem;
   }
 
   .status[data-state='error'] {

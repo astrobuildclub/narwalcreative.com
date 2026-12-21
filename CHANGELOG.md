@@ -11,6 +11,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ### Toegevoegd
 - Paginatype *Terms & Conditions*: voorwaarden als leesbare tekst met automatische nummering en de pdf als download. De footer linkt naar deze pagina zodra die er is, anders naar de pdf. Text Block kent nu ook H2
+- Address Block: adres, routelink, e-mail en telefoon uit Site Settings → Organisation, met een foto (4:3) ernaast
 - Footer: logokolom (Site Settings → Footer → Logos), in de tekstkleur van de footer
 - Expertise per project (Branding, Campaigns, Experiences): filter op Work en klikbare tags op Home en Work, in plaats van services. Services staan alleen nog op de Services-pagina en onder de case
 - Footer: kolommen zelf toevoegen, verwijderen, hernoemen en verslepen (Site Settings → Footer → Columns), met een vrije kolom voor tekst en links. Vervangt het veld *Newsletter title*
@@ -24,6 +25,8 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Footer: nieuwsbrief op een eigen rij onder de kolommen, invulvelden met één lijn van 1 px in elke staat, kop met gelijke ruimte boven en onder
+- Donker thema: achtergrond `#1b1b1b` in plaats van `#0c0c0c`, ook in de cookiemelding en de carousel
 - Home: introtitel groter, in de volle tekstkleur en de enige H1. Slides met een link zijn helemaal klikbaar, met een streep onder de titel bij hover en focus
 - Footer: kolomtekst minimaal 16 px, onderste regel en privacyregel minimaal 14 px
 - Footerkolommen: grotere tekst (`--fs--1`), zelfde stijl als de omschrijvingen in de blokken
@@ -49,6 +52,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-scripts uit `DefaultLayout.astro` samengevoegd in `src/lib/reveal-on-view.ts`.
 
 ### Opgelost
+- Footerkop verschijnt zodra hij vrijkomt in plaats van pas in de laatste 10% van de scroll; op Projects bleef het vlak daardoor leeg
 - Footer: de themaknop viel op desktop over "Terms & Conditions", en zonder PDF stond daar een dode link.
 - Nieuwsbrief: inschrijven werkte niet meer na navigeren binnen de site, omdat het script maar één keer koppelde.
 - Thumbnails van YouTube en Vimeo werden vóór toestemming rechtstreeks bij die diensten opgehaald.

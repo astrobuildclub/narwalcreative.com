@@ -58,6 +58,7 @@ Pages and projects are built from blocks. Drag a block to move it.
 | **Color Block** | Content on a coloured background |
 | **Testimonial Block** | A quote with name and photo |
 | **Clients**, **Services** and **Team Block** | A selection from those lists |
+| **Address Block** | Address, email and phone with a photo next to it. The details come from **Site Settings → Organisation** |
 | **Embed Block** | A YouTube or Vimeo embed code |
 
 **Size** sets the width: *Content* is the narrowest, then *Popout* and *Feature*; *Full Width* runs edge to edge.
@@ -68,7 +69,7 @@ Everything is in **Site Settings**, in one place:
 
 - **Organisation:** address, phone, email, KvK, VAT and social media. These appear in the footer and are also passed on to search engines. Empty fields are left out.
 - **Navigation:** the menu items and their order.
-- **Footer:** the headline, the columns and the terms and conditions as a PDF. Under **Columns** you add, remove, rename and drag columns: newsletter, address, social media, contact, or your own text with links. Remove the newsletter column to hide the sign-up form. The details themselves come from **Organisation**; a column without details is left out. Under **Logos** you add memberships such as BNO: upload an SVG, fill in the name and optionally a link. Every logo takes the text colour of the footer, so a white or black file both work.
+- **Footer:** the headline, the columns and the terms and conditions as a PDF. Under **Columns** you add, remove, rename and drag columns: newsletter, address, social media, contact, or your own text with links. The newsletter always has its own row below the columns; remove it to hide the sign-up form. The details themselves come from **Organisation**; a column without details is left out. Under **Logos** you add memberships such as BNO: upload an SVG, fill in the name and optionally a link. Every logo takes the text colour of the footer, so a white or black file both work.
 
 ## Terms and conditions
 

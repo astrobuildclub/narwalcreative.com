@@ -15,6 +15,7 @@ import textGridBlock from './blocks/textGridBlock';
 import teamBlock from './blocks/teamBlock';
 import servicesBlock from './blocks/servicesBlock';
 import clientsBlock from './blocks/clientsBlock';
+import addressBlock from './blocks/addressBlock';
 
 // Documents
 import page from './documents/page';
@@ -44,6 +45,7 @@ export const schemaTypes = [
   teamBlock,
   servicesBlock,
   clientsBlock,
+  addressBlock,
 
   // Documents
   page,
