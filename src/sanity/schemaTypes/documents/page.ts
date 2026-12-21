@@ -56,6 +56,7 @@ export default defineType({
           { title: 'Services', value: 'services' },
           { title: 'Contact', value: 'contact' },
           { title: 'Work Overview', value: 'work' },
+          { title: 'Terms & Conditions', value: 'terms' },
         ],
       },
       initialValue: 'default',

@@ -213,7 +213,8 @@ export default defineType({
           name: 'termsAndConditions',
           type: 'file',
           title: 'Terms & Conditions',
-          description: 'PDF. Empty = no link in the footer.',
+          description:
+            'PDF. The footer links to the page with type Terms & Conditions, which offers this file as a download. Without such a page the footer links to the PDF.',
           options: {
             accept: '.pdf',
           },

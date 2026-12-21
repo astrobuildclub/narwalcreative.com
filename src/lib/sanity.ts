@@ -108,6 +108,7 @@ export async function getPageData(slug: string): Promise<SanityPage> {
       case 'about':
       case 'services':
       case 'contact':
+      case 'terms':
       case 'default':
         // Standaard pagina's - geen extra data nodig
         return data;
