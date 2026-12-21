@@ -14,7 +14,7 @@ Modern, toegankelijke website gebouwd met [Astro](https://astro.build) en [Sanit
 
 ### 🎬 Media & Embedding
 
-- **GDPR-compliant video embeds** (YouTube/Vimeo) met cookie consent
+- **YouTube/Vimeo-embeds na toestemming**: de vraag staat op de video zelf, zonder cookiebanner (`src/lib/consent.ts`)
 - **MP4 upload** ondersteuning voor directe video hosting
 - **Custom poster images** voor alle video types
 - **Responsive image handling** met Sanity CDN optimalisatie
@@ -124,7 +124,7 @@ Het project bevat 11 verschillende content blocks die je in Sanity Studio kunt g
 | -------------------- | ---------------------------------------------------- |
 | **TextBlock**        | Rijke tekst content met Portable Text                |
 | **ImageBlock**       | Afbeeldingen met optionele captions en sizing        |
-| **VideoBlock**       | YouTube/Vimeo embeds (GDPR-compliant) of MP4 uploads |
+| **VideoBlock**       | YouTube/Vimeo embeds (na toestemming) of MP4 uploads |
 | **ColumnsBlock**     | 2-4 kolommen met geneste content blocks              |
 | **ServicesBlock**    | Service overzicht met optionele beschrijvingen       |
 | **TeamBlock**        | Team member presentatie                              |

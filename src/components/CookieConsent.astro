@@ -1,46 +1,81 @@
 ---
-
+// Cookievoorkeuren en video's na toestemming; de logica staat in src/lib/consent.ts.
+// CSS in de frontmatter: zo staat hij altijd in de <head>. Vanuit het <script> voegt Vite hem in
+// dev pas via JavaScript toe en staat de melding soms onopgemaakt in de pagina.
+import 'vanilla-cookieconsent/dist/cookieconsent.css';
+import '@orestbida/iframemanager/dist/iframemanager.css';
 ---
 
 <script>
-  import { cookieConsentConfig } from '../lib/CookieConsentConfig';
-  import { iframeManagerConfig } from '../lib/IframeManagerConfig';
+  import { initConsent } from '../lib/consent';
 
-  declare global {
-    interface Window {
-      CookieConsent: any;
-      iframemanager: any;
-      __iframeManagerConfig?: any;
-      __cookieConsentConfig?: any;
-      __initConsentManagers?: () => void;
+  document.addEventListener('astro:page-load', () => {
+    initConsent().catch((error) => console.error('Consent:', error));
+  });
+</script>
+
+<style is:global>
+  /* Melding op de video: donker vlak met lichte tekst, in beide thema's gelijk. De overlay dekt
+     overal minstens 60%, zodat de tekst ook op een wit beeld leesbaar blijft. */
+  div[data-service] {
+    --im-panel: oklch(15% 0 0);
+    --im-ink: oklch(99% 0.004 107);
+
+    --im-font-family: var(--font-body);
+    --im-bg: var(--im-panel);
+    --im-color: var(--im-ink);
+    --im-overlay-bg: linear-gradient(
+      14deg,
+      var(--im-panel) 0%,
+      color-mix(in oklab, var(--im-panel) 80%, transparent) 50%,
+      color-mix(in oklab, var(--im-panel) 60%, transparent) 100%
+    );
+    --im-link-color: currentColor;
+    --im-link-hover-color: currentColor;
+    --im-btn-bg: var(--im-ink);
+    --im-btn-color: var(--im-panel);
+    --im-btn-hover-bg: color-mix(in oklab, var(--im-ink) 85%, var(--im-panel));
+    --im-btn-active-box-shadow: 0 0 0 0.25em
+      color-mix(in oklab, var(--im-ink) 35%, transparent);
+    --im-btn-s-bg: transparent;
+    --im-btn-s-color: var(--im-ink);
+    --im-btn-s-hover-bg: color-mix(in oklab, var(--im-ink) 15%, transparent);
+    --im-btn-s-active-bg: color-mix(in oklab, var(--im-ink) 25%, transparent);
+  }
+
+  /* Verhoudingen uit de Studio die iframemanager.css niet kent. */
+  div[data-service][data-ratio='3:4']::before {
+    padding-top: 133.333%;
+  }
+  div[data-service][data-ratio='4:5']::before {
+    padding-top: 125%;
+  }
+  div[data-service][data-ratio='5:4']::before {
+    padding-top: 80%;
+  }
+
+  div[data-service] .cll .c-n-a button {
+    border-radius: 100vw;
+    box-shadow: none;
+    font-family: var(--font-body);
+  }
+  div[data-service] .cll .c-n-a .c-la-b {
+    box-shadow: inset 0 0 0 1.5px currentColor;
+  }
+  /* iframemanager reset knoppen en links met `all: initial`, dus focus zelf terugzetten. */
+  div[data-service] .cll .c-n-a button:focus-visible,
+  div[data-service] .cll a:focus-visible {
+    outline: 2px solid var(--im-ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    div[data-service] .cll * {
+      transition: none !important;
     }
   }
 
-  const initConsentManagers = () => {
-    try {
-      if (!(window as any).__ifmInit) {
-        const im = window.iframemanager();
-        im.run(iframeManagerConfig);
-        (window as any).__ifmInit = true;
-      }
-    } catch (e) {}
-
-    try {
-      if (!(window as any).__ccInit) {
-        window.CookieConsent.run(cookieConsentConfig);
-        (window as any).__ccInit = true;
-      }
-    } catch (e) {}
-  };
-
-  (window as any).__iframeManagerConfig = iframeManagerConfig;
-  (window as any).__cookieConsentConfig = cookieConsentConfig;
-  (window as any).__initConsentManagers = initConsentManagers;
-
-  window.addEventListener('load', initConsentManagers);
-  document.addEventListener('astro:page-load', initConsentManagers);
-</script>
-
-<!-- <button data-cc="show-preferencesModal" type="button">
-  Cookie voorkeuren
-</button> -->
+  #cc-main {
+    --cc-font-family: var(--font-body);
+  }
+</style>

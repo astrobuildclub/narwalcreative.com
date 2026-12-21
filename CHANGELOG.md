@@ -14,8 +14,12 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Site Settings → AI: `allowAiTraining` (uit = trainingscrawlers geblokkeerd in `/robots.txt`, AI-zoekmachines blijven toegestaan; leeg telt als aan) en `llmsIntro` (tekst bovenaan `/llms.txt`, terugval: sitebeschrijving).
 - `*.netlify.app` wordt niet meer geïndexeerd: `X-Robots-Tag: noindex` en een meta-tag op basis van de host (`src/lib/indexing.ts`). Op narwalcreative.com staat indexeren vanzelf aan.
 - `public/apple-touch-icon.png`.
+- `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Cookies en video's volgens `_standards/CONSENT.md` (`src/lib/consent.ts`): geen banner vooraf meer, toestemming op de video zelf ("Load video" / "Always allow"), intrekken via "Cookie Preferences" in de footer. De categorieën Analytics en Advertising zijn weg, want de site gebruikt die niet. Teksten alleen in het Engels.
+- cookieconsent en iframemanager komen gebundeld uit npm in plaats van uit `public/` en cdn.jsdelivr.net.
+- Vimeo-embeds: `dnt=1` en `muted=1` (was `mute=1`, dat kent Vimeo niet). YouTube-embeds herhalen nu ook echt (`playlist`).
 - Deploy-workflow volgens `_standards/DEPLOY.md`: features via PR naar `staging` (branch deploy op `staging--narwalcreative.netlify.app`), gebundelde releases naar `main`. Branch protection op `staging`.
 - `netlify.toml`: geen build bij commits met alleen documentatie. Met twee vergelijkingen, zodat een merge naar `staging` of `main` niet ten onrechte wordt overgeslagen.
 - GitHub: `staging` is de standaardbranch, `main` is ook beschermd en branches worden na een merge automatisch verwijderd.
@@ -28,6 +32,8 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-scripts uit `DefaultLayout.astro` samengevoegd in `src/lib/reveal-on-view.ts`.
 
 ### Opgelost
+- Thumbnails van YouTube en Vimeo werden vóór toestemming rechtstreeks bij die diensten opgehaald.
+- "Cookie Preferences" deed niets meer na openen en daarna navigeren: de `ClientRouter` verwijderde het venster.
 - Pagina's zonder SEO-velden (o.a. About, Services, Projects) hadden allemaal de titel "Narwal Creative".
 - Canonical en `og:url` bevatten een dubbele slash (`netlify.app//about/`); `/home` heeft nu `/` als canonical.
 - 404-pagina: Engels, in de layout, met `noindex` en zonder dubbele `<main>`. Onbekende URL's gebruiken dezelfde `src/pages/404.astro`.
@@ -39,6 +45,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-gate (`window.__navRevealGateOpen`, `window.__deferReveal`, safety-timer) en het event `preloader:nav-complete`.
 
 ### Beveiliging
+- Content-Security-Policy in Report-Only op alle pagina's behalve `/admin` (`src/lib/csp.ts`). Blokkeert nog niets.
 - Security headers op alle pagina's (`src/middleware.ts`): `X-Content-Type-Options`, `Referrer-Policy` en `Permissions-Policy`.
 
 ### Opgelost
