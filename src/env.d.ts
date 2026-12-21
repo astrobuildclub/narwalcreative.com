@@ -6,5 +6,6 @@ declare namespace App {
   interface Locals {
     // Gezet door src/middleware.ts
     visualEditing: boolean;
+    indexable: boolean;
   }
 }

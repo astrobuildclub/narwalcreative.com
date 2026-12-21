@@ -5,6 +5,7 @@ import {
   isValidPreviewCookie,
   runWithVisualEditing,
 } from './sanity/lib/visual-editing';
+import { isIndexableHost } from './lib/indexing';
 
 // Headers uit netlify.toml gelden alleen voor statische bestanden, niet voor
 // SSR-antwoorden. Daarom hier. Bewust geen X-Frame-Options: de Presentation tool
@@ -27,12 +28,22 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const visualEditing = hasPreviewCookie && inIframe;
   context.locals.visualEditing = visualEditing;
 
+  // *.netlify.app niet indexeren; SiteMeta zet dezelfde keuze in de meta-tag.
+  const indexable = isIndexableHost(context.url.hostname);
+  context.locals.indexable = indexable;
+
   // Zo kan loadQuery() de status lezen zonder dat elke page of component
   // hem moet doorgeven.
   const response = await runWithVisualEditing(visualEditing, next);
 
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     response.headers.set(name, value);
+  }
+
+  // Bewust geen Disallow in robots.txt: een geblokkeerde crawler ziet de noindex
+  // niet en kan de URL dan alsnog tonen.
+  if (!indexable) {
+    response.headers.set('X-Robots-Tag', 'noindex');
   }
 
   // Met preview-cookie nooit cachen (ook geen prefetch die later als
