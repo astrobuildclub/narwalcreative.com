@@ -131,7 +131,7 @@ function getSizeClass(size: string) {
     <!-- VideoBlock - following EmbedBlock structure -->
     <section class={`video-container ${getSizeClass(finalSize)}`}>
       {currentVideoType === 'upload' && videoFileUrl && (
-        <!-- MP4 Upload Video -->
+        /* MP4 Upload Video */
         <div class="videoblock upload" style={`aspect-ratio: ${aspectRatioCSS};`}>
           <video
             controls={controls ? true : undefined}
@@ -150,7 +150,7 @@ function getSizeClass(size: string) {
       )}
 
       {currentVideoType === 'direct' && directUrl && (
-        <!-- Direct URL Video -->
+        /* Direct URL Video */
         <div class="videoblock direct" style={`aspect-ratio: ${aspectRatioCSS};`}>
           <video
             controls={controls ? true : undefined}
@@ -169,8 +169,8 @@ function getSizeClass(size: string) {
       )}
 
       {service && videoId && (
-        <!-- YouTube/Vimeo: laadt pas na toestemming (src/lib/consent.ts). Class op de wrapper:
-             iframemanager verwijdert bij een reset alle classes van div[data-service]. -->
+        /* YouTube/Vimeo: laadt pas na toestemming (src/lib/consent.ts). Class op de wrapper:
+             iframemanager verwijdert bij een reset alle classes van div[data-service]. */
         <div class="embed">
           <div
             data-service={service}
@@ -188,28 +188,28 @@ function getSizeClass(size: string) {
       )}
 
       {currentVideoType === 'upload' && !videoFileUrl && (
-        <!-- Fallback for missing video file -->
+        /* Fallback for missing video file */
         <div class="videoblock error">
           <p>Video bestand niet gevonden</p>
         </div>
       )}
 
       {currentVideoType === 'direct' && !directUrl && (
-        <!-- Fallback for missing direct URL -->
+        /* Fallback for missing direct URL */
         <div class="videoblock error">
           <p>Video URL niet gevonden</p>
         </div>
       )}
 
       {(currentVideoType === 'youtube' || currentVideoType === 'vimeo') && !videoId && (
-        <!-- Fallback for missing video ID -->
+        /* Fallback for missing video ID */
         <div class="videoblock error">
           <p>Video ID niet gevonden</p>
         </div>
       )}
 
       {caption && (
-        <!-- Caption -->
+        /* Caption */
         <p class="video-caption">{caption}</p>
       )}
     </section>

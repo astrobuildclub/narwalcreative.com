@@ -2,6 +2,7 @@
 // Visual Editing staat per request aan, niet per build.
 // De cookie wordt gezet door /api/preview, dat alleen de Presentation tool
 // in de Studio kan aanroepen (met een geldig preview-secret).
+import { getSecret } from 'astro:env/server';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
@@ -33,7 +34,7 @@ export function createPreviewCookieValue(secret: string) {
 }
 
 export function isValidPreviewCookie(value: string | undefined) {
-  const secret = import.meta.env.SANITY_API_READ_TOKEN;
+  const secret = getSecret('SANITY_API_READ_TOKEN');
   if (!value || !secret) return false;
 
   const [expires, signature] = value.split('.');

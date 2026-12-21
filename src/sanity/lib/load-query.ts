@@ -1,10 +1,11 @@
 // ./src/sanity/lib/load-query.ts
 // Haal alle Sanity-content via deze functie op, nooit direct via sanityClient.fetch.
 import { type QueryParams } from 'sanity';
+import { getSecret } from 'astro:env/server';
 import { sanityClient } from 'sanity:client';
 import { isVisualEditing } from './visual-editing';
 
-const token = import.meta.env.SANITY_API_READ_TOKEN;
+const token = getSecret('SANITY_API_READ_TOKEN');
 
 export async function loadQuery<QueryResponse>({
   query,
