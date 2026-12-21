@@ -40,6 +40,8 @@ Visitors filter by industry and expertise. An option without projects can't be c
 
 Open **Pages**, then the page with page type *Homepage*. The **Homepage Settings** tab holds the carousel slides and the featured projects.
 
+A slide is clickable once you link it to a project or page. If the intro text starts with a heading, that heading becomes the large title of the homepage.
+
 ## Blocks
 
 Pages and projects are built from blocks. Drag a block to move it.
