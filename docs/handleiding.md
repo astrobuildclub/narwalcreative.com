@@ -24,13 +24,17 @@ Always log in the same way you accepted the invitation (Google, GitHub or email)
 ## Adding a project
 
 1. Open **Projects** and create a new document.
-2. **General:** title, slug, hero (title, intro and cover) and client. The slug is the address: `/project/your-slug`.
+2. **General:** title, slug, hero (title, intro and cover), client and **expertise**. Tick one or more: *Branding*, *Campaigns* or *Experiences*. They appear as tags under the project on Home and Work, and visitors filter by them on Work. The slug is the address: `/project/your-slug`.
 3. **Content:** build the page with [blocks](#blocks).
-4. **Footer:** info, credits, industry and services. The filters on the Work page use industry and services.
+4. **Footer:** info, credits, industry and services. Industry is a tag and a filter on Work; services only appear at the bottom of the project page.
 5. **Meta:** the thumbnail (image or video, size and aspect ratio) and related projects. One related project appears at random as *Next Project* at the bottom of the page.
 6. Check the result in **Presentation** and click **Publish**.
 
 Changing the slug of a published project breaks existing links to it. Avoid that if you can.
+
+## The filters on Work
+
+Visitors filter by industry and expertise. An option without projects can't be chosen. The heading above the expertises is on the Work page itself: **Pages → Projects → Filter heading**. In the list of projects you see *No expertise yet* where it still has to be filled in.
 
 ## The homepage
 

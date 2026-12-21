@@ -1,6 +1,7 @@
 import { defineType, defineField } from 'sanity';
 import { FolderIcon } from '@sanity/icons';
 import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list';
+import { EXPERTISES, getExpertises } from '../../../lib/expertise';
 
 export default defineType({
   name: 'work',
@@ -108,6 +109,22 @@ export default defineType({
       group: 'general',
     }),
     defineField({
+      name: 'expertise',
+      type: 'array',
+      title: 'Expertise',
+      description:
+        'Choose one or more. Shown as tags under the project on Home and Work, and used for the filter on Work.',
+      of: [{ type: 'string' }],
+      options: { list: [...EXPERTISES], layout: 'grid' },
+      validation: (Rule) => [
+        Rule.unique(),
+        Rule.required()
+          .min(1)
+          .warning('Without expertise this project has no tags and is not in the filter.'),
+      ],
+      group: 'general',
+    }),
+    defineField({
       name: 'content',
       type: 'array',
       title: 'Project Content',
@@ -189,6 +206,7 @@ export default defineType({
       name: 'services',
       type: 'array',
       title: 'Services',
+      description: 'Shown as tags at the bottom of the project page.',
       of: [{ type: 'reference', to: [{ type: 'service' }] }],
       group: 'footer',
     }),
@@ -299,13 +317,16 @@ export default defineType({
   preview: {
     select: {
       title: 'title',
-      size: 'thumbnail.size',
+      expertise: 'expertise',
       media: 'thumbnail.image',
     },
-    prepare({ title, size, media }) {
+    prepare({ title, expertise, media }) {
       return {
         title: title || 'Untitled Project',
-        subtitle: size ? `Size: ${size}` : 'No size set',
+        subtitle:
+          getExpertises(expertise)
+            .map((item) => item.title)
+            .join(', ') || 'No expertise yet',
         media: media,
       };
     },

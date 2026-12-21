@@ -3,6 +3,7 @@
 // Homepage query - zoek specifiek naar pageType "homepage"
 export const HOME_QUERY = `*[_type == "page" && pageType == "homepage"][0] {
   _id,
+  "workSlug": *[_type == "page" && pageType == "work"][0].slug.current,
   _type,
   title,
   pageType,
@@ -49,6 +50,7 @@ export const HOME_QUERY = `*[_type == "page" && pageType == "homepage"][0] {
   },
   featuredProjects[]-> {
     _id,
+    expertise,
     _type,
     title,
     "slug": slug.current,
@@ -135,6 +137,7 @@ export const HOME_QUERY = `*[_type == "page" && pageType == "homepage"][0] {
 // Fallback query voor als pageType niet is ingesteld
 export const HOME_FALLBACK_QUERY = `*[_type == "page" && title == "Homepage"][0] {
   _id,
+  "workSlug": *[_type == "page" && pageType == "work"][0].slug.current,
   _type,
   title,
   pageType,
@@ -181,6 +184,7 @@ export const HOME_FALLBACK_QUERY = `*[_type == "page" && title == "Homepage"][0]
   },
   featuredProjects[]-> {
     _id,
+    expertise,
     _type,
     title,
     "slug": slug.current,
@@ -267,6 +271,7 @@ export const HOME_FALLBACK_QUERY = `*[_type == "page" && title == "Homepage"][0]
 // All projects query - sorted by manual order (orderRank)
 export const ALL_PROJECTS_QUERY = `*[_type == "work"] | order(orderRank) {
   _id,
+  expertise,
   _type,
   title,
   "slug": slug.current,
@@ -531,6 +536,7 @@ export const PROJECT_BY_SLUG_QUERY = `*[_type == "work" && slug.current == $slug
 // Page by slug query
 export const PAGE_BY_SLUG_QUERY = `*[_type == "page" && slug.current == $slug][0] {
   _id,
+  expertiseHeading,
   _type,
   title,
   "slug": slug.current,

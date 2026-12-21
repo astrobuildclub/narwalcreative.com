@@ -68,6 +68,8 @@ export interface SanityHome {
   }>;
   slides: SanitySlide[];
   featuredProjects: SanityProject[];
+  /** Slug van de pagina met type Work: doel van de tags onder de projecten */
+  workSlug?: string;
   seo?: SanitySEO;
 }
 
@@ -104,6 +106,8 @@ export interface SanityProject {
     title?: string;
     slug?: string;
   };
+  /** Waarden uit src/lib/expertise.ts */
+  expertise?: string[] | null;
   services?: Array<{
     _type: 'reference';
     _id?: string;
@@ -126,6 +130,8 @@ export interface SanityPage {
     current: string;
   };
   pageType: 'default' | 'about' | 'services' | 'contact' | 'work';
+  /** Alleen bij pageType 'work'; leeg = "Expertise" */
+  expertiseHeading?: string;
   hero?: {
     title?: string;
     col1?: string;

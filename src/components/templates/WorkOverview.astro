@@ -4,6 +4,7 @@ import PageIntro from '../PageIntro.astro';
 import ProjectList from '../ProjectList.astro';
 import ProjectFilter from '../ProjectFilter.astro';
 import { PortableText } from 'astro-portabletext';
+import { EXPERTISES, getExpertises } from '../../lib/expertise';
 import { slugify } from '../../lib/utils.js';
 
 const { data } = Astro.props;
@@ -17,7 +18,6 @@ function taxonomySlug(item: { title?: string; slug?: string }): string {
 }
 
 const industryMap = new Map<string, { title: string; slug: string }>();
-const serviceMap = new Map<string, { title: string; slug: string }>();
 
 const projectsMeta = projectData.map((project: any) => {
   const industrySlug =
@@ -31,29 +31,19 @@ const projectsMeta = projectData.map((project: any) => {
     });
   }
 
-  const serviceSlugs = (project.services || [])
-    .filter((service: any) => service?.title)
-    .map((service: any) => {
-      const slug = taxonomySlug(service);
-      if (slug) {
-        serviceMap.set(slug, { title: service.title, slug });
-      }
-      return slug;
-    })
-    .filter(Boolean);
-
   return {
     industry: industrySlug || '',
-    services: serviceSlugs,
+    expertises: getExpertises(project.expertise).map(({ value }) => value),
   };
 });
 
 const uniqueIndustries = Array.from(industryMap.values()).sort((a, b) =>
   a.title.localeCompare(b.title),
 );
-const uniqueServices = Array.from(serviceMap.values()).sort((a, b) =>
-  a.title.localeCompare(b.title),
-);
+// Pas tonen als er projecten zijn ingedeeld; daarna altijd alle drie.
+const expertises = projectsMeta.some((meta: any) => meta.expertises.length)
+  ? EXPERTISES.map(({ title, value }) => ({ title, slug: value }))
+  : [];
 
 const components = {
   types: {},
@@ -75,7 +65,8 @@ const components = {
   }
   <ProjectFilter
     industries={uniqueIndustries}
-    services={uniqueServices}
+    expertises={expertises}
+    expertiseHeading={data.expertiseHeading || 'Expertise'}
     projectsMeta={projectsMeta}
     slot="column-two"
   />

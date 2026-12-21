@@ -3,6 +3,7 @@ import { PortableText } from 'astro-portabletext';
 import Carousel from '../Carousel.astro';
 import PageIntro from '../PageIntro.astro';
 import ProjectList from '../ProjectList.astro';
+import { cleanString } from '../../lib/stega-clean';
 import PortableTextLink from '../PortableTextLink.astro';
 
 const { data } = Astro.props;
@@ -10,6 +11,7 @@ const { data } = Astro.props;
 // Sanity data structure
 const slides = data?.slides || [];
 const projects = data?.featuredProjects || [];
+const workPath = data?.workSlug ? `/${cleanString(data.workSlug)}` : undefined;
 const introCols = data?.introCols || [];
 
 // Extract intro en statement uit introCols
@@ -38,4 +40,4 @@ const components = {
   </Fragment>
 </PageIntro>
 
-<ProjectList {projects} layout="grid" />
+<ProjectList {projects} layout="grid" filterBasePath={workPath} />

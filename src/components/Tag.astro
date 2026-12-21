@@ -28,7 +28,8 @@ const { label, link, variant = 'filled' } = Astro.props;
   }
 
   .tag {
-    padding: calc(var(--space-2xs) * 0.675) var(--space-2xs);
+    --tag-padding: calc(var(--space-2xs) * 0.675) var(--space-2xs);
+    padding: var(--tag-padding);
     font-size: calc(var(--fs--2) - 0.0125em);
     font-weight: 400;
     letter-spacing: -0.0125em;
@@ -50,7 +51,16 @@ const { label, link, variant = 'filled' } = Astro.props;
     border: 1px solid color-mix(in srgb, currentColor 95%, transparent);
   }
 
+  /* De hele tag is klikbaar, niet alleen de tekst */
+  .tag:has(> .tag-link) {
+    padding: 0;
+  }
+
   .tag-link {
+    display: flex;
+    align-items: center;
+    min-block-size: 24px; /* WCAG 2.5.8 */
+    padding: var(--tag-padding);
     text-decoration: none;
     color: inherit;
   }
