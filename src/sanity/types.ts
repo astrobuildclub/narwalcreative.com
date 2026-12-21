@@ -284,7 +284,17 @@ export interface SanityClientsBlock extends SanityBlock {
 }
 
 // Site Settings types
+export interface SanityAnalytics {
+  dienst?: 'geen' | 'umami' | 'plausible' | 'google';
+  umamiId?: string;
+  umamiScript?: string;
+  plausibleDomein?: string;
+  plausibleScript?: string;
+  googleId?: string;
+}
+
 export interface SanitySiteSettings {
+  analytics?: SanityAnalytics;
   _type: 'siteSettings';
   _id: string;
   title: string;

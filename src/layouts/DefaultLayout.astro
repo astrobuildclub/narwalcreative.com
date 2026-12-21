@@ -15,6 +15,7 @@ import Intro from '../components/Intro.astro';
 import VisualEditing from '../sanity/components/VisualEditing';
 
 import { getNavigation } from '../lib/sanity';
+import { getAnalytics } from '../lib/analytics';
 
 type Props = {
   children?: any;
@@ -30,6 +31,12 @@ const primaryMenu = menus.nodes[0];
 
 // Visual Editing: gezet door src/middleware.ts (preview-cookie + Studio-iframe)
 const visualEditingEnabled = Astro.locals.visualEditing;
+
+// Niet meten in dev en in de Presentation tool; dan is er ook geen cookiebanner.
+const analytics =
+  import.meta.env.DEV || visualEditingEnabled
+    ? {}
+    : getAnalytics(siteSettings.analytics);
 
 ---
 
@@ -120,6 +127,17 @@ const visualEditingEnabled = Astro.locals.visualEditing;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
+    {
+      analytics.cookieless && (
+        <script
+          is:inline
+          defer
+          src={analytics.cookieless.src}
+          {...analytics.cookieless.attrs}
+        />
+      )
+    }
+
     <SiteMeta {title} {node} {siteSettings} {noindex} />
   </head>
 
@@ -133,7 +151,7 @@ const visualEditingEnabled = Astro.locals.visualEditing;
       </main>
       <SiteFooter />
     </div>
-    <CookieConsent />
+    <CookieConsent {analytics} />
     <DarkMode />
     {visualEditingEnabled && <VisualEditing client:only="react" />}
     {

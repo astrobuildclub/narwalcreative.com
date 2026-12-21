@@ -6,14 +6,26 @@
  *   en iframemanager. Strenger kan pas met nonces of hashes.
  * - media-src met Vimeo: "Direct URL"-video's (carrousel, kaarten, videoblok) laden mp4's van
  *   player.vimeo.com, dat doorstuurt naar vimeocdn.com. Staan die in Sanity, dan kan dit weg.
+ * - Google Analytics staat er altijd in, ook als het in Site Settings uit staat. Kiest de klant
+ *   Umami of Plausible, voeg die hosts dan hier toe.
  * - frame-ancestors: de Presentation tool laadt de site in een iframe, ook vanaf
  *   *.sanity.studio en het Sanity-dashboard.
  */
 const directives: Record<string, string[]> = {
   'default-src': ["'self'"],
-  'script-src': ["'self'", "'unsafe-inline'"],
+  'script-src': [
+    "'self'",
+    "'unsafe-inline'",
+    'https://www.googletagmanager.com',
+  ],
   'style-src': ["'self'", "'unsafe-inline'"],
-  'img-src': ["'self'", 'data:', 'https://cdn.sanity.io'],
+  'img-src': [
+    "'self'",
+    'data:',
+    'https://cdn.sanity.io',
+    'https://*.google-analytics.com',
+    'https://*.googletagmanager.com',
+  ],
   'media-src': [
     "'self'",
     'https://cdn.sanity.io',
@@ -21,7 +33,12 @@ const directives: Record<string, string[]> = {
     'https://*.vimeocdn.com',
   ],
   'font-src': ["'self'", 'data:'],
-  'connect-src': ["'self'"],
+  'connect-src': [
+    "'self'",
+    'https://*.google-analytics.com',
+    'https://*.analytics.google.com',
+    'https://*.googletagmanager.com',
+  ],
   'frame-src': [
     'https://www.youtube-nocookie.com',
     'https://player.vimeo.com',

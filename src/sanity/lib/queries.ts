@@ -703,6 +703,7 @@ export const PAGE_BY_SLUG_QUERY = `*[_type == "page" && slug.current == $slug][0
 // Site settings query
 export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
   _id,
+  analytics,
   _type,
   title,
   description,

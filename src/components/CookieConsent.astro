@@ -4,13 +4,34 @@
 // dev pas via JavaScript toe en staat de melding soms onopgemaakt in de pagina.
 import 'vanilla-cookieconsent/dist/cookieconsent.css';
 import '@orestbida/iframemanager/dist/iframemanager.css';
+import type { Analytics } from '../lib/analytics';
+import type { ConsentConfig } from '../lib/consent';
+
+interface Props {
+  analytics: Analytics;
+}
+const { analytics } = Astro.props;
+const config: ConsentConfig = {
+  googleId: analytics.googleId,
+  cookieless: analytics.cookieless?.name,
+};
 ---
 
+<script
+  is:inline
+  type="application/json"
+  id="consent-config"
+  set:html={JSON.stringify(config)}
+/>
+
 <script>
-  import { initConsent } from '../lib/consent';
+  import { initConsent, type ConsentConfig } from '../lib/consent';
 
   document.addEventListener('astro:page-load', () => {
-    initConsent().catch((error) => console.error('Consent:', error));
+    const config: ConsentConfig = JSON.parse(
+      document.getElementById('consent-config')?.textContent || '{}',
+    );
+    initConsent(config).catch((error) => console.error('Consent:', error));
   });
 </script>
 
