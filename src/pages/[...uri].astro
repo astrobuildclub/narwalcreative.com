@@ -9,7 +9,7 @@ export const prerender = false;
 const { uri } = Astro.params;
 const slug = uri ? `/${uri}/` : '/';
 
-// API routes worden afgehandeld door Netlify functions
+// API-routes staan in src/pages/api/
 // Laat Netlify deze routes verwerken - niet onderscheppen hier
 
 function isNotFoundError(error: unknown): boolean {
