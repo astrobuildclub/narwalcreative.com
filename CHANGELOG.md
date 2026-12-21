@@ -28,6 +28,9 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ### Beveiliging
 - Security headers op alle pagina's (`src/middleware.ts`): `X-Content-Type-Options`, `Referrer-Policy` en `Permissions-Policy`.
 
+### Opgelost
+- Homepage-carrousel: de themaknop viel op mobiel, tablet en laptop over de knop "volgende". Tekst en knoppen staan daar nu boven.
+
 ### Onderhoud
 - Updateronde december 2026: patches en minors bijgewerkt, o.a. Astro 5.18.2, Sanity 4.22.1, `@astrojs/netlify` 6.6.5, React 19.3.1 en Vite 7.3.8. `npm audit` van 119 naar 55 meldingen; de rest vraagt een major.
 - Ongebruikte packages verwijderd: `@astrojs/node`, `@astrojs/partytown`, `@astrojs/mdx`, `graphql`, `graphql-tag`, `dotenv`, `accessible-astro-components`, `astro-compress`, `astro-icon`, `@iconify-json/ion`, `@iconify-json/mdi`, `svgo` en `concurrently`.
