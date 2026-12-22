@@ -2,8 +2,11 @@
 // Speler voor Bunny-video's: <video data-hls="…/playlist.m3u8">.
 //
 // - Adaptief: HLS kiest de kwaliteit bij de verbinding en de grootte van de speler.
-//   Browsers met eigen HLS-ondersteuning (Safari) doen dat zelf, de rest via hls.js,
-//   dat pas wordt opgehaald als er zo'n video op de pagina staat.
+//   Via hls.js, dat pas wordt opgehaald als er zo'n video op de pagina staat. Alleen
+//   zonder MSE (oudere iPhones) speelt de browser HLS zelf af.
+// - Direct scherp: browsers beginnen zelf op de laagste kwaliteit. Een loop van een paar
+//   seconden is dan al helemaal geladen en blijft voor altijd wazig. Daarom starten we
+//   op de kwaliteit die bij de speler past; bij een trage verbinding lager.
 // - Zuinig: laden begint vlak voor de video in beeld komt; autoplay-loops
 //   pauzeren zodra ze uit beeld zijn.
 // - `data-autoplay` in plaats van `autoplay`: het script in DefaultLayout.astro herstart
@@ -12,6 +15,22 @@
 import type Hls from 'hls.js';
 
 const HLS_TYPE = 'application/vnd.apple.mpegurl';
+
+// Aanname tot hls.js de verbinding zelf heeft gemeten. 1080p is ongeveer 6 Mbps.
+const DEFAULT_BANDWIDTH = 10_000_000;
+
+function estimateBandwidth() {
+  // Alleen in Chromium; downlink is in Mbps en afgetopt op 10.
+  const connection = (
+    navigator as Navigator & {
+      connection?: { downlink?: number; saveData?: boolean };
+    }
+  ).connection;
+  if (connection?.saveData) return 1_500_000;
+  return connection?.downlink
+    ? connection.downlink * 1_000_000
+    : DEFAULT_BANDWIDTH;
+}
 
 let cleanups: Array<() => void> = [];
 
@@ -27,6 +46,7 @@ function setup(video: HTMLVideoElement) {
   }
 
   let hls: Hls | undefined;
+  let resizeObserver: ResizeObserver | undefined;
   let attached = false;
   let disposed = false;
   let inView = false;
@@ -38,6 +58,7 @@ function setup(video: HTMLVideoElement) {
   };
 
   const fallback = () => {
+    resizeObserver?.disconnect();
     hls?.destroy();
     hls = undefined;
     if (disposed || !video.dataset.mp4) return;
@@ -45,25 +66,48 @@ function setup(video: HTMLVideoElement) {
     play();
   };
 
+  const playNative = () => {
+    if (!video.canPlayType(HLS_TYPE)) return fallback();
+    video.addEventListener('error', fallback, { once: true });
+    video.src = source;
+    play();
+  };
+
   const attach = async () => {
     if (attached) return;
     attached = true;
-    if (video.canPlayType(HLS_TYPE)) {
-      video.addEventListener('error', fallback, { once: true });
-      video.src = source;
-      play();
-      return;
-    }
     try {
       const { default: HlsLight } = await import('hls.js/light');
       if (disposed) return;
-      if (!HlsLight.isSupported()) return fallback();
-      hls = new HlsLight({ capLevelToPlayerSize: true });
-      hls.on(HlsLight.Events.ERROR, (_event, data) => {
+      if (!HlsLight.isSupported()) return playNative();
+      const player = new HlsLight({
+        startLevel: -1, // kies op basis van de schatting hieronder
+        testBandwidth: false, // niet eerst een blokje in de laagste kwaliteit
+        abrEwmaDefaultEstimate: estimateBandwidth(),
+      });
+      hls = player;
+
+      // Niet meer ophalen dan zichtbaar is. Eigen berekening in plaats van
+      // capLevelToPlayerSize: die is tevreden als breedte óf hoogte past, en met
+      // object-fit: cover is dat te klein als de verhoudingen verschillen.
+      const capToSize = () => {
+        const scale = Math.min(devicePixelRatio, 2);
+        player.autoLevelCapping = player.levels.findIndex(
+          (level) =>
+            level.width >= video.clientWidth * scale &&
+            level.height >= video.clientHeight * scale,
+        ); // -1 = geen limiet
+      };
+      player.on(HlsLight.Events.MANIFEST_PARSED, () => {
+        capToSize();
+        resizeObserver = new ResizeObserver(capToSize);
+        resizeObserver.observe(video);
+      });
+      player.on(HlsLight.Events.ERROR, (_event, data) => {
         if (data.fatal) fallback();
       });
-      hls.loadSource(source);
-      hls.attachMedia(video);
+      player.loadSource(source);
+      player.attachMedia(video);
       play();
     } catch {
       fallback();
@@ -105,6 +149,7 @@ function setup(video: HTMLVideoElement) {
     disposed = true;
     loadObserver.disconnect();
     viewObserver.disconnect();
+    resizeObserver?.disconnect();
     video.removeEventListener('pause', onPause);
     video.removeEventListener('play', onPlay);
     hls?.destroy();
