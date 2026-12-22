@@ -113,18 +113,20 @@ const serviceTags = (services || [])
   /* Zelfde kolommen als Hero.astro: Info onder Title, de rest onder Description */
   @media (min-width: 1024px) {
     .project-footer-content {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
       row-gap: var(--space-m);
       /* De tweede rij vangt een lange Info op, zodat Credits direct onder Services blijft */
       grid-template-rows: auto 1fr;
     }
 
     .project-footer-info {
+      grid-column: 3 / 9;
       grid-row: 1 / span 2;
     }
 
     .project-footer-taxonomies,
     .project-footer-credits {
-      grid-column: 11 / -1;
+      grid-column: 9 / -1;
     }
   }
 
