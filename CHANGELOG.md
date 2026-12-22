@@ -86,6 +86,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Updateronde december 2026: patches en minors bijgewerkt, o.a. Astro 5.18.2, Sanity 4.22.1, `@astrojs/netlify` 6.6.5, React 19.3.1 en Vite 7.3.8. `npm audit` van 119 naar 55 meldingen; de rest vraagt een major.
 - Swiper 11 → 12.2.0: dicht de kritieke melding GHSA-hmx5-qpq5-p643 (prototype pollution). `npm audit` van 41 naar 40 meldingen, geen kritieke meer.
 - `@typescript-eslint/eslint-plugin` en `@typescript-eslint/parser` 5 → 8, samen omdat de plugin de parser van dezelfde major eist.
+- Dependabot slaat versie-updates over voor `sass` 2, `prettier-plugin-tailwindcss` en `sanity-plugin-seofields`; security-updates blijven komen.
 - Lockfile: `@typescript-eslint/types@8.77.0` ontbrak, waardoor `npm ci` met npm 10 (Node 22) faalde. Gebruik npm 10 voor installs: npm 11 haalt die regel weer weg.
 - Ongebruikte packages verwijderd: `@astrojs/node`, `@astrojs/partytown`, `@astrojs/mdx`, `graphql`, `graphql-tag`, `dotenv`, `accessible-astro-components`, `astro-compress`, `astro-icon`, `@iconify-json/ion`, `@iconify-json/mdi`, `svgo` en `concurrently`.
 - Bewust vastgezet:
