@@ -25,6 +25,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
+- Inhoud, navigatie en footer zijn maximaal 1728px breed (`--page-max` in `default.css`); schermvullend beeld en achtergronden lopen door
 - Tags: meer ruimte ertussen en onder de projecttitel, gevulde tag met meer contrast (16% in plaats van 5%) en donkerder tekst
 - Footer: nieuwsbrief op een eigen rij onder de kolommen, invulvelden met één lijn van 1 px in elke staat, kop met gelijke ruimte boven en onder
 - Donker thema: achtergrond `#1b1b1b` in plaats van `#0c0c0c`, ook in de cookiemelding en de carousel

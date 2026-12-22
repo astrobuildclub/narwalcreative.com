@@ -85,7 +85,11 @@ const sortedMenuItems = menuItems.sort(
   nav .inner {
     position: relative;
     z-index: 2;
+    inline-size: 100%;
+    /* Inhoud zonder padding is maximaal --page-max en lijnt dan uit met de pagina */
+    max-inline-size: calc(var(--page-max) + 2 * var(--space-s-xl));
     margin-block: var(--space-s);
+    margin-inline: auto;
     padding-inline: var(--space-s-xl);
   }
 
