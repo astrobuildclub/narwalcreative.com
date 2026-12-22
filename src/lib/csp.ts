@@ -14,6 +14,8 @@ const googleAds = [
  *   en iframemanager. Strenger kan pas met nonces of hashes.
  * - media-src met Vimeo: "Direct URL"-video's (carrousel, kaarten, videoblok) laden mp4's van
  *   player.vimeo.com, dat doorstuurt naar vimeocdn.com. Staan die in Sanity, dan kan dit weg.
+ * - *.b-cdn.net: video's van Bunny Stream. hls.js haalt de stukjes op via fetch (connect-src)
+ *   en speelt ze af via een blob-URL (media-src), met een worker uit een blob (worker-src).
  * - Google Analytics staat er altijd in, ook als het in Site Settings uit staat. Kiest de klant
  *   Umami of Plausible, voeg die hosts dan hier toe.
  * - frame-ancestors: de Presentation tool laadt de site in een iframe, ook vanaf
@@ -32,12 +34,15 @@ const directives: Record<string, string[]> = {
     "'self'",
     'data:',
     'https://cdn.sanity.io',
+    'https://*.b-cdn.net',
     'https://*.google-analytics.com',
     'https://*.googletagmanager.com',
     ...googleAds,
   ],
   'media-src': [
     "'self'",
+    'blob:',
+    'https://*.b-cdn.net',
     'https://cdn.sanity.io',
     'https://player.vimeo.com',
     'https://*.vimeocdn.com',
@@ -45,11 +50,13 @@ const directives: Record<string, string[]> = {
   'font-src': ["'self'", 'data:'],
   'connect-src': [
     "'self'",
+    'https://*.b-cdn.net',
     'https://*.google-analytics.com',
     'https://*.analytics.google.com',
     'https://*.googletagmanager.com',
     ...googleAds,
   ],
+  'worker-src': ["'self'", 'blob:'],
   'frame-src': [
     'https://td.doubleclick.net',
     'https://www.googletagmanager.com',

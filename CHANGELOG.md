@@ -10,6 +10,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ## [Unreleased]
 
 ### Toegevoegd
+- Video Block: *Upload* gaat naar Bunny Stream in plaats van Sanity, ook door te slepen. Bezoekers krijgen de kwaliteit die past bij scherm en verbinding (HLS, `src/lib/hls-video.ts`); video's laden pas vlak voor ze in beeld komen en pauzeren daarbuiten. De oude upload heet *Upload (legacy)* en is alleen-lezen; bestaande video's blijven werken. Nieuwe variabelen: `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY`
 - Paginatype *Terms & Conditions*: voorwaarden als leesbare tekst met automatische nummering en de pdf als download. De footer linkt naar deze pagina zodra die er is, anders naar de pdf. Text Block kent nu ook H2
 - Address Block: adres, routelink, e-mail en telefoon uit Site Settings → Organisation, met een foto (4:3) ernaast
 - Footer: logokolom (Site Settings → Footer → Logos), in de tekstkleur van de footer

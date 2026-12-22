@@ -9,3 +9,8 @@ declare namespace App {
     indexable: boolean;
   }
 }
+
+// hls.js levert geen types mee voor de kleinere light-build; de API is dezelfde.
+declare module 'hls.js/light' {
+  export { default } from 'hls.js';
+}

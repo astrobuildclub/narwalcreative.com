@@ -2,6 +2,7 @@
 import { urlForImage } from '../../../sanity/lib/image';
 import type { SanityVideoBlock } from '../../sanity/types';
 import { cleanSize, cleanString } from '../../lib/stega-clean';
+import { getBunnyUrls } from '../../lib/bunny';
 
 // Define Types - following EmbedBlock structure
 interface Props {
@@ -22,6 +23,7 @@ const {
   widget = false,
   size: videoSize = 'page',
   videoFile,
+  bunny,
   autoplay = true,
   loop = true,
   muted = true,
@@ -31,7 +33,7 @@ const {
 } = video;
 
 // Type guard for videoType to help TypeScript
-const currentVideoType: 'upload' | 'youtube' | 'vimeo' | 'direct' = (cleanString(videoType) as typeof videoType) || 'upload';
+const currentVideoType: 'bunny' | 'upload' | 'youtube' | 'vimeo' | 'direct' = (cleanString(videoType) as typeof videoType) || 'upload';
 
 // Determine service from videoType
 const service = currentVideoType === 'youtube' ? 'youtube' : currentVideoType === 'vimeo' ? 'vimeo' : undefined;
@@ -106,6 +108,11 @@ if (videoFile && videoFile.asset && typeof videoFile.asset._ref === 'string') {
   }
 }
 
+// Bunny Stream: URL's op basis van het ID. mp4 alleen als vangnet.
+const bunnyUrls =
+  currentVideoType === 'bunny' ? getBunnyUrls(cleanString(bunny?.videoId)) : null;
+const bunnyMp4 = bunny?.mp4Height ? bunnyUrls?.mp4(bunny.mp4Height) : undefined;
+
 // Size class mapping - following EmbedBlock structure
 function getSizeClass(size: string) {
   switch (size) {
@@ -130,6 +137,26 @@ function getSizeClass(size: string) {
 
     <!-- VideoBlock - following EmbedBlock structure -->
     <section class={`video-container ${getSizeClass(finalSize)}`}>
+      {bunnyUrls && (
+        /* Bunny Stream: src en autoplay zet src/lib/hls-video.ts */
+        <div class="videoblock bunny" style={`aspect-ratio: ${aspectRatioCSS};`}>
+          <video
+            data-hls={bunnyUrls.hls}
+            data-mp4={bunnyMp4}
+            data-autoplay={autoplay ? '' : undefined}
+            controls={controls ? true : undefined}
+            preload="metadata"
+            playsinline
+            loop={loop}
+            muted={muted}
+            poster={thumbnailUrl || bunnyUrls.poster}
+            title={cleanString(title) || 'Video'}
+          >
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      )}
+
       {currentVideoType === 'upload' && videoFileUrl && (
         /* MP4 Upload Video */
         <div class="videoblock upload" style={`aspect-ratio: ${aspectRatioCSS};`}>
@@ -187,6 +214,13 @@ function getSizeClass(size: string) {
         </div>
       )}
 
+      {currentVideoType === 'bunny' && !bunnyUrls && (
+        /* Geen video gekozen, of Bunny niet ingesteld (.env) */
+        <div class="videoblock error">
+          <p>Video not available</p>
+        </div>
+      )}
+
       {currentVideoType === 'upload' && !videoFileUrl && (
         /* Fallback for missing video file */
         <div class="videoblock error">
@@ -214,6 +248,10 @@ function getSizeClass(size: string) {
       )}
     </section>
 
+<script>
+  import '../../lib/hls-video';
+</script>
+
 <style>
   .video-container {
     width: 100%;
@@ -228,6 +266,7 @@ function getSizeClass(size: string) {
     border-radius: var(--radius-md);
   }
 
+  .videoblock.bunny video,
   .videoblock.upload video,
   .videoblock.direct video {
     width: 100%;

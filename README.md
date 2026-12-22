@@ -87,6 +87,7 @@ npm install
    - `PUBLIC_SANITY_DATASET`: Meestal `"production"` of `"development"`
    - `PUBLIC_SANITY_API_VERSION`: API versie (standaard: `"2025-01-28"`)
    - `SANITY_API_READ_TOKEN`: server-only read token (rol Viewer), alleen nodig voor Visual Editing. Zonder token werkt de site gewoon, alleen de preview niet.
+   - `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY`: server-only, voor video-uploads (Bunny → Stream → library → API). Ook `SANITY_API_READ_TOKEN` is daarvoor nodig.
 
 4. **Vul je Mailchimp credentials in** in `.env`:
    - `MAILCHIMP_API_KEY`: Je Mailchimp API key (vind je in Account → Extras → API keys)
@@ -280,6 +281,7 @@ Het project is geconfigureerd voor Netlify deployment:
    - `PUBLIC_SANITY_PROJECT_ID`
    - `PUBLIC_SANITY_DATASET`
    - `PUBLIC_SANITY_API_VERSION`
+   - `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY` (de laatste als Secret; zelfde contexts als hieronder)
    - `SANITY_API_READ_TOKEN` (Secret; contexts Production, Deploy previews én Branch deploys, anders faalt de preview)
    - `MAILCHIMP_API_KEY` (markeer als "Secret" voor beveiliging)
    - `MAILCHIMP_LIST_ID`

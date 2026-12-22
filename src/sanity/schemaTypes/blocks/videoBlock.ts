@@ -14,13 +14,22 @@ export default defineType({
       title: 'Video Type',
       options: {
         list: [
-          { title: 'Upload (MP4)', value: 'upload' },
+          { title: 'Upload', value: 'bunny' },
           { title: 'YouTube Embed', value: 'youtube' },
           { title: 'Vimeo Embed', value: 'vimeo' },
           { title: 'Direct URL', value: 'direct' },
+          { title: 'Upload (legacy)', value: 'upload' },
         ],
       },
-      initialValue: 'upload',
+      initialValue: 'bunny',
+      // Bestaande legacy-video's blijven geldig; alleen nieuwe worden tegengehouden.
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const parent = context.parent as { videoFile?: { asset?: unknown } };
+          return value === 'upload' && !parent?.videoFile?.asset
+            ? 'Upload (legacy) is only for existing videos. Choose Upload.'
+            : true;
+        }),
     }),
     // 2. Input (ID, URL or Upload)
     defineField({
@@ -33,9 +42,31 @@ export default defineType({
         parent?.videoType !== 'youtube' && parent?.videoType !== 'vimeo',
     }),
     defineField({
+      name: 'bunny',
+      type: 'bunnyVideo',
+      title: 'Video',
+      description:
+        'Visitors automatically get the quality that fits their screen and connection.',
+      hidden: ({ parent }) => parent?.videoType !== 'bunny',
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const parent = context.parent as { videoType?: string };
+          if (parent?.videoType !== 'bunny') return true;
+          const video = value as
+            | { videoId?: string; status?: string }
+            | undefined;
+          if (!video?.videoId) return 'Upload a video';
+          return video.status === 'ready' || 'The video is not ready yet';
+        }),
+    }),
+    // Legacy: bestanden in Sanity. Alleen-lezen, want Sanity levert video zonder
+    // streaming en de bandbreedte loopt hard op (_standards/SANITY.md §5).
+    defineField({
       name: 'videoFile',
       type: 'file',
-      title: 'Video File',
+      title: 'Video File (legacy)',
+      description: 'To replace this video, set Video Type to Upload.',
+      readOnly: true,
       options: {
         accept: 'video/mp4',
       },
@@ -130,7 +161,7 @@ export default defineType({
       title: 'Show Controls',
       initialValue: true,
       hidden: ({ parent }) =>
-        parent?.videoType !== 'upload' && parent?.videoType !== 'direct',
+        !['bunny', 'upload', 'direct'].includes(parent?.videoType),
     }),
     // 7. Title
     defineField({
@@ -176,7 +207,9 @@ export default defineType({
       } else if (videoType === 'vimeo') {
         subtitle = `Video Block • Vimeo • ${size || 'page'}`;
       } else if (videoType === 'upload') {
-        subtitle = `Video Block • MP4 Upload • ${size || 'page'}`;
+        subtitle = `Video Block • Upload (legacy) • ${size || 'page'}`;
+      } else if (videoType === 'bunny') {
+        subtitle = `Video Block • Upload • ${size || 'page'}`;
       } else if (videoType === 'direct') {
         subtitle = `Video Block • Direct URL • ${size || 'page'}`;
       } else {
