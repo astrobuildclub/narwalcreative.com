@@ -110,10 +110,19 @@ const photoUrl = urlForImage(image)
 
   address {
     display: grid;
-    gap: var(--space-s);
+    gap: var(--space-2xs);
     font-style: normal;
-    font-size: var(--fs-1);
+    /* Zelfde tekststijl als .content-item-desc in TextGridBlock */
+    font-size: var(--fs--1);
+    font-weight: 400;
     line-height: 133%;
+    color: var(--text-muted);
+  }
+
+  /* Ruimte om op mobiel te tikken: elke link is minstens 24px hoog */
+  address a {
+    display: inline-block;
+    padding-block: var(--space-3xs);
   }
 
   address p {

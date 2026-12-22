@@ -133,6 +133,8 @@ const projectCards = projects.map((project: any) => {
   @media (min-width: 1024px) {
     .layout-list .project-list {
       grid-template-columns: repeat(6, minmax(0, 1fr));
+      /* Zelfde tussenruimte als PageIntro: de derde kaart lijnt uit met de filters */
+      column-gap: var(--grid-gutter);
     }
   }
 

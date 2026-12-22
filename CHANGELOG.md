@@ -9,11 +9,19 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+### Toegevoegd
+- `scripts/migrate-videos-to-bunny.mjs cleanup`: wist Sanity-video's die exact gelijk in Bunny staan en nergens meer worden gebruikt; zonder `--write` verandert er niets
+
 ### Gewijzigd
 - Studio: SEO-velden zijn eigen velden in plaats van `sanity-plugin-seofields` (`src/sanity/schemaTypes/objects/seoFields.ts`): titel, beschrijving, deelafbeelding en verbergen voor zoekmachines. Veldnamen en data blijven gelijk; ingevulde keywords, canonical en teksten voor Open Graph en X blijven werken, zijn alleen zichtbaar als ze gevuld zijn en kunnen worden leeggemaakt. Het SEO-voorbeeld vervalt.
+- Projects en casepagina delen vanaf 1024px één grid (12 kolommen, `--grid-gutter`): de filters, Description, Industry, Services en Credits beginnen op de derde kolom van de projectkaarten, Info gelijk met Title. De kaarten op Projects gebruiken dezelfde tussenruimte. Credits staat daar onder Services in plaats van in een eigen kolom
+- Address Block: tekst in dezelfde stijl als de omschrijvingen in het Text Grid Block, met minder witruimte en links van minstens 24px hoog
+
+### Opgelost
+- Video Block met een directe link: links met `&amp;` in plaats van `&` (gekopieerd uit een embedcode) laden nu ook, o.a. op Make it tiny. Make it matter.
 
 ### Onderhoud
-- Sanity 4.22 → 6.28, met `@sanity/client` 8, `@sanity/ui` 4, `@sanity/icons` 5 (import per icoon), `@sanity/astro` 4, `@sanity/visual-editing` 6, `sanity-plugin-link-field` 3 en `@sanity/orderable-document-list` 3. `npm audit` van 40 naar 33 meldingen (high van 9 naar 3). Merkbaar in de Studio: rechte aanhalingstekens worden tijdens het typen gekruld, zoekresultaten kunnen anders sorteren en linkvelden kennen nu ook bestand, sms, WhatsApp en fax.
+- Sanity 4.22 → 6.28, met `@sanity/client` 8, `@sanity/ui` 4, `@sanity/icons` 5 (import per icoon), `@sanity/astro` 4, `@sanity/visual-editing` 6, `sanity-plugin-link-field` 3 en `@sanity/orderable-document-list` 3. `npm audit` van 40 naar 33 meldingen (high van 9 naar 3). Merkbaar in de Studio: rechte aanhalingstekens worden tijdens het typen gekruld en zoekresultaten kunnen anders sorteren.
 - Sanity blijft voorlopig op 6: versie 7 is van december 2026 en levert nog geen extra beveiligingswinst op. De plugins ondersteunen 7 al.
 - Ongebruikte packages verwijderd: `@sanity/codegen` en `@sanity/vision`.
 
