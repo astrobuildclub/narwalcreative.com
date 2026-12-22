@@ -9,9 +9,15 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+### Toegevoegd
+- `scripts/migrate-videos-to-bunny.mjs cleanup`: wist Sanity-video's die exact gelijk in Bunny staan en nergens meer worden gebruikt; zonder `--write` verandert er niets
+
 ### Gewijzigd
 - Projects en casepagina delen vanaf 1024px één grid (12 kolommen, `--grid-gutter`): de filters, Description, Industry, Services en Credits beginnen op de derde kolom van de projectkaarten, Info gelijk met Title. De kaarten op Projects gebruiken dezelfde tussenruimte. Credits staat daar onder Services in plaats van in een eigen kolom
 - Address Block: tekst in dezelfde stijl als de omschrijvingen in het Text Grid Block, met minder witruimte en links van minstens 24px hoog
+
+### Opgelost
+- Video Block met een directe link: links met `&amp;` in plaats van `&` (gekopieerd uit een embedcode) laden nu ook, o.a. op Make it tiny. Make it matter.
 
 ## [2026-12-22]
 

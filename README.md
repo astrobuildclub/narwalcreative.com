@@ -127,7 +127,8 @@ De Studio is ingebouwd in de site en draait op `/admin` (lokaal `http://localhos
 1. `node scripts/migrate-videos-to-bunny.mjs copy --write`: Bunny haalt de video's op bij Sanity. Volg de verwerking met `status`.
 2. Zet de code met Bunny-ondersteuning live; `convert` weigert als de live site Bunny nog niet kent.
 3. `convert` toont wat er wijzigt, `convert --write` voert het uit en maakt eerst een back-up in `.bunny-migration/` (niet in git: bevat concepten). Vraagt een Sanity-token met rol Editor als `SANITY_API_TOKEN`; trek die daarna weer in.
-4. Terug: `revert <back-upbestand> --write`. De bestanden in Sanity blijven staan.
+4. Terug: `revert <back-upbestand> --write`. De bestanden in Sanity blijven staan. Kan niet meer na stap 5.
+5. `cleanup` toont welke bestanden uit Sanity weg kunnen: alleen video's waarvan het origineel in Bunny exact gelijk is en die nergens meer worden gebruikt. `cleanup --write` wist ze **definitief**; vraagt dezelfde token.
 
 ## 📐 Content Blocks
 
