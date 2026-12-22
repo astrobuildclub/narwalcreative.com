@@ -15,6 +15,14 @@ updates:
         patterns: ["sanity", "@sanity/*"]
       minor-and-patch:
         update-types: ["minor", "patch"]
+    # Bewust vastgezet, redenen in CHANGELOG.md. Met update-types blijven security-updates wel komen.
+    ignore:
+      - dependency-name: "sass"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "prettier-plugin-tailwindcss"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "sanity-plugin-seofields"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
   - package-ecosystem: github-actions
     directory: /
     target-branch: staging
