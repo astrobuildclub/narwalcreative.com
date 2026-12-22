@@ -47,6 +47,8 @@ export default defineConfig({
     handleiding({ taal: 'en', inhoud: [site, general] }),
     linkField({
       linkableSchemaTypes: ['page', 'work'],
+      // Vast: de plugin kent ook bestand, sms, WhatsApp en fax, maar de site toont die niet.
+      enabledBuiltInLinkTypes: ['internal', 'external', 'email', 'phone'],
     }),
   ],
   schema: {
