@@ -9,6 +9,12 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+### Toegevoegd
+- `scripts/migrate-videos-to-bunny.mjs cleanup`: wist Sanity-video's die exact gelijk in Bunny staan en nergens meer worden gebruikt; zonder `--write` verandert er niets
+
+### Opgelost
+- Video Block met een directe link: links met `&amp;` in plaats van `&` (gekopieerd uit een embedcode) laden nu ook, o.a. op Make it tiny. Make it matter.
+
 ## [2026-12-22]
 
 ### Toegevoegd

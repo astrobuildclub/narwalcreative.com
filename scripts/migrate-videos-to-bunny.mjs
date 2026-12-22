@@ -5,13 +5,16 @@
 //   node scripts/migrate-videos-to-bunny.mjs copy [--write]    video's kopiëren naar Bunny
 //   node scripts/migrate-videos-to-bunny.mjs convert [--write] content koppelen aan Bunny
 //   node scripts/migrate-videos-to-bunny.mjs revert <bestand> [--write]
+//   node scripts/migrate-videos-to-bunny.mjs cleanup [--write] omgezette bestanden uit Sanity wissen
 //
 // --limit=1 beperkt copy tot zoveel video's, --doc=<id> beperkt convert tot één document.
-// Variabelen uit .env en .env.local. `convert --write` en `revert --write` vragen
-// SANITY_API_TOKEN (Editor); geef die alleen in de terminal mee, niet in een bestand.
+// Variabelen uit .env en .env.local. `convert`, `revert` en `cleanup` met --write
+// vragen SANITY_API_TOKEN (Editor); geef die alleen in de terminal mee, niet in een bestand.
 //
 // Opnieuw draaien kan altijd: "[sanity-<hash>]" in de Bunny-titel koppelt elke video
-// aan het Sanity-bestand. Er wordt nooit iets verwijderd: `videoFile` blijft staan.
+// aan het Sanity-bestand. Alleen `cleanup` verwijdert iets, en dat is definitief: `revert`
+// werkt daarna niet meer. Het origineel staat dan alleen nog in Bunny.
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createClient } from '@sanity/client';
@@ -384,6 +387,123 @@ async function revert() {
   console.log(`${count} video's teruggezet.`);
 }
 
-const commands = { status, copy, convert, revert };
+async function sha256(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Sanity ${response.status}: ${url}`);
+  const hash = createHash('sha256');
+  for await (const chunk of response.body) hash.update(chunk);
+  return hash.digest('hex');
+}
+
+/**
+ * Wist Sanity-video's waarvan het origineel in Bunny staat en die nergens meer
+ * worden getoond. Haalt eerst de ongebruikte `videoFile`-verwijzingen weg.
+ */
+async function cleanup() {
+  const [{ docs, files }, videos] = await Promise.all([
+    sanity.fetch(`{
+      "docs": *[!(_id in path("_.**")) && !(_type match "sanity.*") && !(_type match "system.*")],
+      "files": *[_type == "sanity.fileAsset" && mimeType match "video*"]{
+        _id, url, size, originalFilename
+      }
+    }`),
+    copies(),
+  ]);
+
+  // Bunny bewaart de SHA-256 van het origineel: alleen exact gelijke bestanden tellen.
+  const candidates = [];
+  const queue = files.filter((file) => isReady(videos.get(hashOf(file))));
+  const check = async () => {
+    for (let file = queue.shift(); file; file = queue.shift()) {
+      const { hasOriginal, originalHash } = await bunny(
+        `/videos/${videos.get(hashOf(file)).guid}`,
+      );
+      if (
+        hasOriginal &&
+        (await sha256(file.url)) === originalHash?.toLowerCase()
+      ) {
+        candidates.push(file);
+      } else {
+        console.log(
+          `  blijft staan, origineel in Bunny wijkt af: ${nameOf(file)}`,
+        );
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, check));
+
+  const byId = new Map(candidates.map((file) => [file._id, file]));
+  const blocked = new Set();
+  const patches = [];
+  for (const doc of docs) {
+    const unset = [];
+    const walk = (value, path) => {
+      if (typeof value === 'string') {
+        // Elke andere vermelding (kaartvideo, link, verwijzing) houdt het bestand vast.
+        for (const file of candidates) {
+          if (value === file._id || value.includes(file.url)) {
+            blocked.add(file._id);
+          }
+        }
+        return;
+      }
+      if (!value || typeof value !== 'object') return;
+      if (Array.isArray(value)) {
+        value.forEach((item, index) =>
+          walk(item, `${path}[${item?._key ? `_key=="${item._key}"` : index}]`),
+        );
+        return;
+      }
+      for (const [key, child] of Object.entries(value)) {
+        const childPath = path ? `${path}.${key}` : key;
+        const converted =
+          key === 'videoFile' &&
+          value._type === 'videoBlock' &&
+          value.videoType === 'bunny' &&
+          value.bunny?.videoId;
+        if (converted && byId.has(child?.asset?._ref)) {
+          unset.push({ path: childPath, id: child.asset._ref });
+        } else {
+          walk(child, childPath);
+        }
+      }
+    };
+    walk(doc, '');
+    if (unset.length) patches.push({ doc, unset });
+  }
+
+  const remove = candidates.filter((file) => !blocked.has(file._id));
+  const removable = new Set(remove.map((file) => file._id));
+  for (const file of remove) console.log(`- ${nameOf(file)} (${mb([file])})`);
+  for (const id of blocked) {
+    console.log(`  blijft staan, nog in gebruik: ${nameOf(byId.get(id))}`);
+  }
+  console.log(
+    `${remove.length} van ${files.length} video's te wissen (${mb(remove)}).`,
+  );
+  if (!remove.length) return;
+  if (!write) return console.log('Niets gewijzigd. Voer uit met --write.');
+
+  const client = writer();
+  console.log(
+    `Back-up: ${save('cleanup', { documents: patches.map(({ doc }) => doc), files: remove })}`,
+  );
+  // Eén transactie: Sanity weigert het geheel als een bestand toch nog in gebruik is.
+  const transaction = client.transaction();
+  for (const { doc, unset } of patches) {
+    const paths = unset
+      .filter(({ id }) => removable.has(id))
+      .map(({ path }) => path);
+    if (!paths.length) continue;
+    transaction.patch(doc._id, (patch) =>
+      patch.ifRevisionId(doc._rev).unset(paths),
+    );
+  }
+  for (const file of remove) transaction.delete(file._id);
+  await transaction.commit({ visibility: 'async' });
+  console.log(`${remove.length} video's gewist uit Sanity.`);
+}
+
+const commands = { status, copy, convert, revert, cleanup };
 if (!commands[command]) stop(`Onbekende opdracht: ${command}`);
 await commands[command]().catch((error) => stop(error.message));
