@@ -137,6 +137,8 @@ function getSizeClass(size: string) {
   }
 }
 
+// Loop zonder geluid en bediening: speelt alleen in beeld (src/lib/loop-videos.ts)
+const isSilentLoop = autoplay && muted && loop && !controls;
 ---
 
     <!-- VideoBlock - following EmbedBlock structure -->
@@ -170,7 +172,8 @@ function getSizeClass(size: string) {
             playsinline
             loop={loop}
             muted={muted}
-            autoplay={autoplay}
+            autoplay={autoplay && !isSilentLoop}
+            data-loop-video={isSilentLoop ? '' : undefined}
             poster={thumbnailUrl}
             title={title || 'Video'}
           >
@@ -189,7 +192,8 @@ function getSizeClass(size: string) {
             playsinline
             loop={loop}
             muted={muted}
-            autoplay={autoplay}
+            autoplay={autoplay && !isSilentLoop}
+            data-loop-video={isSilentLoop ? '' : undefined}
             poster={thumbnailUrl}
             title={title || 'Video'}
           >

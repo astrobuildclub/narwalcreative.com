@@ -1,6 +1,7 @@
 // Objects
 import slide from './objects/slide';
 import bunnyVideo from './objects/bunnyVideo';
+import galleryVideo from './objects/galleryVideo';
 import { seoTypes } from './objects/seoFields';
 
 // Blocks
@@ -33,6 +34,7 @@ export const schemaTypes = [
   // Objects
   slide,
   bunnyVideo,
+  galleryVideo,
   ...seoTypes,
 
   // Blocks

@@ -8,6 +8,7 @@ import 'swiper/css';
 import 'swiper/css/effect-fade';
 
 import { numberWithZero, getCount } from '../lib/utils';
+import { restartLoopVideos, syncLoopVideos } from '../lib/loop-videos';
 
 /** @type {Array<{ destroy: (deleteInstance?: boolean, cleanStyles?: boolean) => void }>} */
 let activeSwipers = [];
@@ -159,25 +160,22 @@ document.addEventListener(
         }, 100);
 
         // Update bij slide change - gebruik realIndex
-        backgroundSwiper.on('slideChange', function (e) {
-          updateIndicators();
+        backgroundSwiper.on('slideChange', updateIndicators);
 
-          // Herstart video's in de nieuwe actieve slide
-          const activeSlide = e.slides[e.activeIndex];
-          if (activeSlide) {
-            const videos = activeSlide.querySelectorAll('video');
-            videos.forEach((video) => {
-              // Reset en start video opnieuw
-              video.currentTime = 0;
-              video.play().catch((error) => {
-                // Negeer autoplay errors (browser policy)
-                if (import.meta.env.DEV) {
-                  console.warn('Video autoplay error:', error);
-                }
-              });
-            });
-          }
-        });
+        // De nieuwe slide begint vooraan; de vorige speelt door tot de fade klaar is.
+        // Niet op slideChange: dan staat de klasse swiper-slide-active nog op de oude slide.
+        backgroundSwiper.on('slideChangeTransitionStart', () =>
+          restartLoopVideos(elBackgroundCarousel),
+        );
+        const settle = () => {
+          syncLoopVideos(elBackgroundCarousel);
+          // Volgende slide alvast bufferen: Safari haalt bij preload="metadata" niet meer op.
+          elBackgroundCarousel
+            .querySelectorAll('.swiper-slide-next video')
+            .forEach((video) => (video.preload = 'auto'));
+        };
+        backgroundSwiper.on('slideChangeTransitionEnd', settle);
+        settle();
       }
     });
   },

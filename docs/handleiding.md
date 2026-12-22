@@ -52,7 +52,7 @@ Pages and projects are built from blocks. Drag a block to move it.
 | **Text Grid Block** | Short texts side by side, with or without an image |
 | **Columns Block** | Other blocks next to each other |
 | **Image Block** | One image |
-| **Gallery Block** | Several images in a grid |
+| **Gallery Block** | Several images in a grid. Videos work too: they play silently in a loop |
 | **Carousel Block** | Images you swipe through |
 | **Video Block** | A video you [upload](#uploading-a-video), or one from YouTube, Vimeo or a direct link |
 | **Color Block** | Content on a coloured background |
@@ -70,6 +70,8 @@ Pages and projects are built from blocks. Drag a block to move it.
 3. The video is then processed, which can take a few minutes. Publish once it says *Ready*.
 
 Several qualities are made of every video. Visitors automatically get the one that fits their screen and connection, so upload the best version you have. Uploading only works in the Studio on the website (`/admin`).
+
+Do not use GIFs for animations: they are often many times larger and slow the page down. Upload the animation as a video instead, in a **Video Block** (turn **Show Controls** off) or as **Video** in a **Gallery Block**.
 
 Is the video already used somewhere else on the site? Click **Choose existing** and pick it from the list; you can search by file name.
 

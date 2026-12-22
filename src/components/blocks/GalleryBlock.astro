@@ -2,13 +2,18 @@
 // Import Components & Scripts
 import { Image } from 'astro:assets';
 import { urlForImage } from '../../../sanity/lib/image';
-import type { SanityImage } from '../../sanity/types';
+import type {
+  SanityGalleryVideo,
+  SanityImage,
+  SanityVideoBlock,
+} from '../../sanity/types';
+import VideoBlock from './VideoBlock.astro';
 import { cleanLayout } from '../../lib/stega-clean';
 
 // Define Types
 interface Props {
   title?: string;
-  gallery?: SanityImage[];
+  gallery?: Array<SanityImage | SanityGalleryVideo>;
   layout?: 'grid' | 'masonry';
   columns?: number;
   showCaptions?: boolean;
@@ -42,31 +47,47 @@ const imageHeight = getHeightForWidth(imageWidth);
 const sourceWidth = 2560;
 const sourceHeight = getHeightForWidth(sourceWidth);
 
-// Process gallery images
-const processedImages =
-  gallery
-    ?.map((image: SanityImage) => {
-      let imageUrl = '';
-      let imageAlt = '';
-      let imageCaption = '';
+type GalleryItem = {
+  alt: string;
+  caption: string;
+  url?: string;
+  video?: SanityVideoBlock;
+};
 
-      if (image?.asset) {
-        try {
-          imageUrl = urlForImage(image)?.width(sourceWidth).height(sourceHeight).url() || '';
-          imageAlt = image.alt || '';
-          imageCaption = image.caption || '';
-        } catch (error) {
-          // Failed to generate image URL
-        }
-      }
+// Afbeeldingen en video's in de volgorde van de redactie; onvolledige items vallen weg
+const items: GalleryItem[] = (gallery ?? []).flatMap((item): GalleryItem[] => {
+  const alt = item?.alt || '';
+  const caption = item?.caption || '';
 
-      return {
-        url: imageUrl,
-        alt: imageAlt,
-        caption: imageCaption,
-      };
-    })
-    .filter((img) => img.url) || [];
+  if (item?._type === 'galleryVideo') {
+    if (!item.video?.videoId) return [];
+    const video: SanityVideoBlock = {
+      _type: 'videoBlock',
+      _key: item._key ?? item.video.videoId,
+      videoType: 'bunny',
+      bunny: item.video,
+      title: alt,
+      size: 'inherit',
+      ratio: '4:3', // zelfde uitsnede als de afbeeldingen
+      autoplay: true,
+      loop: true,
+      muted: true,
+      controls: false,
+    };
+    return [{ alt, caption, video }];
+  }
+
+  if (!item?.asset) return [];
+  try {
+    const url = urlForImage(item)
+      ?.width(sourceWidth)
+      .height(sourceHeight)
+      .url();
+    return url ? [{ alt, caption, url }] : [];
+  } catch {
+    return [];
+  }
+});
 ---
 
 <!--GalleryBlock-->
@@ -79,21 +100,25 @@ const processedImages =
         class="galleryblock-grid grid grid-cols-1 gap-[var(--gap-default)] sm:grid-cols-2"
         style={`--grid-cols: ${columns};`}
       >
-        {processedImages.map((img, index) => (
+        {items.map((item, index) => (
           <div class="galleryblock-item">
-            <Image
-              src={img.url}
-              width={imageWidth}
-              height={imageHeight}
-              widths={[540, 960, 1440, 1920]}
-              sizes="(max-width: 360px) 540px, (max-width: 720px) 960px, (max-width: 1600px) 1440px, 1920px"
-              format="avif"
-              alt={img.alt || ''}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              class="galleryblock-image"
-            />
-            {showCaptions && img.caption && (
-              <p class="galleryblock-caption" set:html={img.caption} />
+            {item.video ? (
+              <VideoBlock video={item.video} />
+            ) : (
+              <Image
+                src={item.url!}
+                width={imageWidth}
+                height={imageHeight}
+                widths={[540, 960, 1440, 1920]}
+                sizes="(max-width: 360px) 540px, (max-width: 720px) 960px, (max-width: 1600px) 1440px, 1920px"
+                format="avif"
+                alt={item.alt}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                class="galleryblock-image"
+              />
+            )}
+            {showCaptions && item.caption && (
+              <p class="galleryblock-caption" set:html={item.caption} />
             )}
           </div>
         ))}
@@ -107,21 +132,25 @@ const processedImages =
         class="galleryblock-masonry columns-1 gap-[var(--gap-default)] sm:columns-2"
         style={`--columns: ${columns};`}
       >
-        {processedImages.map((img, index) => (
+        {items.map((item, index) => (
           <div class="galleryblock-item mb-[var(--gap-default)] break-inside-avoid">
-            <Image
-              src={img.url}
-              width={imageWidth}
-              height={imageHeight}
-              widths={[540, 960, 1440, 1920]}
-              sizes="(max-width: 360px) 540px, (max-width: 720px) 960px, (max-width: 1600px) 1440px, 1920px"
-              format="avif"
-              alt={img.alt || ''}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              class="galleryblock-image"
-            />
-            {showCaptions && img.caption && (
-              <p class="galleryblock-caption" set:html={img.caption} />
+            {item.video ? (
+              <VideoBlock video={item.video} />
+            ) : (
+              <Image
+                src={item.url!}
+                width={imageWidth}
+                height={imageHeight}
+                widths={[540, 960, 1440, 1920]}
+                sizes="(max-width: 360px) 540px, (max-width: 720px) 960px, (max-width: 1600px) 1440px, 1920px"
+                format="avif"
+                alt={item.alt}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                class="galleryblock-image"
+              />
+            )}
+            {showCaptions && item.caption && (
+              <p class="galleryblock-caption" set:html={item.caption} />
             )}
           </div>
         ))}

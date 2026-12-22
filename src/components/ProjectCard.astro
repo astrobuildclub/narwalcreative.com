@@ -154,6 +154,19 @@ const posterImageSrc =
       })()
     : imageSrc;
 
+// Breedte van de kaart in het raster (cardClasses hieronder, kolommen in ProjectList.astro).
+// Zo laadt de browser geen beeld van schermbreedte voor een kaart van een derde.
+const desktopColumns = projectFitCards
+  ? 4
+  : ({ small: 4, large: 8, full: 12 }[projectSize as string] ?? 6);
+const tabletWidth = projectFitCards || projectSize === 'small' ? '50vw' : '100vw';
+const cardSizes = [
+  '(max-width: 767px) 100vw',
+  `(max-width: 1023px) ${tabletWidth}`,
+  // 1728px = --page-max
+  `min(${Math.round((desktopColumns / 12) * 100)}vw, ${(desktopColumns / 12) * 1728}px)`,
+].join(', ');
+
 const posterImage =
   videoSrc && posterImageSrc
     ? await getImage({
@@ -161,8 +174,7 @@ const posterImage =
         width: 1280,
         height: getHeightFromAspectRatio(1280, projectAspectRatio),
         widths: [540, 960, 1440, 1920],
-        sizes:
-          '(max-width: 360px) 540px, (max-width: 720px) 960px, (max-width: 1600px) 1440px, 1920px',
+        sizes: cardSizes,
         alt: imageAlt,
         title: projectTitle,
         format: 'webp',
@@ -171,9 +183,6 @@ const posterImage =
 
 const posterUrl = posterImage?.src || imageSrc || '';
 const posterSrcSet = posterImage?.srcSet?.attribute || undefined;
-const posterSizes =
-  posterImage?.attributes?.sizes ||
-  '(max-width: 360px) 540px, (max-width: 720px) 960px, (max-width: 1600px) 1440px, 1920px';
 const posterWidth = posterImage?.attributes?.width || 1280;
 const posterHeight =
   posterImage?.attributes?.height ||
@@ -222,7 +231,7 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
               class="project-video-poster"
               src={posterUrl}
               srcset={posterSrcSet}
-              sizes={posterSizes}
+              sizes={cardSizes}
               width={posterWidth}
               height={posterHeight}
               alt={imageAlt}
@@ -233,15 +242,14 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
             />
           )}
           <video
-            preload="metadata"
+            preload="none"
             tabindex="-1"
             disablepictureinpicture
             playsinline
             loop
             title={projectTitle}
             src={videoSrc}
-            poster={posterUrl || undefined}
-            autoplay={true}
+            data-loop-video
             muted
           />
         </div>
@@ -253,7 +261,7 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
               width={1920}
               height={getHeightFromAspectRatio(1920, projectAspectRatio)}
               widths={[540, 960, 1440, 1920]}
-              sizes="(max-width: 360px) 540px, (max-width: 720px) 960px, (max-width: 1600px) 1440px, 1920px"
+              sizes={cardSizes}
               format="avif"
               alt={imageAlt}
               title={projectTitle}
@@ -463,10 +471,6 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
 <script>
   const processed = 'data-video-fade-bound';
 
-  function prefersReducedMotion() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-
   function revealVideo(video: HTMLVideoElement) {
     video.classList.add('is-ready');
   }
@@ -478,12 +482,10 @@ const aspectRatioClass = `aspect-${projectAspectRatio.replace(':', '-')}`;
 
     if (!videos.length) return;
 
-    const skipFade = prefersReducedMotion();
-
     videos.forEach((video) => {
       video.setAttribute(processed, 'true');
 
-      if (skipFade || video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
         revealVideo(video);
         return;
       }

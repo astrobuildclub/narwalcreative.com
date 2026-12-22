@@ -220,11 +220,20 @@ export interface SanityVideoBlock extends SanityBlock {
 export interface SanityGalleryBlock extends SanityBlock {
   _type: 'galleryBlock';
   title?: string;
-  gallery?: SanityImage[];
+  gallery?: Array<SanityImage | SanityGalleryVideo>;
   layout?: 'grid' | 'masonry';
   columns?: number;
   showCaptions?: boolean;
   showTitle?: boolean;
+}
+
+/** Video in een Gallery Block; altijd een stille loop */
+export interface SanityGalleryVideo {
+  _type: 'galleryVideo';
+  _key?: string;
+  video?: SanityVideoBlock['bunny'];
+  alt?: string;
+  caption?: string;
 }
 
 export interface SanityCarouselBlock extends SanityBlock {
