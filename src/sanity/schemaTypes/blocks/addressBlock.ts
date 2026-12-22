@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { PinIcon } from '@sanity/icons';
+import { PinIcon } from '@sanity/icons/Pin';
 
 // Adres, e-mail en telefoon komen uit Site Settings → Organisation: hier geen velden voor toevoegen.
 export default defineType({

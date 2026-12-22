@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { DocumentIcon } from '@sanity/icons';
+import { DocumentIcon } from '@sanity/icons/Document';
 
 export default defineType({
   name: 'page',

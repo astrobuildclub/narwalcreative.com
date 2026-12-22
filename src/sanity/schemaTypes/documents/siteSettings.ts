@@ -1,5 +1,5 @@
 import { defineType, defineField, type StringRule } from 'sanity';
-import { CogIcon } from '@sanity/icons';
+import { CogIcon } from '@sanity/icons/Cog';
 import { footerColumns } from '../objects/footerColumns';
 import { footerLogos } from '../objects/footerLogos';
 import { ADS_ID, GA_ID } from '../../../lib/analytics';

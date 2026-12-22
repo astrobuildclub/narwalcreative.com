@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { CommentIcon } from '@sanity/icons';
+import { CommentIcon } from '@sanity/icons/Comment';
 
 export default defineType({
   name: 'testimonialBlock',

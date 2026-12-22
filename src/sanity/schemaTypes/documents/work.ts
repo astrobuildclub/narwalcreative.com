@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { FolderIcon } from '@sanity/icons';
+import { FolderIcon } from '@sanity/icons/Folder';
 import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list';
 import { EXPERTISES, getExpertises } from '../../../lib/expertise';
 

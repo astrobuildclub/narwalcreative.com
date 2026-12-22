@@ -13,6 +13,8 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Studio: SEO-velden zijn eigen velden in plaats van `sanity-plugin-seofields` (`src/sanity/schemaTypes/objects/seoFields.ts`): titel, beschrijving, deelafbeelding en verbergen voor zoekmachines. Veldnamen en data blijven gelijk; ingevulde keywords, canonical en teksten voor Open Graph en X blijven werken, zijn alleen zichtbaar als ze gevuld zijn en kunnen worden leeggemaakt. Het SEO-voorbeeld vervalt.
 
 ### Onderhoud
+- Sanity 4.22 → 6.28, met `@sanity/client` 8, `@sanity/ui` 4, `@sanity/icons` 5 (import per icoon), `@sanity/astro` 4, `@sanity/visual-editing` 6, `sanity-plugin-link-field` 3 en `@sanity/orderable-document-list` 3. `npm audit` van 40 naar 33 meldingen (high van 9 naar 3). Merkbaar in de Studio: rechte aanhalingstekens worden tijdens het typen gekruld, zoekresultaten kunnen anders sorteren en linkvelden kennen nu ook bestand, sms, WhatsApp en fax.
+- Sanity blijft voorlopig op 6: versie 7 is van december 2026 en levert nog geen extra beveiligingswinst op. De plugins ondersteunen 7 al.
 - Ongebruikte packages verwijderd: `@sanity/codegen` en `@sanity/vision`.
 
 ## [2026-12-22]

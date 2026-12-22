@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { ColorWheelIcon } from '@sanity/icons';
+import { ColorWheelIcon } from '@sanity/icons/ColorWheel';
 
 export default defineType({
   name: 'colorBlock',
