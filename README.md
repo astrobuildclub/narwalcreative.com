@@ -87,6 +87,7 @@ npm install
    - `PUBLIC_SANITY_DATASET`: Meestal `"production"` of `"development"`
    - `PUBLIC_SANITY_API_VERSION`: API versie (standaard: `"2025-01-28"`)
    - `SANITY_API_READ_TOKEN`: server-only read token (rol Viewer), alleen nodig voor Visual Editing. Zonder token werkt de site gewoon, alleen de preview niet.
+   - `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY`: server-only, voor video-uploads (Bunny → Stream → library → API). Ook `SANITY_API_READ_TOKEN` is daarvoor nodig.
 
 4. **Vul je Mailchimp credentials in** in `.env`:
    - `MAILCHIMP_API_KEY`: Je Mailchimp API key (vind je in Account → Extras → API keys)
@@ -118,6 +119,15 @@ De Studio is ingebouwd in de site en draait op `/admin` (lokaal `http://localhos
 | `npm run build`   | Bouwt productie site naar `./dist/`         |
 | `npm run preview` | Preview je build lokaal, voor deployen      |
 | `npm run format`  | Format alle bestanden met Prettier          |
+
+### Oude Sanity-video's omzetten naar Bunny
+
+`scripts/migrate-videos-to-bunny.mjs`. Zonder `--write` verandert er niets.
+
+1. `node scripts/migrate-videos-to-bunny.mjs copy --write`: Bunny haalt de video's op bij Sanity. Volg de verwerking met `status`.
+2. Zet de code met Bunny-ondersteuning live; `convert` weigert als de live site Bunny nog niet kent.
+3. `convert` toont wat er wijzigt, `convert --write` voert het uit en maakt eerst een back-up in `.bunny-migration/` (niet in git: bevat concepten). Vraagt een Sanity-token met rol Editor als `SANITY_API_TOKEN`; trek die daarna weer in.
+4. Terug: `revert <back-upbestand> --write`. De bestanden in Sanity blijven staan.
 
 ## 📐 Content Blocks
 
@@ -280,6 +290,7 @@ Het project is geconfigureerd voor Netlify deployment:
    - `PUBLIC_SANITY_PROJECT_ID`
    - `PUBLIC_SANITY_DATASET`
    - `PUBLIC_SANITY_API_VERSION`
+   - `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY` (de laatste als Secret; zelfde contexts als hieronder)
    - `SANITY_API_READ_TOKEN` (Secret; contexts Production, Deploy previews én Branch deploys, anders faalt de preview)
    - `MAILCHIMP_API_KEY` (markeer als "Secret" voor beveiliging)
    - `MAILCHIMP_LIST_ID`

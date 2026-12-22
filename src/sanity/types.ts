@@ -179,7 +179,17 @@ export interface SanityImageBlock extends SanityBlock {
 
 export interface SanityVideoBlock extends SanityBlock {
   _type: 'videoBlock';
-  videoType?: 'upload' | 'youtube' | 'vimeo' | 'direct';
+  /** 'bunny' = Upload; 'upload' = legacy bestand in Sanity */
+  videoType?: 'bunny' | 'upload' | 'youtube' | 'vimeo' | 'direct';
+  bunny?: {
+    videoId?: string;
+    title?: string;
+    status?: 'processing' | 'ready' | 'error';
+    width?: number;
+    height?: number;
+    duration?: number;
+    mp4Height?: number;
+  };
   id?: string;
   title?: string;
   thumbnail?: SanityImage;

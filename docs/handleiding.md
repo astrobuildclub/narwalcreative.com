@@ -54,7 +54,7 @@ Pages and projects are built from blocks. Drag a block to move it.
 | **Image Block** | One image |
 | **Gallery Block** | Several images in a grid |
 | **Carousel Block** | Images you swipe through |
-| **Video Block** | A video from YouTube, Vimeo, a file or a direct link |
+| **Video Block** | A video you [upload](#uploading-a-video), or one from YouTube, Vimeo or a direct link |
 | **Color Block** | Content on a coloured background |
 | **Testimonial Block** | A quote with name and photo |
 | **Clients**, **Services** and **Team Block** | A selection from those lists |
@@ -62,6 +62,22 @@ Pages and projects are built from blocks. Drag a block to move it.
 | **Embed Block** | A YouTube or Vimeo embed code |
 
 **Size** sets the width: *Content* is the narrowest, then *Popout* and *Feature*; *Full Width* runs edge to edge.
+
+## Uploading a video
+
+1. Add a **Video Block** and keep **Video Type** on *Upload*.
+2. Drag the video into the field, or click **Upload video**. Keep the page open until the upload is done.
+3. The video is then processed, which can take a few minutes. Publish once it says *Ready*.
+
+Several qualities are made of every video. Visitors automatically get the one that fits their screen and connection, so upload the best version you have. Uploading only works in the Studio on the website (`/admin`).
+
+Is the video already used somewhere else on the site? Click **Choose existing** and pick it from the list; you can search by file name.
+
+A still from the video is shown until it plays. To choose your own, add a **Thumbnail Image**.
+
+*Upload (legacy)* is for older videos. They keep working; to replace one, set **Video Type** to *Upload*.
+
+**Remove** only takes the video out of the block, it does not delete the file.
 
 ## Menu, footer and contact details
 
