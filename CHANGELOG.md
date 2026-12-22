@@ -15,6 +15,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ### Gewijzigd
 - Studio: SEO-velden zijn eigen velden in plaats van `sanity-plugin-seofields` (`src/sanity/schemaTypes/objects/seoFields.ts`): titel, beschrijving, deelafbeelding en verbergen voor zoekmachines. Veldnamen en data blijven gelijk; ingevulde keywords, canonical en teksten voor Open Graph en X blijven werken, zijn alleen zichtbaar als ze gevuld zijn en kunnen worden leeggemaakt. Het SEO-voorbeeld vervalt.
+- Site Settings: uitleg bij *Site Description* en *Default SEO* over welke tekst en afbeelding gelden als een pagina zelf niets heeft
 - Projects en casepagina delen vanaf 1024px één grid (12 kolommen, `--grid-gutter`): de filters, Description, Industry, Services en Credits beginnen op de derde kolom van de projectkaarten, Info gelijk met Title. De kaarten op Projects gebruiken dezelfde tussenruimte. Credits staat daar onder Services in plaats van in een eigen kolom
 - Address Block: tekst in dezelfde stijl als de omschrijvingen in het Text Grid Block, met minder witruimte en links van minstens 24px hoog
 

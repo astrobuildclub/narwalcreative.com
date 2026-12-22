@@ -67,6 +67,8 @@ export default defineType({
       name: 'description',
       type: 'text',
       title: 'Site Description',
+      description:
+        'Shown in search engines and on social media for pages without an SEO description or intro of their own.',
       validation: (Rule) => Rule.required().min(10).max(160),
       group: 'general',
     }),
@@ -232,7 +234,8 @@ export default defineType({
       name: 'defaultSeo',
       type: 'seoFields',
       title: 'Default SEO',
-      description: 'Used for pages without a share image of their own.',
+      description:
+        'The share image for pages without an image of their own. The default title and description are under General: Name and Site Description.',
       group: 'seo',
     }),
     // AI: voedt /llms.txt en /robots.txt, zie _standards/SEO.md
