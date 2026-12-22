@@ -91,7 +91,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Bewust vastgezet:
   - `@sanity/astro` op 3.3.0: vanaf 3.3.1 hoort daar `@sanity/visual-editing` 5.x bij, een major die samen met onze eigen `VisualEditing`-component getest moet worden.
   - `sanity-plugin-seofields` op 1.0.8: 1.12 voegt AI-koppelingen, een pro-package en nieuwe Studio-velden toe, en nieuwere versies weigeren vier waarden uit onze `hiddenFields`.
-  - `sass` op 1.x: Vite 8 ondersteunt alleen `sass` ^1.70.
+  - `sass` op 1.x: versie 2 valt buiten de peer-range van Vite 8 (`^1.70.0`).
   - `prettier-plugin-tailwindcss` op 0.6: met 0.8 crasht `npm run format` op elk bestand, omdat `fluid-tailwind` niet laadt.
   - `@astrojs/check` op 0.9.10 en `@astrojs/language-server` op 2.16 (via `overrides`): versie 2.17 werkt niet naast `sharp`, dat een oudere `@emnapi/runtime` in de lockfile houdt.
 - `.github/dependabot.yml`: wekelijkse updates naar `staging`, gegroepeerd (Astro, Sanity, minor/patch). `.github` stond in `.gitignore` (overblijfsel uit 2024) en is daaruit gehaald.
