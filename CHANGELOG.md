@@ -9,6 +9,8 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+## [2026-12-22]
+
 ### Toegevoegd
 - Video Block: *Upload* gaat naar Bunny Stream in plaats van Sanity, ook door te slepen. Bezoekers krijgen de kwaliteit die past bij scherm en verbinding (HLS, `src/lib/hls-video.ts`); video's starten direct in de kwaliteit die bij de speler past, laden pas vlak voor ze in beeld komen en pauzeren daarbuiten. De oude upload heet *Upload (legacy)* en is alleen-lezen; bestaande video's blijven werken. Nieuwe variabelen: `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY`
 - Video Block: *Choose existing* kiest een video die al in Bunny staat
