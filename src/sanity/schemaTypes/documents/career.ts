@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { FeedbackIcon } from '@sanity/icons';
+import { FeedbackIcon } from '@sanity/icons/Feedback';
 
 export default defineType({
   name: 'career',

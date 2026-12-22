@@ -1,11 +1,9 @@
 import { defineArrayMember, defineField } from 'sanity';
-import {
-  EnvelopeIcon,
-  PinIcon,
-  TextIcon,
-  UsersIcon,
-  MobileDeviceIcon,
-} from '@sanity/icons';
+import { EnvelopeIcon } from '@sanity/icons/Envelope';
+import { PinIcon } from '@sanity/icons/Pin';
+import { TextIcon } from '@sanity/icons/Text';
+import { UsersIcon } from '@sanity/icons/Users';
+import { MobileDeviceIcon } from '@sanity/icons/MobileDevice';
 import type { ComponentType } from 'react';
 
 /**

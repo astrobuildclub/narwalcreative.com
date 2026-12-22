@@ -79,6 +79,15 @@ A still from the video is shown until it plays. To choose your own, add a **Thum
 
 **Remove** only takes the video out of the block, it does not delete the file.
 
+## Images and files
+
+The **Media** tab at the top shows all images and files in the Studio. Search by name, filter by type or by whether something is in use, and add tags or folders to keep things together. In an image field you can open the same overview to pick an existing image. Videos you upload in a *Video Block* are not here: you find those with **Choose existing** in the block itself. Only a few older videos (*Upload (legacy)*) are still in Media.
+
+**Deleting in Media is permanent.** There is no trash and no version history for images and files, so nobody can bring them back. Before you delete:
+
+- Add the filter **In use** and set it to **False**. An image that is still used in a page or project, also in a draft, can't be deleted.
+- Keep a copy on your own computer if you might need it later. Restoring an older version of a page does not bring a deleted image back.
+
 ## Menu, footer and contact details
 
 Everything is in **Site Settings**, in one place:

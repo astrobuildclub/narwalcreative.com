@@ -1,5 +1,5 @@
 import { defineType, defineField, type StringRule } from 'sanity';
-import { CogIcon } from '@sanity/icons';
+import { CogIcon } from '@sanity/icons/Cog';
 import { footerColumns } from '../objects/footerColumns';
 import { footerLogos } from '../objects/footerLogos';
 import { ADS_ID, GA_ID } from '../../../lib/analytics';
@@ -67,6 +67,8 @@ export default defineType({
       name: 'description',
       type: 'text',
       title: 'Site Description',
+      description:
+        'Shown in search engines and on social media for pages without an SEO description or intro of their own.',
       validation: (Rule) => Rule.required().min(10).max(160),
       group: 'general',
     }),
@@ -231,9 +233,9 @@ export default defineType({
     defineField({
       name: 'defaultSeo',
       type: 'seoFields',
-      title: 'Default SEO Settings',
+      title: 'Default SEO',
       description:
-        'Default SEO settings used as fallback for pages without their own SEO',
+        'The share image for pages without an image of their own. The default title and description are under General: Name and Site Description.',
       group: 'seo',
     }),
     // AI: voedt /llms.txt en /robots.txt, zie _standards/SEO.md

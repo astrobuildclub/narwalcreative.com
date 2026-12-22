@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { ThListIcon } from '@sanity/icons';
+import { ThListIcon } from '@sanity/icons/ThList';
 
 export default defineType({
   name: 'columnsBlock',

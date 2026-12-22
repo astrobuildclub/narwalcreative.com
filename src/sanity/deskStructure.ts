@@ -1,6 +1,7 @@
 import type { StructureResolver } from 'sanity/structure';
 import { orderableDocumentListDeskItem } from '@sanity/orderable-document-list';
-import { CogIcon, FolderIcon } from '@sanity/icons';
+import { CogIcon } from '@sanity/icons/Cog';
+import { FolderIcon } from '@sanity/icons/Folder';
 import { SITE_SETTINGS_ID } from './lib/singletons';
 
 // Indeling volgens ~/Code/_standards/SANITY.md §0

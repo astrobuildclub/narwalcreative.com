@@ -6,7 +6,7 @@ Lees eerst `README.md` voor context en `CHANGELOG.md` voor recente wijzigingen.
 ## Project
 - Klant: Narwal Creative · Bedrijf: All This
 - De repo is public: geen persoonsgegevens, SLA, prijzen of klantafspraken in code of docs (zie `~/Code/_standards/GITHUB.md#public-repos`).
-- Stack: Astro 7, Tailwind 3 (via `postcss.config.mjs`), Sanity 4 (Studio op `/admin`), Netlify SSR, Node 22 (zie `.nvmrc`)
+- Stack: Astro 7, Tailwind 3 (via `postcss.config.mjs`), Sanity 6 (Studio op `/admin`), Netlify SSR, Node 22 (zie `.nvmrc`)
 
 ## Werkwijze
 - Werk nooit direct op `main`. Branch vanaf `staging` → PR naar `staging` → deploy preview → merge. Naar `main` alleen gebundelde releases en hotfixes, volgens `~/Code/_standards/DEPLOY.md` (elke productiedeploy kost Netlify-credits).
@@ -38,7 +38,7 @@ Lees eerst `README.md` voor context en `CHANGELOG.md` voor recente wijzigingen.
 - Transities: laag 3b (Interlude `3f1a9ce`: `curtain-narwal`), volgens `~/Code/_standards/TRANSITIONS.md` §7. `src/lib/interlude/` en `src/components/Interlude.astro` niet aanpassen (`add-interlude.sh` overschrijft ze); instellingen in `src/interlude.config.ts`. Reveals boven de vouw via `whenPageReady()`. Geen eigen timers, `window.__…`-globals, `transition:name` of tweede transitiesysteem toevoegen.
 - `<Interlude />` laadt niet in de Presentation tool en de `ClientRouter` staat daar uit via `data-astro-reload` (script in `DefaultLayout.astro`): de router haalt pagina's op via `fetch` en dan valt Visual Editing weg.
 - Indexeren hangt af van de host (`src/lib/indexing.ts`): `*.netlify.app` krijgt `noindex`. Niet vervangen door `Disallow` in `robots.txt`.
-- Nieuw documenttype met een eigen URL: toevoegen aan `resolveHref()`, `SITEMAP_QUERY` en `LLMS_QUERY`. Noindex staat in `seo.robots.noIndex` (sanity-plugin-seofields), niet in `seo.noindex`.
+- Nieuw documenttype met een eigen URL: toevoegen aan `resolveHref()`, `SITEMAP_QUERY` en `LLMS_QUERY`. Noindex staat in `seo.robots.noIndex` (eigen type, `src/sanity/schemaTypes/objects/seoFields.ts`), niet in `seo.noindex`.
 - Alles onder `/api/` is een Astro-route (`src/pages/api/`). Geen `/api/*`-rewrite in `netlify.toml` zetten: dan breekt `/api/preview`.
 - Nieuwsbrief: `src/components/Newsletter.astro` → `src/pages/api/newsletter.ts` → `src/lib/newsletter.ts` (Mailchimp). Altijd dubbele opt-in (`status: pending`), nooit direct `subscribed`; de melding verraadt niet of een adres al bekend is; geen e-mailadressen loggen.
 - Security headers voor pagina's staan in `src/middleware.ts`, niet in `netlify.toml` (die gelden niet voor SSR-antwoorden). Geen `X-Frame-Options`: dan laadt de Presentation tool de site niet meer.
