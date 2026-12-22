@@ -22,7 +22,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Video Block met een directe link: links met `&amp;` in plaats van `&` (gekopieerd uit een embedcode) laden nu ook, o.a. op Make it tiny. Make it matter.
 
 ### Onderhoud
-- Sanity 4.22 → 6.28, met `@sanity/client` 8, `@sanity/ui` 4, `@sanity/icons` 5 (import per icoon), `@sanity/astro` 4, `@sanity/visual-editing` 6, `sanity-plugin-link-field` 3 en `@sanity/orderable-document-list` 3. `npm audit` van 40 naar 33 meldingen (high van 9 naar 3). Merkbaar in de Studio: rechte aanhalingstekens worden tijdens het typen gekruld en zoekresultaten kunnen anders sorteren.
+- Sanity 4.22 → 6.28, met `@sanity/client` 8, `@sanity/ui` 4, `@sanity/icons` 5 (import per icoon), `@sanity/astro` 4, `@sanity/visual-editing` 6, `sanity-plugin-link-field` 3 en `@sanity/orderable-document-list` 3. `npm audit` van 40 naar 34 meldingen (high van 9 naar 3). Merkbaar in de Studio: rechte aanhalingstekens worden tijdens het typen gekruld en zoekresultaten kunnen anders sorteren.
 - Linkvelden: de keuze staat vast op intern, extern, e-mail en telefoon, zoals het was. Versie 3 van de plugin kent meer types, maar de site toont die niet.
 - Sanity blijft voorlopig op 6: versie 7 is van december 2026 en levert nog geen extra beveiligingswinst op. De plugins ondersteunen 7 al.
 - Ongebruikte packages verwijderd: `@sanity/codegen` en `@sanity/vision`.
