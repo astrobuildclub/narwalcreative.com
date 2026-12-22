@@ -139,11 +139,13 @@ const serviceTags = (services || [])
 
   @media (max-width: 767px) {
     .project-footer-content {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
+    /* De :not()-variant moet mee: die is specifieker en wint anders van deze regel */
     .project-footer-info,
     .project-footer-taxonomies,
+    .project-footer-content:not(.has-credits) .project-footer-taxonomies,
     .project-footer-credits {
       grid-column: 1;
     }
