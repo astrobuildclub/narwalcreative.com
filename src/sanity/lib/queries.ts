@@ -863,8 +863,7 @@ export const ALL_SLUGS_QUERY = `{
   "homepage": *[_type == "page" && pageType == "homepage"][0].slug.current
 }`;
 
-// Alle URL's voor /sitemap.xml. sanity-plugin-seofields bewaart noindex in
-// seo.robots.noIndex. Nieuw documenttype met een eigen URL? Hier toevoegen, en in
+// Alle URL's voor /sitemap.xml. noindex staat in seo.robots.noIndex. Nieuw documenttype met een eigen URL? Hier toevoegen, en in
 // LLMS_QUERY en resolveHref().
 export const SITEMAP_QUERY = `*[
   _type in ["page", "work"] && defined(slug.current) && seo.robots.noIndex != true

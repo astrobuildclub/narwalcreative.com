@@ -9,6 +9,9 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+### Gewijzigd
+- Studio: SEO-velden zijn eigen velden in plaats van `sanity-plugin-seofields` (`src/sanity/schemaTypes/objects/seoFields.ts`): titel, beschrijving, deelafbeelding en verbergen voor zoekmachines. Veldnamen en data blijven gelijk; ingevulde keywords, canonical en teksten voor Open Graph en X blijven werken, zijn alleen zichtbaar als ze gevuld zijn en kunnen worden leeggemaakt. Het SEO-voorbeeld vervalt.
+
 ### Onderhoud
 - Ongebruikte packages verwijderd: `@sanity/codegen` en `@sanity/vision`.
 

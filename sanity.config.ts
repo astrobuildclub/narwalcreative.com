@@ -13,7 +13,6 @@ import general from './docs/handleiding-general.md?raw';
 import site from './docs/handleiding.md?raw';
 // plug-ins
 import { linkField } from 'sanity-plugin-link-field';
-import seofields from 'sanity-plugin-seofields';
 
 // Studio in de site (/admin): preview op hetzelfde domein. In de gedeployde
 // Studio op *.sanity.studio wijst de preview naar de live site.
@@ -48,45 +47,6 @@ export default defineConfig({
     handleiding({ taal: 'en', inhoud: [site, general] }),
     linkField({
       linkableSchemaTypes: ['page', 'work'],
-    }),
-    seofields({
-      seoPreview: true,
-      fieldVisibility: {
-        page: {
-          hiddenFields: ['openGraphSiteName', 'twitterSite'],
-        },
-        work: {
-          hiddenFields: ['openGraphSiteName', 'twitterSite'],
-        },
-        career: {
-          hiddenFields: ['openGraphSiteName', 'twitterSite'],
-        },
-        siteSettings: {
-          hiddenFields: [
-            'title',
-            'description',
-            'canonicalUrl',
-            'metaImage',
-            'keywords',
-            'openGraphUrl',
-            'openGraphTitle',
-            'openGraphDescription',
-            'openGraphType',
-            'openGraphImageType',
-            'openGraphImage',
-            'openGraphImageUrl',
-            'twitterCard',
-            'twitterCreator',
-            'twitterTitle',
-            'twitterDescription',
-            'twitterImageType',
-            'twitterImage',
-            'twitterImageUrl',
-            'robots',
-            'metaAttributes',
-          ],
-        },
-      },
     }),
   ],
   schema: {

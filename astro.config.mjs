@@ -52,7 +52,6 @@ export default defineConfig({
         'sanity',
         'sanity/structure',
         'sanity/presentation',
-        'sanity-plugin-seofields',
         '@sanity/orderable-document-list',
         '@sanity/icons',
         '@sanity/client/stega',

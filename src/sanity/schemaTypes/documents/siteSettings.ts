@@ -231,9 +231,8 @@ export default defineType({
     defineField({
       name: 'defaultSeo',
       type: 'seoFields',
-      title: 'Default SEO Settings',
-      description:
-        'Default SEO settings used as fallback for pages without their own SEO',
+      title: 'Default SEO',
+      description: 'Used for pages without a share image of their own.',
       group: 'seo',
     }),
     // AI: voedt /llms.txt en /robots.txt, zie _standards/SEO.md
