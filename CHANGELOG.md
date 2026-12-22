@@ -9,6 +9,9 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+### Onderhoud
+- Ongebruikte packages verwijderd: `@sanity/codegen` en `@sanity/vision`.
+
 ## [2026-12-22]
 
 ### Toegevoegd
