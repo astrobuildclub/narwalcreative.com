@@ -27,7 +27,7 @@ const {
   autoplay = true,
   loop = true,
   muted = true,
-  directUrl,
+  directUrl: rawDirectUrl,
   caption,
   controls = true
 } = video;
@@ -37,6 +37,10 @@ const currentVideoType: 'bunny' | 'upload' | 'youtube' | 'vimeo' | 'direct' = (c
 
 // Determine service from videoType
 const service = currentVideoType === 'youtube' ? 'youtube' : currentVideoType === 'vimeo' ? 'vimeo' : undefined;
+
+// Links uit een embedcode bevatten soms &amp; in plaats van &; dan klopt de
+// handtekening van Vimeo niet en laadt de video niet.
+const directUrl = cleanString(rawDirectUrl)?.trim().replaceAll('&amp;', '&');
 
 // Use size prop as fallback if video.size is not available
 // Clean stega characters from size values
