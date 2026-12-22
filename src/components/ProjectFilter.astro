@@ -424,6 +424,13 @@ const hasExpertises = expertises.length > 0;
     grid-template-columns: 1fr 1fr;
   }
 
+  @media (min-width: 1024px) {
+    .project-filter.has-industries .project-filter-columns {
+      grid-template-columns: repeat(2, minmax(0, max-content));
+      column-gap: var(--space-xl);
+    }
+  }
+
   .project-filter-heading {
     margin: 0 0 0.75rem;
     padding-bottom: 0.5rem;

@@ -57,6 +57,22 @@ const { class: customClass } = Astro.props;
     max-width: none;
   }
 
+  /* Zelfde grid als Hero.astro: de filters beginnen gelijk met Description op de casepagina */
+  @media (min-width: 1024px) {
+    .page-intro > div:has(.project-filter) {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: var(--grid-gutter);
+    }
+
+    .page-intro > div:has(.project-filter) > .col-1 {
+      grid-column: 1 / 9;
+    }
+
+    .page-intro > div:has(.project-filter) > .col-2 {
+      grid-column: 11 / -1;
+    }
+  }
+
   /* H1 van de homepage: over beide kolommen, in de volle tekstkleur */
   :global(.home .intro-title) {
     grid-column: 1 / -1;
