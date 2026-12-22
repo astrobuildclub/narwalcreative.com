@@ -1,6 +1,7 @@
 // Objects
 import slide from './objects/slide';
 import bunnyVideo from './objects/bunnyVideo';
+import galleryVideo from './objects/galleryVideo';
 
 // Blocks
 import textBlock from './blocks/textBlock';
@@ -32,6 +33,7 @@ export const schemaTypes = [
   // Objects
   slide,
   bunnyVideo,
+  galleryVideo,
 
   // Blocks
   textBlock,
