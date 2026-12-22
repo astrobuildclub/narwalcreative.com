@@ -6,18 +6,24 @@ interface TaxonomyOption {
 
 interface ProjectMeta {
   industry?: string;
-  services?: string[];
+  expertises?: string[];
 }
 
 interface Props {
   industries?: TaxonomyOption[];
-  services?: TaxonomyOption[];
+  expertises?: TaxonomyOption[];
+  expertiseHeading?: string;
   projectsMeta?: ProjectMeta[];
 }
 
-const { industries = [], services = [], projectsMeta = [] } = Astro.props;
+const {
+  industries = [],
+  expertises = [],
+  expertiseHeading = 'Expertise',
+  projectsMeta = [],
+} = Astro.props;
 const hasIndustries = industries.length > 0;
-const hasServices = services.length > 0;
+const hasExpertises = expertises.length > 0;
 ---
 
 <div
@@ -58,18 +64,18 @@ const hasServices = services.length > 0;
       }
 
       {
-        hasServices && (
-          <div class="project-filter-column" data-filter-type="service">
-            <h4 class="project-filter-heading">Services</h4>
+        hasExpertises && (
+          <div class="project-filter-column" data-filter-type="expertise">
+            <h4 class="project-filter-heading">{expertiseHeading}</h4>
             <ul class="project-filter-list">
-              {services.map((service) => (
+              {expertises.map((expertise) => (
                 <li>
                   <button
                     type="button"
                     class="project-filter-option"
-                    data-service={service.slug}
+                    data-expertise={expertise.slug}
                   >
-                    {service.title}
+                    {expertise.title}
                   </button>
                 </li>
               ))}
@@ -80,7 +86,7 @@ const hasServices = services.length > 0;
     </div>
 
     {
-      (hasIndustries || hasServices) && (
+      (hasIndustries || hasExpertises) && (
         <button type="button" class="project-filter-reset">
           Reset
         </button>
@@ -91,6 +97,7 @@ const hasServices = services.length > 0;
 
 <script>
   //@ts-nocheck
+  import { getLenis } from '../lib/lenis';
   function initProjectFilter() {
     const root = document.querySelector('.project-filter');
     if (!root || root.dataset.filterBound === 'true') return;
@@ -107,7 +114,7 @@ const hasServices = services.length > 0;
     const industryButtons = Array.from(
       root.querySelectorAll('[data-industry]'),
     );
-    const serviceButtons = Array.from(root.querySelectorAll('[data-service]'));
+    const expertiseButtons = Array.from(root.querySelectorAll('[data-expertise]'));
     const resetButton = root.querySelector('.project-filter-reset');
     const toggleButton = root.querySelector('.project-filter-toggle');
     const toggleLabel = root.querySelector('.project-filter-toggle-label');
@@ -117,12 +124,12 @@ const hasServices = services.length > 0;
     const panel = root.querySelector('.project-filter-panel');
 
     let selectedIndustry = null;
-    let selectedService = null;
+    let selectedExpertise = null;
 
     function normalizeMeta(meta) {
       return {
         industry: meta?.industry || '',
-        services: Array.isArray(meta?.services) ? meta.services : [],
+        expertises: Array.isArray(meta?.expertises) ? meta.expertises : [],
       };
     }
 
@@ -130,7 +137,7 @@ const hasServices = services.length > 0;
       const params = new URLSearchParams(window.location.search);
       return {
         industry: params.get('industry') || null,
-        service: params.get('service') || null,
+        expertise: params.get('expertise') || null,
       };
     }
 
@@ -141,42 +148,35 @@ const hasServices = services.length > 0;
       } else {
         url.searchParams.delete('industry');
       }
-      if (selectedService) {
-        url.searchParams.set('service', selectedService);
+      if (selectedExpertise) {
+        url.searchParams.set('expertise', selectedExpertise);
       } else {
-        url.searchParams.delete('service');
+        url.searchParams.delete('expertise');
       }
       const next = `${url.pathname}${url.search}${url.hash}`;
-      window.history.replaceState({}, '', next);
+      // history.state behouden: daarin bewaren ClientRouter en Interlude hun positie
+      window.history.replaceState(window.history.state, '', next);
     }
 
-    function projectMatches(meta, industry, service) {
+    function projectMatches(meta, industry, expertise) {
       const normalized = normalizeMeta(meta);
       const industryOk = !industry || normalized.industry === industry;
-      const serviceOk = !service || normalized.services.includes(service);
-      return industryOk && serviceOk;
+      const expertiseOk = !expertise || normalized.expertises.includes(expertise);
+      return industryOk && expertiseOk;
     }
 
-    function getAvailableServices(industry) {
-      // Geen industry-filter: alle services blijven beschikbaar
-      // (ook van projecten zonder industry)
-      if (!industry) {
-        return new Set(
-          serviceButtons.map((btn) => btn.dataset.service).filter(Boolean),
-        );
-      }
-      const available = new Set();
-      projectsMeta.forEach((meta) => {
-        const normalized = normalizeMeta(meta);
-        if (normalized.industry === industry) {
-          normalized.services.forEach((slug) => available.add(slug));
-        }
-      });
-      return available;
+    // Alleen opties met minstens één project zijn te kiezen
+    function getAvailableExpertises(industry) {
+      return new Set(
+        projectsMeta
+          .map(normalizeMeta)
+          .filter((meta) => !industry || meta.industry === industry)
+          .flatMap((meta) => meta.expertises),
+      );
     }
 
-    function getAvailableIndustries(service) {
-      if (!service) {
+    function getAvailableIndustries(expertise) {
+      if (!expertise) {
         return new Set(
           industryButtons.map((btn) => btn.dataset.industry).filter(Boolean),
         );
@@ -184,7 +184,7 @@ const hasServices = services.length > 0;
       const available = new Set();
       projectsMeta.forEach((meta) => {
         const normalized = normalizeMeta(meta);
-        if (normalized.services.includes(service) && normalized.industry) {
+        if (normalized.expertises.includes(expertise) && normalized.industry) {
           available.add(normalized.industry);
         }
       });
@@ -195,25 +195,25 @@ const hasServices = services.length > 0;
       const cards = document.querySelectorAll('.project-card');
       cards.forEach((card) => {
         const cardIndustry = card.getAttribute('data-industry') || '';
-        const cardServices = (card.getAttribute('data-services') || '')
+        const cardExpertises = (card.getAttribute('data-expertises') || '')
           .split(/\s+/)
           .filter(Boolean);
 
         // Zonder industry-filter: projecten zonder industry blijven zichtbaar
         const industryOk =
           !selectedIndustry || cardIndustry === selectedIndustry;
-        const serviceOk =
-          !selectedService || cardServices.includes(selectedService);
+        const expertiseOk =
+          !selectedExpertise || cardExpertises.includes(selectedExpertise);
 
-        card.style.display = industryOk && serviceOk ? '' : 'none';
+        card.style.display = industryOk && expertiseOk ? '' : 'none';
       });
     }
 
     function updateOptionStates() {
-      const availableServices = getAvailableServices(selectedIndustry);
-      const availableIndustries = getAvailableIndustries(selectedService);
+      const availableExpertises = getAvailableExpertises(selectedIndustry);
+      const availableIndustries = getAvailableIndustries(selectedExpertise);
       const hasIndustrySelection = Boolean(selectedIndustry);
-      const hasServiceSelection = Boolean(selectedService);
+      const hasExpertiseSelection = Boolean(selectedExpertise);
 
       industryButtons.forEach((button) => {
         const slug = button.dataset.industry;
@@ -227,19 +227,19 @@ const hasServices = services.length > 0;
         button.setAttribute('aria-pressed', String(isActive));
       });
 
-      serviceButtons.forEach((button) => {
-        const slug = button.dataset.service;
-        const isActive = slug === selectedService;
-        const isAvailable = availableServices.has(slug);
+      expertiseButtons.forEach((button) => {
+        const slug = button.dataset.expertise;
+        const isActive = slug === selectedExpertise;
+        const isAvailable = availableExpertises.has(slug);
         button.classList.toggle('is-active', isActive);
-        button.classList.toggle('is-dimmed', hasServiceSelection && !isActive);
+        button.classList.toggle('is-dimmed', hasExpertiseSelection && !isActive);
         button.classList.toggle('is-disabled', !isAvailable);
         button.disabled = !isAvailable;
         button.setAttribute('aria-disabled', String(!isAvailable));
         button.setAttribute('aria-pressed', String(isActive));
       });
 
-      const isFiltered = hasIndustrySelection || hasServiceSelection;
+      const isFiltered = hasIndustrySelection || hasExpertiseSelection;
       root.classList.toggle('is-filtered', isFiltered);
       if (toggleIndicator) {
         toggleIndicator.hidden = !isFiltered;
@@ -258,35 +258,35 @@ const hasServices = services.length > 0;
       }
 
       if (
-        selectedService &&
+        selectedExpertise &&
         !projectsMeta.some((meta) =>
-          normalizeMeta(meta).services.includes(selectedService),
+          normalizeMeta(meta).expertises.includes(selectedExpertise),
         )
       ) {
-        selectedService = null;
+        selectedExpertise = null;
       }
 
       if (
         selectedIndustry &&
-        selectedService &&
+        selectedExpertise &&
         !projectsMeta.some((meta) =>
-          projectMatches(meta, selectedIndustry, selectedService),
+          projectMatches(meta, selectedIndustry, selectedExpertise),
         )
       ) {
-        selectedService = null;
+        selectedExpertise = null;
       }
 
       if (
-        selectedService &&
-        !getAvailableServices(selectedIndustry).has(selectedService)
+        selectedExpertise &&
+        !getAvailableExpertises(selectedIndustry).has(selectedExpertise)
       ) {
-        selectedService = null;
+        selectedExpertise = null;
       }
 
       if (
         selectedIndustry &&
         industryButtons.length > 0 &&
-        !getAvailableIndustries(selectedService).has(selectedIndustry)
+        !getAvailableIndustries(selectedExpertise).has(selectedIndustry)
       ) {
         selectedIndustry = null;
       }
@@ -299,7 +299,7 @@ const hasServices = services.length > 0;
         new CustomEvent('projectfilter:change', {
           detail: {
             industry: selectedIndustry || 'all',
-            service: selectedService || 'all',
+            expertise: selectedExpertise || 'all',
           },
         }),
       );
@@ -311,15 +311,15 @@ const hasServices = services.length > 0;
       applyFilters();
     }
 
-    function setService(slug) {
+    function setExpertise(slug) {
       if (!slug) return;
-      selectedService = selectedService === slug ? null : slug;
+      selectedExpertise = selectedExpertise === slug ? null : slug;
       applyFilters();
     }
 
     function resetFilters() {
       selectedIndustry = null;
-      selectedService = null;
+      selectedExpertise = null;
       applyFilters();
     }
 
@@ -330,10 +330,10 @@ const hasServices = services.length > 0;
       });
     });
 
-    serviceButtons.forEach((button) => {
+    expertiseButtons.forEach((button) => {
       button.addEventListener('click', () => {
         if (button.disabled) return;
-        setService(button.dataset.service);
+        setExpertise(button.dataset.expertise);
       });
     });
 
@@ -351,9 +351,30 @@ const hasServices = services.length > 0;
       });
     }
 
+    // Klik op een tag onder een project: hier filteren in plaats van de pagina
+    // opnieuw laden. In de capture-fase, dus vóór ClientRouter.
+    function onTagClick(event) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey) return;
+      if (event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.('.project-card .tag-link');
+      if (!link) return;
+      event.preventDefault();
+      const params = new URL(link.href).searchParams;
+      selectedIndustry = params.get('industry');
+      selectedExpertise = params.get('expertise');
+      applyFilters();
+      getLenis()?.scrollTo(root, { offset: -120 });
+    }
+    document.addEventListener('click', onTagClick, true);
+    document.addEventListener(
+      'astro:before-swap',
+      () => document.removeEventListener('click', onTagClick, true),
+      { once: true },
+    );
+
     const fromUrl = getParamsFromUrl();
     selectedIndustry = fromUrl.industry;
-    selectedService = fromUrl.service;
+    selectedExpertise = fromUrl.expertise;
     applyFilters({ syncUrl: false });
   }
 
@@ -385,7 +406,7 @@ const hasServices = services.length > 0;
 
   .project-filter-toggle-indicator {
     text-decoration: none;
-    opacity: 0.55;
+    color: var(--text-muted);
     font-size: 0.85em;
   }
 
@@ -410,7 +431,7 @@ const hasServices = services.length > 0;
     font-size: var(--fs--1);
     font-weight: 500;
     line-height: 1;
-    opacity: 0.7;
+    color: var(--text-muted);
   }
 
   .project-filter-list {

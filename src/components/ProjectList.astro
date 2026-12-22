@@ -16,7 +16,7 @@ const projectCards = projects.map((project: any) => {
     imgsrc: '', // Let ProjectCard generate from thumbnail
     imgalt: project.thumbnail?.alt || project.title || '',
     vidsrc: project.thumbnail?.video || '',
-    services: project.services || [],
+    expertise: project.expertise,
     industry: project.industry || null,
     link: `/project/${project.slug}/`,
     aspectRatio: project.thumbnail?.aspectRatio || '16:9',

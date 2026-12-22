@@ -1,5 +1,6 @@
 // Objects
 import slide from './objects/slide';
+import bunnyVideo from './objects/bunnyVideo';
 
 // Blocks
 import textBlock from './blocks/textBlock';
@@ -15,6 +16,7 @@ import textGridBlock from './blocks/textGridBlock';
 import teamBlock from './blocks/teamBlock';
 import servicesBlock from './blocks/servicesBlock';
 import clientsBlock from './blocks/clientsBlock';
+import addressBlock from './blocks/addressBlock';
 
 // Documents
 import page from './documents/page';
@@ -29,6 +31,7 @@ import siteSettings from './documents/siteSettings';
 export const schemaTypes = [
   // Objects
   slide,
+  bunnyVideo,
 
   // Blocks
   textBlock,
@@ -44,6 +47,7 @@ export const schemaTypes = [
   teamBlock,
   servicesBlock,
   clientsBlock,
+  addressBlock,
 
   // Documents
   page,

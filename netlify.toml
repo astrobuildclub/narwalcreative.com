@@ -1,26 +1,14 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # exit 0 = build overslaan: alleen .md, .github/ of .vscode/ gewijzigd (zie _standards/DEPLOY.md)
+  # Beide vergelijkingen zijn nodig, zie _standards/DEPLOY.md → Builds overslaan.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)*.md' ':(exclude).github/' ':(exclude).vscode/' && git diff --quiet HEAD^ HEAD -- . ':(exclude)*.md' ':(exclude).github/' ':(exclude).vscode/'"
 
 [build.environment]
   NODE_VERSION = "22"
   # Sanity environment variables worden automatisch geladen vanuit Netlify UI
   # Deze worden hier niet expliciet gedefinieerd, maar zijn beschikbaar tijdens build
-
-# Netlify Functions configuratie
-# De newsletter function staat in netlify/functions/newsletter.ts
-# Deze wordt automatisch gedetecteerd door Netlify
-[functions]
-  # Netlify detecteert automatisch functions in netlify/functions/
-  # TypeScript functions worden automatisch gecompileerd
-  directory = "netlify/functions"
-
-# Newsletter-route naar de Netlify function. Niet /api/* gebruiken:
-# /api/preview en /api/preview/disable zijn Astro-routes (Visual Editing).
-[[redirects]]
-  from = "/api/newsletter"
-  to = "/.netlify/functions/newsletter"
-  status = 200
 
 # Headers voor betere caching
 [[headers]]

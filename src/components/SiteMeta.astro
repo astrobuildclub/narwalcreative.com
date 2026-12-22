@@ -1,132 +1,96 @@
 ---
+// <head>: titel, beschrijving, canonical, Open Graph en JSON-LD.
+// Zie ~/Code/_standards/SEO.md. Geen losse meta-tags in pagina's zetten.
 import { ClientRouter } from 'astro:transitions';
-import { getImageUrl } from '../lib/seo-helpers';
+import { resolveHref } from '../lib/resolveHref';
+import {
+  entityJsonLd,
+  getSeoData,
+  projectJsonLd,
+  serializeJsonLd,
+  websiteJsonLd,
+} from '../lib/seo-helpers';
+import { stegaClean } from '@sanity/client/stega';
+import type { SanitySiteSettings } from '../sanity/types';
 
-const { title, description, url, image, author, seo } = Astro.props;
-
-// Geen subtitle meer - gebruik alleen de SEO title
-
-// Use SEO data if available, otherwise fallback to props
-const seoTitle = seo?.title || title;
-const seoDescription = seo?.description || description;
-const seoImage = seo?.metaImage || seo?.openGraph?.image || image;
-const imageUrl = seoImage?.asset
-  ? getImageUrl(seoImage)
-  : seoImage?.imageUrl ||
-    (Astro.site
-      ? `${Astro.site}${seoImage}`
-      : seoImage || '/social-preview-image.png');
-const fullImageUrl = imageUrl?.startsWith('http')
-  ? imageUrl
-  : Astro.site
-    ? `${Astro.site}${imageUrl}`
-    : imageUrl;
-
-// Open Graph
-const ogTitle = seo?.openGraph?.title || seoTitle;
-const ogDescription = seo?.openGraph?.description || seoDescription;
-const ogType = seo?.openGraph?.type || 'website';
-const ogSiteName = seo?.openGraph?.siteName || '';
-
-// Fix: Check imageUrl eerst, dan image asset, dan metaImage, dan fallback
-let ogImage = '';
-if (seo?.openGraph?.imageUrl) {
-  // 1. Als imageUrl expliciet is ingesteld, gebruik die
-  ogImage = seo.openGraph.imageUrl;
-} else if (seo?.openGraph?.image?.asset) {
-  // 2. Als er een Sanity Open Graph image asset is, genereer URL
-  ogImage = getImageUrl(seo.openGraph.image);
-} else if (seo?.metaImage?.asset) {
-  // 3. Fallback naar metaImage als die beschikbaar is
-  ogImage = getImageUrl(seo.metaImage);
-} else {
-  // 4. Laatste fallback naar fullImageUrl
-  ogImage = fullImageUrl;
+interface Props {
+  title: string;
+  node?: any;
+  siteSettings: SanitySiteSettings;
+  noindex?: boolean;
 }
 
-// Zorg dat ogImage altijd absoluut is voor Open Graph
-if (ogImage && !ogImage.startsWith('http')) {
-  // Als relatief, maak absoluut met Astro.site of request origin
-  const baseUrl = Astro.site || new URL(Astro.request.url).origin;
-  ogImage = `${baseUrl}${ogImage.startsWith('/') ? ogImage : `/${ogImage}`}`;
-}
+const { title, node, siteSettings, noindex = false } = Astro.props;
+const site = Astro.site!;
+const seo = getSeoData(node, siteSettings, title);
 
-// Twitter
-const twitterCard = seo?.twitter?.card || 'summary_large_image';
-const twitterSite = seo?.twitter?.site || '';
-const twitterTitle = seo?.twitter?.title || seoTitle;
-const twitterDescription = seo?.twitter?.description || seoDescription;
+// Pad uit het document en niet uit de request: /about/ en /home krijgen zo
+// dezelfde canonical als /about en /.
+const path = resolveHref(stegaClean(node)) ?? Astro.url.pathname;
+const url = seo.canonicalUrl || new URL(path, site).href;
+const ogImage = new URL(seo.image, site).href;
+const twitterImage = new URL(seo.twitter.image, site).href;
 
-// Fix: Zelfde logica voor Twitter image
-let twitterImage = '';
-if (seo?.twitter?.imageUrl) {
-  // 1. Als imageUrl expliciet is ingesteld, gebruik die
-  twitterImage = seo.twitter.imageUrl;
-} else if (seo?.twitter?.image?.asset) {
-  // 2. Als er een Sanity Twitter image asset is, genereer URL
-  twitterImage = getImageUrl(seo.twitter.image);
-} else if (seo?.metaImage?.asset) {
-  // 3. Fallback naar metaImage als die beschikbaar is
-  twitterImage = getImageUrl(seo.metaImage);
-} else {
-  // 4. Laatste fallback naar fullImageUrl
-  twitterImage = fullImageUrl;
-}
-
-// Zorg dat twitterImage altijd absoluut is
-if (twitterImage && !twitterImage.startsWith('http')) {
-  // Als relatief, maak absoluut met Astro.site of request origin
-  const baseUrl = Astro.site || new URL(Astro.request.url).origin;
-  twitterImage = `${baseUrl}${twitterImage.startsWith('/') ? twitterImage : `/${twitterImage}`}`;
-}
-
-// Canonical URL
-const canonicalUrl = seo?.canonicalUrl || url;
-
-// Robots
-const robotsContent = [
-  seo?.robots?.noIndex ? 'noindex' : 'index',
-  seo?.robots?.noFollow ? 'nofollow' : 'follow',
+// indexable: false op *.netlify.app, zie src/lib/indexing.ts
+const hidden = noindex || seo.noIndex || !Astro.locals.indexable;
+const robots = [
+  hidden ? 'noindex' : 'index',
+  seo.noFollow ? 'nofollow' : 'follow',
 ].join(', ');
 
-// Keywords
-const keywordsString = seo?.keywords?.join(', ');
+const structuredData = [
+  entityJsonLd(siteSettings, site),
+  websiteJsonLd(siteSettings, site),
+  ...(node?._type === 'work'
+    ? [
+        projectJsonLd(
+          node,
+          { description: seo.description, image: ogImage },
+          url,
+          site,
+        ),
+      ]
+    : []),
+];
 ---
 
-<!-- General Meta Tags -->
-<meta name="title" content={seoTitle} />
-{seoDescription && <meta name="description" content={seoDescription} />}
-{author && <meta name="author" content={author} />}
-{keywordsString && <meta name="keywords" content={keywordsString} />}
-
-<!-- Robots -->
-{robotsContent && <meta name="robots" content={robotsContent} />}
-
-<!-- Canonical URL -->
-{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
-
-<!-- Open Graph -->
-<meta property="og:title" content={ogTitle} />
-{ogDescription && <meta property="og:description" content={ogDescription} />}
-<meta property="og:type" content={ogType} />
-{url && <meta property="og:url" content={url} />}
-{ogImage && <meta property="og:image" content={ogImage} />}
-{ogImage && <meta property="og:image:width" content="1200" />}
-{ogImage && <meta property="og:image:height" content="630" />}
-{ogSiteName && <meta property="og:site_name" content={ogSiteName} />}
-
-<!-- Twitter Card -->
-<meta name="twitter:card" content={twitterCard} />
-{twitterSite && <meta name="twitter:site" content={twitterSite} />}
-<meta name="twitter:title" content={twitterTitle} />
+<title>{seo.title}</title>
+<meta name="description" content={seo.description} />
+<meta name="author" content={seo.siteName} />
 {
-  twitterDescription && (
-    <meta name="twitter:description" content={twitterDescription} />
+  seo.keywords.length > 0 && (
+    <meta name="keywords" content={seo.keywords.join(', ')} />
   )
 }
-{twitterImage && <meta name="twitter:image" content={twitterImage} />}
+<meta name="robots" content={robots} />
+{!hidden && <link rel="canonical" href={url} />}
 
-<!-- Page Title -->
-<title>{seoTitle}</title>
+<meta property="og:type" content={seo.openGraph.type} />
+<meta property="og:site_name" content={seo.siteName} />
+<meta property="og:title" content={seo.openGraph.title} />
+<meta property="og:description" content={seo.openGraph.description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+<meta name="twitter:card" content={seo.twitter.card} />
+{seo.twitter.site && <meta name="twitter:site" content={seo.twitter.site} />}
+<meta name="twitter:title" content={seo.twitter.title} />
+<meta name="twitter:description" content={seo.twitter.description} />
+<meta name="twitter:image" content={twitterImage} />
+
+<link rel="sitemap" href="/sitemap.xml" />
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+
+{
+  structuredData.map((data) => (
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={serializeJsonLd(data)}
+    />
+  ))
+}
 
 <ClientRouter fallback="swap" />

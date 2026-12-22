@@ -1,13 +1,10 @@
 ---
-import { getSiteSettings } from '../lib/sanity'; // Nieuwe import
+import type { SanitySiteSettings } from '../sanity/types';
 
-// Test de nieuwe functie
-const siteSettings = await getSiteSettings();
-
-// DEBUG: Log site settings data
-// if (import.meta.env.DEV) {
-//   console.log('🧭 SiteNavigation received siteSettings via sanity.ts:', JSON.stringify(siteSettings, null, 2));
-// }
+interface Props {
+  siteSettings: SanitySiteSettings;
+}
+const { siteSettings } = Astro.props;
 
 // Verwerk navigation data
 const menuItems = siteSettings?.navigation?.menuItems || [];
@@ -19,9 +16,7 @@ const sortedMenuItems = menuItems.sort(
 ---
 
 <nav
-  class="fixed z-10 w-full h-16 page-layout"
-  transition:name="site-navigation"
-  transition:persist
+  class="site-navigation fixed z-10 w-full h-16 page-layout"
 >
   <div class="flex justify-between items-center full inner">
     <div class="flex items-center mr-6 text-white">
@@ -90,7 +85,11 @@ const sortedMenuItems = menuItems.sort(
   nav .inner {
     position: relative;
     z-index: 2;
+    inline-size: 100%;
+    /* Inhoud zonder padding is maximaal --page-max en lijnt dan uit met de pagina */
+    max-inline-size: calc(var(--page-max) + 2 * var(--space-s-xl));
     margin-block: var(--space-s);
+    margin-inline: auto;
     padding-inline: var(--space-s-xl);
   }
 

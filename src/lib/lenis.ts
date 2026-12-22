@@ -1,3 +1,15 @@
+/*
+  Lenis smooth scroll, gekoppeld aan de GSAP-ticker en ScrollTrigger.
+
+  Eén instantie voor de hele ClientRouter-levensduur (zie _standards/TRANSITIONS.md §7):
+  - interlude:leave  → stop(): geen scroll-inertie onder het vlak.
+  - astro:after-swap → scrollpositie van de router overnemen (boven, of hersteld bij terug).
+  - interlude:idle   → start() + ScrollTrigger.refresh(). Pas dan, want tijdens de
+    transitie staat de pagina verschoven en zou ScrollTrigger verkeerd meten.
+
+  Geen autoToggle: die werkt via inline overflow en classes op <html>, en Astro
+  vervangt de attributen van <html> bij elke swap.
+*/
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -11,81 +23,34 @@ declare global {
   }
 }
 
-let lenis: Lenis | undefined;
-let tickerCallback: ((time: number) => void) | undefined;
-let unsubscribeScroll: (() => void) | undefined;
+const lenis = new Lenis({
+  autoRaf: false,
+  anchors: true,
+  allowNestedScroll: true,
+  stopInertiaOnNavigate: true,
+});
+window.__lenis = lenis;
 
-function isScrollLocked() {
-  return document.documentElement.classList.contains('preloader-lock-scroll');
-}
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time) => lenis.raf(time * 1000));
 
-function destroyLenis() {
-  if (tickerCallback) {
-    gsap.ticker.remove(tickerCallback);
-    tickerCallback = undefined;
-  }
-
-  unsubscribeScroll?.();
-  unsubscribeScroll = undefined;
-
-  if (!lenis) return;
-
-  lenis.destroy();
-  lenis = undefined;
-  window.__lenis = undefined;
-}
-
-function initLenis() {
-  destroyLenis();
-
-  const instance = new Lenis({
-    autoRaf: false,
-    anchors: true,
-    autoToggle: true,
-    allowNestedScroll: true,
-    stopInertiaOnNavigate: true,
-  });
-
-  lenis = instance;
-  window.__lenis = instance;
-
-  unsubscribeScroll = instance.on('scroll', ScrollTrigger.update);
-
-  tickerCallback = (time) => {
-    instance.raf(time * 1000);
-  };
-  gsap.ticker.add(tickerCallback);
-
-  if (isScrollLocked()) {
-    instance.stop();
-  }
-
-  requestAnimationFrame(() => {
-    if (lenis !== instance) return;
-    instance.resize();
-    ScrollTrigger.refresh();
-  });
-}
-
-function startLenis() {
-  if (!lenis) {
-    initLenis();
-    return;
-  }
-
-  if (isScrollLocked()) return;
-
-  lenis.start();
+const refresh = () => {
   lenis.resize();
   ScrollTrigger.refresh();
-}
+};
 
-document.addEventListener('astro:before-preparation', destroyLenis);
-document.addEventListener('astro:before-swap', destroyLenis);
-document.addEventListener('astro:page-load', initLenis);
-document.addEventListener('preloader:nav-complete', startLenis);
-window.addEventListener('beforeunload', destroyLenis);
+document.addEventListener('interlude:leave', () => lenis.stop());
+document.addEventListener('astro:after-swap', () => {
+  lenis.resize();
+  lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+});
+document.addEventListener('interlude:idle', () => {
+  lenis.start();
+  refresh();
+});
+// Eerste load: de hoogte klopt pas als alle afbeeldingen er zijn.
+window.addEventListener('load', refresh, { once: true });
 
 export function getLenis() {
-  return lenis ?? window.__lenis;
+  return lenis;
 }

@@ -68,6 +68,8 @@ export interface SanityHome {
   }>;
   slides: SanitySlide[];
   featuredProjects: SanityProject[];
+  /** Slug van de pagina met type Work: doel van de tags onder de projecten */
+  workSlug?: string;
   seo?: SanitySEO;
 }
 
@@ -104,6 +106,8 @@ export interface SanityProject {
     title?: string;
     slug?: string;
   };
+  /** Waarden uit src/lib/expertise.ts */
+  expertise?: string[] | null;
   services?: Array<{
     _type: 'reference';
     _id?: string;
@@ -125,7 +129,11 @@ export interface SanityPage {
   slug: {
     current: string;
   };
-  pageType: 'default' | 'about' | 'services' | 'contact' | 'work';
+  pageType: 'default' | 'about' | 'services' | 'contact' | 'work' | 'terms';
+  /** Alleen bij pageType 'terms': de pdf uit Site Settings → Footer */
+  termsPdf?: { url: string; size?: number };
+  /** Alleen bij pageType 'work'; leeg = "Expertise" */
+  expertiseHeading?: string;
   hero?: {
     title?: string;
     col1?: string;
@@ -171,7 +179,17 @@ export interface SanityImageBlock extends SanityBlock {
 
 export interface SanityVideoBlock extends SanityBlock {
   _type: 'videoBlock';
-  videoType?: 'upload' | 'youtube' | 'vimeo' | 'direct';
+  /** 'bunny' = Upload; 'upload' = legacy bestand in Sanity */
+  videoType?: 'bunny' | 'upload' | 'youtube' | 'vimeo' | 'direct';
+  bunny?: {
+    videoId?: string;
+    title?: string;
+    status?: 'processing' | 'ready' | 'error';
+    width?: number;
+    height?: number;
+    duration?: number;
+    mp4Height?: number;
+  };
   id?: string;
   title?: string;
   thumbnail?: SanityImage;
@@ -283,13 +301,46 @@ export interface SanityClientsBlock extends SanityBlock {
   }>;
 }
 
+export interface SanityAddressBlock extends SanityBlock {
+  _type: 'addressBlock';
+  title?: string;
+  image?: SanityImage;
+  /** Uit Site Settings, niet uit het blok */
+  organisation?: { name?: string } & NonNullable<
+    SanitySiteSettings['organisation']
+  >;
+}
+
 // Site Settings types
+export interface SanityAnalytics {
+  dienst?: 'geen' | 'umami' | 'plausible' | 'google';
+  umamiId?: string;
+  umamiScript?: string;
+  plausibleDomein?: string;
+  plausibleScript?: string;
+  googleId?: string;
+  googleAdsId?: string;
+}
+
+export interface SanityFooterColumn {
+  _key?: string;
+  _type:
+    | 'footerNewsletter'
+    | 'footerAddress'
+    | 'footerSocials'
+    | 'footerContact'
+    | 'footerText';
+  title?: string;
+  /** Alleen bij footerText */
+  text?: any[];
+}
+
 export interface SanitySiteSettings {
+  analytics?: SanityAnalytics;
   _type: 'siteSettings';
   _id: string;
   title: string;
   description: string;
-  url: string;
   logo?: SanityImage;
   navigation?: {
     menuItems: Array<{
@@ -309,22 +360,31 @@ export interface SanitySiteSettings {
       order?: number;
     }>;
   };
+  /** Enige bron voor adres, contact en socials: footer, JSON-LD en llms.txt */
+  organisation?: {
+    street?: string;
+    postalCode?: string;
+    city?: string;
+    country?: string;
+    phone?: string;
+    email?: string;
+    kvk?: string;
+    vat?: string;
+    socials?: Array<{ _key: string; label: string; url: string }>;
+  };
   footer?: {
-    address?: {
-      company?: string;
-      street?: string;
-      city?: string;
-      country?: string;
-    };
-    contact?: {
-      phone?: string;
-      email?: string;
-    };
-    social?: {
-      instagram?: string;
-      behance?: string;
-      linkedin?: string;
-    };
+    headline?: string;
+    /** Leeg = de standaardkolommen in SiteFooter.astro */
+    columns?: SanityFooterColumn[] | null;
+    logos?: Array<{
+      _key: string;
+      name?: string;
+      url?: string;
+      src?: string;
+      ratio?: number;
+    }> | null;
+    /** Pagina met pageType 'terms', als die er is */
+    termsPage?: { _type: string; pageType?: string; slug: string } | null;
     termsAndConditions?: {
       asset?: {
         _id: string;
@@ -333,8 +393,10 @@ export interface SanitySiteSettings {
       };
     };
   };
-  openGraphSiteName?: string;
   twitterSite?: string;
+  llmsIntro?: string;
+  /** Ontbreekt of leeg = toegestaan */
+  allowAiTraining?: boolean;
   defaultSeo?: SanitySEO;
 }
 

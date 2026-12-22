@@ -1,294 +1,245 @@
 ---
-
+// Nieuwsbriefformulier in de footer. Verstuurt naar src/pages/api/newsletter.ts,
+// die het adres met dubbele opt-in aan Mailchimp toevoegt.
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
 ---
 
 <div class="newsletter">
+  {title && <h5 class="newsletter-title font-medium">{title}</h5>}
   <form
-    id="newsletter-form"
-    name="newsletter-form"
+    data-newsletter
     method="post"
     action="/api/newsletter"
-    class="form-fields"
-    aria-label="Newsletter subscription form"
+    aria-label="Newsletter subscription"
     novalidate
   >
-    <label for="name" class="field-label sr-only">Name</label>
+    <label for="newsletter-name" class="sr-only">Name (optional)</label>
     <input
-      class="field-input field_name"
-      maxlength="256"
+      class="field-input"
+      id="newsletter-name"
       name="name"
-      placeholder="Your name"
       type="text"
-      id="name"
-      aria-describedby="name-error"
+      autocomplete="given-name"
+      maxlength="100"
+      placeholder="Your name"
     />
-    <label for="email" class="field-label sr-only">Email Address</label>
+    <label for="newsletter-email" class="sr-only">Email address</label>
     <input
-      class="field-input field_email"
-      maxlength="256"
+      class="field-input"
+      id="newsletter-email"
       name="email"
-      placeholder="your@email.com"
       type="email"
-      id="email"
-      required=""
-      aria-describedby="email-error form-messages"
+      autocomplete="email"
+      maxlength="254"
+      placeholder="your@email.com"
+      required
+      aria-describedby="newsletter-note newsletter-status"
     />
-    <input
-      type="submit"
-      data-wait="Subscribing..."
-      class="field-submit"
-      value="Subscribe"
-      id="submit-btn"
-      aria-describedby="form-messages"
-    />
+    <!-- Honeypot tegen bots: onzichtbaar en niet te bereiken met Tab -->
+    <div class="field-trap" aria-hidden="true">
+      <label for="newsletter-website">Leave this empty</label>
+      <input
+        id="newsletter-website"
+        name="website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+      />
+    </div>
+    <button class="field-submit" type="submit">Subscribe</button>
+    <p class="note" id="newsletter-note">
+      We only use your details to send you our newsletter, via Mailchimp.
+      Unsubscribe any time with the link in every email.
+    </p>
+    <!-- Altijd in de pagina, zodat schermlezers de melding voorlezen -->
+    <p class="status" id="newsletter-status" role="status"></p>
   </form>
-  <div
-    class="messages"
-    id="form-messages"
-    role="status"
-    aria-live="polite"
-    aria-atomic="true"
-  >
-    <div
-      class="form-success"
-      tabindex="-1"
-      role="region"
-      aria-label="Newsletter subscription success message"
-      id="success-message"
-    >
-      <p>Thanks! We've received your subscription.</p>
-    </div>
-    <div
-      class="form-error"
-      tabindex="-1"
-      role="region"
-      aria-label="Newsletter subscription error message"
-      id="error-message"
-    >
-      <p>Something went wrong. Please try again.</p>
-    </div>
-  </div>
 </div>
 
 <script>
-  const form = document.getElementById('newsletter-form') as HTMLFormElement;
-  const submitBtn = document.getElementById('submit-btn') as HTMLInputElement;
-  const successMessage = document.getElementById(
-    'success-message',
-  ) as HTMLElement;
-  const errorMessage = document.getElementById('error-message') as HTMLElement;
-  const messagesContainer = document.getElementById(
-    'form-messages',
-  ) as HTMLElement;
-  const emailInput = document.getElementById('email') as HTMLInputElement;
-  const nameInput = document.getElementById('name') as HTMLInputElement;
+  // Eén listener op document: die blijft werken als ClientRouter de footer vervangt.
+  // In de capture-fase, zodat hij vóór de formulierafhandeling van de router komt.
+  const ERROR = 'Something went wrong. Please try again later.';
 
-  if (form) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+  document.addEventListener(
+    'submit',
+    async (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.matches('[data-newsletter]')) return;
+      event.preventDefault();
 
-      // Reset previous states
-      hideMessages();
-      submitBtn.disabled = true;
-      const originalValue = submitBtn.value;
-      submitBtn.value = submitBtn.getAttribute('data-wait') || 'Subscribing...';
+      const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+      const status = form.querySelector<HTMLElement>('[role="status"]')!;
+      const email = form.querySelector<HTMLInputElement>('[type="email"]')!;
+      if (button.getAttribute('aria-disabled') === 'true') return;
 
-      // Get form data
-      const formData = {
-        email: emailInput.value.trim(),
-        name: nameInput.value.trim() || undefined,
+      const show = (message: string, state: 'ok' | 'error' | '') => {
+        status.textContent = message;
+        status.dataset.state = state;
       };
 
-      // Basic client-side validation
-      if (!formData.email) {
-        showError('Please enter your email address.');
-        submitBtn.disabled = false;
-        submitBtn.value = originalValue;
+      email.removeAttribute('aria-invalid');
+      if (!email.checkValidity()) {
+        email.setAttribute('aria-invalid', 'true');
+        email.focus();
+        show('Please enter a valid email address.', 'error');
         return;
       }
 
-      if (!isValidEmail(formData.email)) {
-        showError('Please enter a valid email address.');
-        submitBtn.disabled = false;
-        submitBtn.value = originalValue;
-        return;
-      }
-
+      // aria-disabled in plaats van disabled: zo blijft de focus op de knop.
+      button.setAttribute('aria-disabled', 'true');
+      show('Subscribing…', '');
       try {
-        const response = await fetch('/api/newsletter', {
+        const response = await fetch(form.action, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(formData),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
         });
-
-        let data;
-        try {
-          data = await response.json();
-        } catch (parseError) {
-          // If response is not JSON, show generic error
-          showError('Something went wrong. Please try again later.');
-          submitBtn.disabled = false;
-          submitBtn.value = originalValue;
-          return;
-        }
-
-        if (data.success) {
-          showSuccess(data.message || "You're in! Thanks for subscribing.");
-          form.reset();
-        } else {
-          showError(
-            data.message || 'Something went wrong. Please try again later.',
-          );
-        }
-      } catch (error) {
-        console.error('Newsletter submission error:', error);
-        showError('Connection error. Please try again later.');
+        const { success, message } = await response.json();
+        show(message || ERROR, success ? 'ok' : 'error');
+        if (success) form.reset();
+      } catch {
+        show(ERROR, 'error');
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.value = originalValue;
+        button.removeAttribute('aria-disabled');
       }
-    });
-  }
-
-  function isValidEmail(email: string): boolean {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  }
-
-  function showSuccess(message: string) {
-    if (successMessage && messagesContainer) {
-      const messageText = successMessage.querySelector('p');
-      if (messageText) {
-        messageText.textContent = message;
-      }
-      hideMessages();
-      successMessage.style.display = 'block';
-      messagesContainer.style.display = 'block';
-      successMessage.focus();
-    }
-  }
-
-  function showError(message: string) {
-    if (errorMessage && messagesContainer) {
-      const messageText = errorMessage.querySelector('p');
-      if (messageText) {
-        messageText.textContent = message;
-      }
-      hideMessages();
-      errorMessage.style.display = 'block';
-      messagesContainer.style.display = 'block';
-      errorMessage.focus();
-    }
-  }
-
-  function hideMessages() {
-    if (successMessage) successMessage.style.display = 'none';
-    if (errorMessage) errorMessage.style.display = 'none';
-  }
+    },
+    { capture: true },
+  );
 </script>
 
 <style>
-  :root {
-    --color-bg: white;
-    --color-text: black;
-    --color-border: #ccc;
-    --color-bg-focus: #f0f0f0;
+  .newsletter {
+    display: grid;
+    gap: var(--space-s) var(--gap-default);
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-bg: #121212;
-      --color-text: white;
-      --color-border: #d5d5d5;
-      --color-bg-focus: #333;
+  .newsletter-title {
+    margin: 0;
+    font-size: max(var(--fs--1), 1rem);
+    line-height: 112.5%;
+    color: var(--footer-text);
+  }
+
+  form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* Kop in de eerste kolom, daarnaast de velden en de knop op één lijn */
+  @media (min-width: 768px) {
+    form {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+      column-gap: var(--gap-default);
+      align-items: center;
+    }
+
+    .note,
+    .status {
+      grid-column: 1 / -1;
     }
   }
 
-  .newsletter {
-    padding-top: 0.65rem;
+  @media (min-width: 1024px) {
+    .newsletter {
+      /* Eerste kolom even breed als een van de vier footerkolommen */
+      grid-template-columns: calc((100% - 3 * var(--gap-default)) / 4) minmax(0, 1fr);
+    }
+
+    .newsletter-title {
+      padding-block-start: 0.75rem;
+    }
   }
 
-  .field-label {
-    display: block;
-    margin-bottom: 0.5rem;
-  }
-
+  /* Eén lijn van 1px in elke staat; alleen de kleur verandert. De rustkleur haalt
+     3:1 op de achtergrond én 3:1 ten opzichte van de focuskleur (WCAG 1.4.11). */
   .field-input {
-    width: 100%;
-    padding: 0.5rem 1rem;
-    margin-bottom: 1rem;
-    border: 2px solid var(--footer-text);
+    inline-size: 100%;
+    padding: 0.625rem 1rem;
+    border: 1px solid
+      color-mix(in srgb, var(--footer-text) 50%, var(--footer-bg));
+    border-radius: 100vw;
     background-color: var(--footer-bg);
     color: var(--footer-text);
-    transition: all 1s cubic-bezier(0.215, 0.61, 0.355, 1);
-    border-radius: 100vw;
+    transition: border-color 0.2s ease;
   }
 
-  .field-input:hover {
-    /* box-shadow: inset 0px -4px 12px rgba(0,0,0,0.125); */
+  .field-input:hover,
+  .field-input:focus,
+  .field-input[aria-invalid='true'] {
+    border-color: var(--footer-text);
   }
 
   .field-input:focus {
-    border-color: var(--footer-text);
-    outline: none;
-    background-color: var(--footer-bg);
-    opacity: 0.8;
+    /* Doorzichtig: alleen zichtbaar in hoogcontrastmodus */
+    outline: 1px solid transparent;
+    box-shadow: none;
+  }
+
+  /* Browsers kleuren automatisch ingevulde velden; de schaduw naar binnen dekt dat af */
+  .field-input:autofill,
+  .field-input:autofill:hover,
+  .field-input:autofill:focus {
+    -webkit-text-fill-color: var(--footer-text);
+    caret-color: var(--footer-text);
+    box-shadow: inset 0 0 0 100vh var(--footer-bg);
+  }
+
+  .field-input::placeholder {
+    color: var(--footer-muted);
+    opacity: 1; /* Firefox maakt placeholders zelf lichter */
+  }
+
+  .field-submit:focus-visible {
+    outline: 2px solid var(--footer-text);
+    outline-offset: 3px;
+  }
+
+  .field-trap {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .note,
+  .status {
+    margin: 0;
+    font-size: max(var(--fs--2), 0.875rem);
+    line-height: 133%;
+    text-wrap: pretty;
+  }
+
+  .note {
+    color: var(--footer-muted);
   }
 
   .field-submit {
-    /* width: 100%; */
-    padding: 0.75rem 0;
+    justify-self: start;
+    padding: 0.625rem 0;
     border: none;
-    /* border-radius: 4px; */
-
-    color: var(--footer-text);
     background: transparent;
+    color: var(--footer-text);
     font-weight: bold;
     text-decoration: underline;
-    text-decoration-line: underline;
-    text-decoration-style: solid 2px;
     text-underline-offset: 20%;
     cursor: pointer;
   }
 
-  .field-submit:hover {
-    /* background-color: var(--color-bg-focus); */
-  }
-
-  .messages {
-    display: none;
-    margin-top: 1rem;
-  }
-
-  .form-success,
-  .form-error {
-    padding: 0.75rem 1rem;
-    border-radius: 0.25rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .form-success {
-    background-color: rgba(34, 197, 94, 0.1);
-    color: rgb(22, 163, 74);
-    border: 1px solid rgba(34, 197, 94, 0.3);
-  }
-
-  .form-error {
-    background-color: rgba(239, 68, 68, 0.1);
-    color: rgb(220, 38, 38);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-  }
-
-  .form-success:focus,
-  .form-error:focus {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  .field-submit:disabled {
+  .field-submit[aria-disabled='true'] {
     opacity: 0.6;
-    cursor: not-allowed;
+    cursor: progress;
+  }
+
+  .status:empty {
+    margin-block-start: -1rem;
+  }
+
+  .status[data-state='error'] {
+    font-weight: bold;
   }
 </style>

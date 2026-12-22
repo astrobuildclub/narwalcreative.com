@@ -1,6 +1,5 @@
-type DeferRevealWindow = Window & {
-  __deferReveal?: (fn: () => void) => void;
-};
+import gsap from 'gsap';
+import type {} from './interlude';
 
 export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,26 +11,29 @@ export function isInInitialView(el: Element) {
   return rect.top < vh * 0.92 && rect.bottom > 0;
 }
 
+/**
+ * Voer `fn` uit zodra de pagina klaar is om te tonen:
+ * - ligt het vlak van Interlude nog over de pagina, dan bij `interlude:enter`
+ *   plus de `entrance` van de transitie (het vlak is dan aan het wegschuiven);
+ * - tijdens de intro bij de eerste load (`data-intro=""`, Intro.astro) pas
+ *   wanneer de overlay begint weg te faden (`intro:leave`).
+ * Zo onthult content boven de vouw niet al achter de transitie of de intro.
+ */
 export function whenPageReady(fn: () => void) {
-  const run = () => {
-    const defer = (window as DeferRevealWindow).__deferReveal;
-    if (typeof defer === 'function') {
-      defer(fn);
-      return;
-    }
+  const layer = document.querySelector<HTMLElement>('[data-interlude]');
+  const state = layer?.dataset.state;
+
+  if (state === 'covered' || state === 'leaving') {
+    document.addEventListener(
+      'interlude:enter',
+      ({ detail }) => gsap.delayedCall(detail.entrance || 0, fn),
+      { once: true },
+    );
+  } else if (document.documentElement.getAttribute('data-intro') === '') {
+    document.addEventListener('intro:leave', () => fn(), { once: true });
+  } else {
     fn();
-  };
-
-  if (document.documentElement.classList.contains('preloader-active')) {
-    const onComplete = () => {
-      document.removeEventListener('preloader:nav-complete', onComplete);
-      run();
-    };
-    document.addEventListener('preloader:nav-complete', onComplete);
-    return;
   }
-
-  run();
 }
 
 export function createInViewController() {

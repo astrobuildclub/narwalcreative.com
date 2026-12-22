@@ -1,178 +1,204 @@
 ---
+// Kop, kolommen (titel en volgorde) en voorwaarden: Site Settings → Footer. Naam: General.
+// Adres, contact en socials: Organisation (ook voor JSON-LD). Wat leeg is, valt weg.
+import { stegaClean } from '@sanity/client/stega';
+import { PortableText } from 'astro-portabletext';
+import PortableTextLink from '../components/PortableTextLink.astro';
 import Widget from '../components/Widget.astro';
 import Newsletter from '../components/Newsletter.astro';
-import { getSiteSettings } from '../lib/sanity';
+import { resolveHref } from '../lib/resolveHref';
+import { svgDataUri } from '../lib/svg-data-uri';
+import type { SanityFooterColumn, SanitySiteSettings } from '../sanity/types';
 
-const currentYear = new Date().getFullYear();
-const siteSettings = await getSiteSettings();
-const footer = siteSettings?.footer;
-const termsAndConditionsUrl =
-  siteSettings?.footer?.termsAndConditions?.asset?.url;
+interface Props {
+  siteSettings: SanitySiteSettings;
+}
+const { siteSettings } = Astro.props;
+const { title, footer, organisation: org = {} } = siteSettings;
+
+// Zichtbare tekst houdt de stega-tekens (klikbaar in de Presentation tool), links niet.
+const link = stegaClean(org) ?? {};
+const headline = footer?.headline?.split('\n') ?? [];
+const cityLine = [org?.postalCode, org?.city].filter(Boolean).join(' ');
+const address = [org?.street, cityLine, org?.country].filter(Boolean);
+const socials = (org?.socials ?? []).filter(({ url }) => url);
+
+const DEFAULT_COLUMNS: SanityFooterColumn[] = [
+  { _type: 'footerNewsletter', title: 'Join our Newsletter' },
+  { _type: 'footerAddress', title: 'Address' },
+  { _type: 'footerSocials', title: 'Socialize' },
+  { _type: 'footerContact', title: 'Get in touch' },
+];
+// Een kolom zonder inhoud valt weg, zodat er geen losse titel overblijft.
+const hasContent = ({ _type, text }: SanityFooterColumn) =>
+  ({
+    footerNewsletter: true,
+    footerAddress: address.length > 0,
+    footerSocials: socials.length > 0,
+    footerContact: Boolean(org?.phone || org?.email),
+    footerText: Boolean(text?.length),
+  })[_type];
+const allColumns = (
+  footer?.columns?.length ? footer.columns : DEFAULT_COLUMNS
+).filter(hasContent);
+// De nieuwsbrief is veel hoger dan de rest en krijgt een eigen rij onder de kolommen.
+const isNewsletter = ({ _type }: SanityFooterColumn) =>
+  _type === 'footerNewsletter';
+const newsletter = allColumns.find(isNewsletter);
+const columns = allColumns.filter((column) => !isNewsletter(column));
+
+const logos = (
+  await Promise.all(
+    (stegaClean(footer?.logos) ?? []).map(async (logo) => ({
+      ...logo,
+      mask: logo.src && (await svgDataUri(logo.src)),
+    })),
+  )
+).filter(({ mask }) => mask);
+// Voorwaarden: de pagina als die er is, anders de pdf in een nieuw tabblad
+const termsPage = resolveHref(stegaClean(footer?.termsPage));
+const termsUrl = termsPage ?? footer?.termsAndConditions?.asset?.url;
+const columnCount = Math.min(columns.length + (logos.length ? 1 : 0), 5);
 ---
 
 <footer class="page-layout flex flex-col">
-  <div
-    class="footer__top page flex flex-col justify-center gap-[var(--space-xl)]"
-  >
-    <!-- <div class="flex items-center py-0 h-16 logo__footer">
-          <a href="/" aria-label="Homepage">
-            <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="logo"
-        color="currentcolor"
-        width="auto"
-        fill="none"
-        preserveAspectRatio="xMidYMin slice"
-        viewBox="0 0 151 40"
-        ><g fill="currentcolor" clip-path="url(#a)"
-          ><path
-            d="M25.358 23.849v15.32H17.13V25.812c0-4.226-1.283-5.434-4.075-5.434-2.792 0-4.68 1.963-4.68 5.887V39.17H.15V13.585h8.227v3.019c2.037-2.34 4.83-3.623 7.773-3.623 5.283.076 9.208 2.717 9.208 10.868ZM54.34 13.585v25.66h-7.698v-2.792h-.076c-1.66 2.113-4.075 3.245-7.094 3.245-7.094 0-12.076-5.358-12.076-13.283 0-7.849 5.057-13.358 11.774-13.358 2.792 0 5.208 1.132 7.094 3.245h.076v-2.717h8Zm-7.85 12.83c0-3.547-2.339-6.113-5.433-6.113-3.17 0-5.51 2.49-5.51 6.113s2.265 6.113 5.434 6.113c3.095-.075 5.51-2.49 5.51-6.113Zm27.246-13.358v8.83c-.754-.076-1.434-.076-1.886-.076-3.85 0-5.887 2.49-5.887 5.812V39.17h-8.227V13.585h8.227v3.472h.075c1.963-2.642 4.604-4 7.472-4h.226Zm40 .528-8.679 25.66h-6.792l-4-14.34h-.076l-3.849 14.34h-6.868l-8.679-25.66h8.15l4.227 13.736h.076l3.773-13.736h6.415l3.85 13.811h.075l4.226-13.811h8.151Zm25.433 0v25.66h-7.773v-2.792h-.076c-1.66 2.113-4.075 3.245-7.094 3.245-7.094 0-12.076-5.358-12.076-13.283 0-7.849 5.057-13.358 11.774-13.358 2.792 0 5.208 1.132 7.094 3.245h.076v-2.717h8.075Zm-7.924 12.83c0-3.547-2.34-6.113-5.434-6.113-3.17 0-5.51 2.49-5.51 6.113s2.264 6.113 5.434 6.113c3.095-.075 5.51-2.49 5.51-6.113ZM142.793.604h8.151V39.17h-8.151V.604Z"
-          ></path></g
-        ><defs><clipPath id="a"><path fill="currentcolor" d="M0 0h150.943v40H0z"></path></clipPath></defs></svg>
-    </a>
-  </div> -->
-    <p
-      class="footer-headline max-w-[20ch] py-[var(--space-2xl)] pt-[var(--space-4xl)] text-8xl font-normal tracking-normal"
-      data-split-text
-    >
-      We're always up for conversation<br />Let's connect
-    </p>
-  </div>
+  {
+    headline.length > 0 && (
+      <div class="footer__top page">
+        <p
+          class="footer-headline text-8xl font-normal tracking-normal"
+          data-split-text
+        >
+          {headline.map((line, i) => (
+            <Fragment>
+              {i > 0 && <br />}
+              {line}
+            </Fragment>
+          ))}
+        </p>
+      </div>
+    )
+  }
   <div
     class="page footer__widgets flex flex-1 flex-col justify-end gap-[var(--space-l)]"
   >
-    <div class="grid grid-cols-1 gap-12 md:grid-cols-4 lg:gap-24">
-      <Widget title="Join our Newsletter">
-        <Newsletter />
-      </Widget>
-      <Widget title="Address">
-        <address>
-          <ul role="list" class="list-none">
-            {footer?.address?.company && <li>{footer.address.company}</li>}
-            {footer?.address?.street && <li>{footer.address.street}</li>}
-            {footer?.address?.city && <li>{footer.address.city}</li>}
-            {footer?.address?.country && <li>{footer.address.country}</li>}
+    <div class="footer-columns" style={`--columns: ${columnCount}`}>
+      {
+        columns.map(({ _type, title: heading, text }) => (
+          <Widget title={heading}>
+            {_type === 'footerAddress' && (
+              <address>
+                <ul role="list" class="list-none">
+                  <li>{title}</li>
+                  {address.map((line) => (
+                    <li>{line}</li>
+                  ))}
+                </ul>
+              </address>
+            )}
+            {_type === 'footerSocials' && (
+              <ul role="list" class="list-none">
+                {socials.map(({ label, url }) => (
+                  <li>
+                    <a
+                      href={stegaClean(url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {_type === 'footerContact' && (
+              <ul role="list" class="list-none">
+                {org.phone && (
+                  <li>
+                    <a href={`tel:${link.phone?.replace(/\(0\)|[^\d+]/g, '')}`}>
+                      {org.phone}
+                    </a>
+                  </li>
+                )}
+                {org.email && (
+                  <li>
+                    <a href={`mailto:${link.email}?subject=Hello!`}>
+                      {org.email}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
+            {_type === 'footerText' && (
+              <div class="footer-text">
+                <PortableText
+                  value={text ?? []}
+                  components={{ mark: { link: PortableTextLink } }}
+                />
+              </div>
+            )}
+          </Widget>
+        ))
+      }
+      {
+        logos.length > 0 && (
+          <ul role="list" class="footer-logos list-none">
+            {logos.map(({ name, url, mask, ratio }) => {
+              const Tag = url ? 'a' : 'span';
+              const attrs = url
+                ? { href: url, target: '_blank', rel: 'noopener noreferrer' }
+                : {};
+              return (
+                <li>
+                  <Tag class="footer-logo" {...attrs}>
+                    <span
+                      class="footer-logo__mark"
+                      role="img"
+                      aria-label={name}
+                      style={`--logo: url("${mask}"); aspect-ratio: ${ratio || 1};`}
+                    />
+                  </Tag>
+                </li>
+              );
+            })}
           </ul>
-        </address>
-      </Widget>
-      <Widget title="Socialize">
-        <ul role="list" class="list-none">
-          {
-            footer?.social?.instagram && (
-              <li>
-                <a
-                  href={footer.social.instagram}
-                  aria-label="Follow us on instagram"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Instagram
-                </a>
-              </li>
-            )
-          }
-          {
-            footer?.social?.behance && (
-              <li>
-                <a
-                  href={footer.social.behance}
-                  aria-label="Follow us on behance"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Behance
-                </a>
-              </li>
-            )
-          }
-          {
-            footer?.social?.linkedin && (
-              <li>
-                <a
-                  href={footer.social.linkedin}
-                  aria-label="Follow us on linkedin"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Linkedin
-                </a>
-              </li>
-            )
-          }
-        </ul>
-      </Widget>
-      <Widget title="Get in touch">
-        <ul role="list" class="list-none">
-          {
-            footer?.contact?.phone && (
-              <li>
-                <a
-                  href={`tel:${footer.contact.phone.replace(/\s/g, '')}`}
-                  aria-label="Call us"
-                >
-                  {footer.contact.phone}
-                </a>
-              </li>
-            )
-          }
-          {
-            footer?.contact?.email && (
-              <li>
-                <a
-                  href={`mailto:${footer.contact.email}?subject=Hello!`}
-                  aria-label="E-mail us"
-                >
-                  {footer.contact.email}
-                </a>
-              </li>
-            )
-          }
-        </ul>
-      </Widget>
+        )
+      }
     </div>
+    {newsletter && (
+      <div class="footer-newsletter">
+        <Newsletter title={newsletter.title} />
+      </div>
+    )}
     <div
-      class="text-2xs legal page flex items-end justify-between py-[var(--space-s)] text-xs"
+      class="text-2xs legal page flex flex-wrap items-end justify-between gap-x-6 gap-y-2 py-[var(--space-s)] text-xs"
     >
       <button
         data-cc="show-preferencesModal"
         type="button"
         class="button-cookieconsent">Cookie Preferences</button
       >
-      <p>
-        &copy; {currentYear} - Narwal Creative
-      </p>
-      <div class="flex gap-4">
-        {
-          termsAndConditionsUrl ? (
-            <a
-              href={termsAndConditionsUrl}
-              aria-label="Read our legal Terms & Conditions"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Terms & Conditions
-            </a>
-          ) : (
-            <a
-              href="#"
-              aria-label="Terms & Conditions not available"
-              class="cursor-not-allowed opacity-50"
-            >
-              Terms & Conditions
-            </a>
-          )
-        }
-      </div>
+      <p>&copy; {new Date().getFullYear()} - {title}</p>
+      {org?.kvk && <p>KvK {org.kvk}</p>}
+      {org?.vat && <p>VAT {org.vat}</p>}
+      {
+        termsUrl && (
+          <a
+            href={termsUrl}
+            {...(!termsPage && {
+              target: '_blank',
+              rel: 'noopener noreferrer',
+            })}
+          >
+            Terms & Conditions
+          </a>
+        )
+      }
     </div>
   </div>
 </footer>
 
 <style>
-  /* * > * {
-    border: 1px solid red;
-
-  } */
-
   p {
     margin: 0;
   }
@@ -190,7 +216,9 @@ const termsAndConditionsUrl =
   @media (min-width: 1024px) {
     footer {
       position: sticky;
-      bottom: 0;
+      /* Is de footer hoger dan het venster, dan plakt hij met de bovenkant bovenaan.
+         Anders blijft de kop achter <main> en komt hij nooit in beeld. */
+      bottom: min(0px, 100vh - var(--footer-height, 0px));
       left: 0;
       z-index: 0;
     }
@@ -198,26 +226,108 @@ const termsAndConditionsUrl =
 
   .footer__top {
     margin-block: 0;
+    padding-block: var(--space-3xl);
+  }
+
+  /* Twee regels op desktop zonder vaste <br>: `balance` verdeelt de zinnen */
+  .footer-headline {
+    max-inline-size: 16em;
+    text-wrap: balance;
+  }
+
+  .footer-columns {
+    display: grid;
+    gap: 3rem var(--gap-default);
+  }
+
+  @media (min-width: 768px) {
+    .footer-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-columns {
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    }
+  }
+
+  .footer-newsletter {
+    padding-block-start: var(--space-l);
+    border-block-start: 1px solid
+      color-mix(in srgb, var(--footer-text) 25%, var(--footer-bg));
   }
 
   .footer__widgets {
     margin-block: 0;
   }
 
-  ul li {
-    margin-block: 0.0125em;
-    font-size: var(--fs--3);
-    line-height: 150%;
+  /* Zelfde stijl als de omschrijvingen in TextGridBlock en ServicesBlock */
+  .footer__widgets ul,
+  .footer-text {
+    max-width: 45ch;
+    font-size: max(var(--fs--1), 1rem);
+    font-weight: 400;
+    line-height: 133%;
+    text-wrap: pretty;
+    color: var(--footer-muted);
   }
 
-  ul li a {
-    opacity: 0.9;
+  .footer__widgets li,
+  .footer-text :global(p) {
+    margin-block: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .footer-text :global(p + p) {
+    margin-block-start: 0.75em;
+  }
+
+  .footer__widgets li a,
+  .footer-text :global(a) {
+    color: inherit;
     text-decoration: none;
+  }
+
+  .footer__widgets li a:hover,
+  .footer-text :global(a:hover) {
     color: var(--footer-link);
+    text-decoration: underline;
+    text-underline-offset: 20%;
+  }
+
+  .footer__widgets .footer-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: var(--space-m);
+    max-width: none;
+  }
+
+  .footer-logo {
+    display: block;
+  }
+
+  /* Het logo als masker over de tekstkleur: één bestand werkt in licht en donker */
+  .footer-logo__mark {
+    display: block;
+    block-size: 3.5rem;
+    background: var(--footer-text);
+    mask: var(--logo) center / contain no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .footer-logo__mark {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 
   footer .legal {
-    font-size: var(--fs--3);
+    font-size: max(var(--fs--2), 0.875rem);
+    /* Ruimte voor de vaste themaknop rechtsonder */
+    padding-inline-end: 4rem;
   }
 
   .button-cookieconsent {
@@ -257,11 +367,25 @@ const termsAndConditionsUrl =
 <script>
   import gsap from 'gsap';
   import { SplitText } from 'gsap/SplitText';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { prefersReducedMotion, whenPageReady } from '../lib/gsap-inview';
   import { getLenis } from '../lib/lenis';
 
-  gsap.registerPlugin(SplitText, ScrollTrigger);
+  gsap.registerPlugin(SplitText);
+
+  // Hoogte voor de sticky-positie hierboven; verandert met venster, inhoud en lettertype.
+  const sizeObserver = new ResizeObserver(([{ target }]) => {
+    const footer = target as HTMLElement;
+    footer.style.setProperty('--footer-height', `${footer.offsetHeight}px`);
+  });
+
+  function observeFooter() {
+    sizeObserver.disconnect();
+    const footer = document.querySelector('footer.page-layout');
+    if (footer) sizeObserver.observe(footer);
+  }
+
+  observeFooter();
+  document.addEventListener('astro:page-load', observeFooter);
 
   let ctx: gsap.Context | undefined;
   let initToken = 0;
@@ -320,30 +444,22 @@ const termsAndConditionsUrl =
 
         let played = false;
 
-        const getStartAt = () => {
-          const max = ScrollTrigger.maxScroll(window);
-          if (max <= 0) return 0;
-          const viewportHeight =
-            window.innerHeight || document.documentElement.clientHeight;
-          return Math.max(0, max - viewportHeight * 0.1);
-        };
-
-        const isNearPageBottom = () => {
-          const current =
-            window.scrollY || document.documentElement.scrollTop;
-          return current >= getStartAt();
+        // De footer is op desktop sticky en ligt onder <main>: de kop staat dan al
+        // in beeld, maar is nog bedekt. Speel af zodra de onderkant van <main> de
+        // helft van de kop voorbij is. Op mobiel ligt <main> er altijd boven en
+        // telt alleen of de kop in beeld is.
+        const cover = headline.closest('footer')?.previousElementSibling;
+        const isUncovered = () => {
+          const { top, height } = headline.getBoundingClientRect();
+          const coverBottom = cover?.getBoundingClientRect().bottom ?? 0;
+          return (
+            top < window.innerHeight * 0.92 && coverBottom <= top + height / 2
+          );
         };
 
         const tryPlay = () => {
           if (played || token !== initToken) return;
-          if (
-            document.documentElement.classList.contains(
-              'preloader-lock-scroll',
-            )
-          ) {
-            return;
-          }
-          if (!isNearPageBottom()) return;
+          if (!isUncovered()) return;
 
           played = true;
           whenPageReady(() => {
@@ -352,16 +468,10 @@ const termsAndConditionsUrl =
           });
         };
 
-        ScrollTrigger.create({
-          start: () => getStartAt(),
-          end: 'max',
-          invalidateOnRefresh: true,
-          onEnter: tryPlay,
-          onUpdate: tryPlay,
-          onRefresh: tryPlay,
-        });
-
+        // Meet bij elke scroll opnieuw in plaats van met een vaste startpositie:
+        // op Projects groeit de pagina terwijl je scrolt.
         const onScroll = () => tryPlay();
+        tryPlay();
         window.addEventListener('scroll', onScroll, { passive: true });
         const lenis = getLenis();
         lenis?.on('scroll', onScroll);

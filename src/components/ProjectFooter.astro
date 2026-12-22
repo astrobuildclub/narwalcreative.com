@@ -120,6 +120,11 @@ const serviceTags = (services || [])
   }
 
   @media (min-width: 768px) and (max-width: 1023px) {
+    /* 15 tussenruimtes van --space-xl zijn samen breder dan een tablet */
+    .project-footer-content {
+      column-gap: var(--space-s);
+    }
+
     .project-footer-info {
       grid-column: 1 / 9;
     }
@@ -139,18 +144,20 @@ const serviceTags = (services || [])
 
   @media (max-width: 767px) {
     .project-footer-content {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
+    /* De :not()-variant moet mee: die is specifieker en wint anders van deze regel */
     .project-footer-info,
     .project-footer-taxonomies,
+    .project-footer-content:not(.has-credits) .project-footer-taxonomies,
     .project-footer-credits {
       grid-column: 1;
     }
   }
 
   .project-footer-column .title {
-    opacity: 0.6;
+    color: var(--text-muted);
     font-size: var(--fs--1);
     font-weight: 600;
     line-height: 1;

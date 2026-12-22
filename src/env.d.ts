@@ -6,5 +6,11 @@ declare namespace App {
   interface Locals {
     // Gezet door src/middleware.ts
     visualEditing: boolean;
+    indexable: boolean;
   }
+}
+
+// hls.js levert geen types mee voor de kleinere light-build; de API is dezelfde.
+declare module 'hls.js/light' {
+  export { default } from 'hls.js';
 }

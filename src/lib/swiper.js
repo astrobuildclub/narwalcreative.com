@@ -76,7 +76,6 @@ document.addEventListener(
           slidesPerGroup: 1,
           speed: 600,
           loop: true,
-          slideToClickedSlide: true,
           allowTouchMove: false, // Geen touch events - wordt doorgegeven aan background
           modules: [Navigation, Controller], // Geen Autoplay module
         });
@@ -86,65 +85,55 @@ document.addEventListener(
         // Koppel carousels - background controleert foreground (master-slave)
         backgroundSwiper.controller.control = foregroundSwiper;
 
-        // Laat foreground carousel touch events doorgeven aan background
-        // Dit zorgt ervoor dat swipen op foreground de background triggert
-        let touchStartX = 0;
-        let touchStartY = 0;
-        let isSwiping = false;
-        let touchTarget = null;
-        let hasMoved = false;
+        // De link ligt over de hele slide. Vegen of slepen (>10px horizontaal)
+        // bedient daarom hier de carrousel, en telt dan niet als klik.
+        let start = null;
+        let swiped = false;
 
-        elForegroundCarousel.addEventListener('touchstart', (e) => {
-          // Check of we op een klikbaar element zitten (link)
-          touchTarget = e.target.closest('a');
-          if (touchTarget) {
-            // Laat link clicks werken
-            return;
-          }
-
-          touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
-          isSwiping = false;
-          hasMoved = false;
-        }, { passive: true });
-
-        elForegroundCarousel.addEventListener('touchmove', (e) => {
-          if (touchTarget) return; // Laat links werken
-          if (!touchStartX || !touchStartY) return;
-
-          const touchEndX = e.touches[0].clientX;
-          const touchEndY = e.touches[0].clientY;
-          const diffX = touchStartX - touchEndX;
-          const diffY = touchStartY - touchEndY;
-
-          // Alleen horizontaal swipen, niet verticaal scrollen
-          if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 10) {
-            if (!hasMoved) {
-              hasMoved = true;
-              isSwiping = true;
-              // Trigger swipe op background carousel
-              if (diffX > 0) {
-                // Swipe naar links = volgende slide
-                backgroundSwiper.slideNext();
-              } else {
-                // Swipe naar rechts = vorige slide
-                backgroundSwiper.slidePrev();
-              }
-            }
-          }
-        }, { passive: true });
-
-        elForegroundCarousel.addEventListener('touchend', (e) => {
-          if (isSwiping && !touchTarget) {
-            // Voorkom default link click gedrag tijdens swipe
+        elForegroundCarousel.addEventListener('pointerdown', (e) => {
+          start = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
+          swiped = false;
+        });
+        elForegroundCarousel.addEventListener('pointermove', (e) => {
+          if (!start || swiped) return;
+          const diffX = start.x - e.clientX;
+          const diffY = start.y - e.clientY;
+          if (Math.abs(diffX) <= 10 || Math.abs(diffX) <= Math.abs(diffY)) return;
+          swiped = true;
+          if (diffX > 0) backgroundSwiper.slideNext();
+          else backgroundSwiper.slidePrev();
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) =>
+          elForegroundCarousel.addEventListener(type, () => (start = null)),
+        );
+        elForegroundCarousel.addEventListener(
+          'click',
+          (e) => {
+            if (!swiped) return;
+            swiped = false;
             e.preventDefault();
-          }
-          touchStartX = 0;
-          touchStartY = 0;
-          isSwiping = false;
-          hasMoved = false;
-          touchTarget = null;
-        }, { passive: false });
+            e.stopPropagation();
+          },
+          true,
+        );
+
+        // Alleen de link van de zichtbare slide is met het toetsenbord te bereiken.
+        // Op de klasse en niet op activeIndex: loop verplaatst slides in de DOM.
+        const updateInert = () =>
+          foregroundSwiper.slides.forEach((slide) => {
+            slide.inert = !slide.classList.contains('swiper-slide-active');
+          });
+        updateInert();
+        foregroundSwiper.on('slideChangeTransitionStart', updateInert);
+        foregroundSwiper.on('slideChangeTransitionEnd', updateInert);
+
+        // Niet doorschuiven zolang iemand met het toetsenbord op de link staat.
+        elForegroundCarousel.addEventListener('focusin', (e) => {
+          if (e.target.matches(':focus-visible')) backgroundSwiper.autoplay.stop();
+        });
+        elForegroundCarousel.addEventListener('focusout', () => {
+          if (!backgroundSwiper.destroyed) backgroundSwiper.autoplay.start();
+        });
 
         // Set initial indicator - gebruik realIndex voor loop compatibility
         const updateIndicators = () => {

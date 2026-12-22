@@ -31,9 +31,7 @@
 
 /* Typography is now handled by SCSS font module */
 
-/* View transitions: page-main crossfade + nav-transition-active coordination
-   now live in src/layouts/DefaultLayout.astro, next to the preloader logic
-   they're wired to. Kept out of here to avoid two competing definitions. */
+/* Paginatransities: Interlude, zie README en _standards/TRANSITIONS.md §7. */
 
 img.fade-on-view {
   opacity: 0;

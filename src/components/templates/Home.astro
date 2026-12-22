@@ -3,6 +3,7 @@ import { PortableText } from 'astro-portabletext';
 import Carousel from '../Carousel.astro';
 import PageIntro from '../PageIntro.astro';
 import ProjectList from '../ProjectList.astro';
+import { cleanString } from '../../lib/stega-clean';
 import PortableTextLink from '../PortableTextLink.astro';
 
 const { data } = Astro.props;
@@ -10,10 +11,17 @@ const { data } = Astro.props;
 // Sanity data structure
 const slides = data?.slides || [];
 const projects = data?.featuredProjects || [];
+const workPath = data?.workSlug ? `/${cleanString(data.workSlug)}` : undefined;
 const introCols = data?.introCols || [];
 
 // Extract intro en statement uit introCols
-const intro = introCols[0]?.content || [];
+// Begint de intro met een kop, dan is dat de H1 van de homepage
+const [first, ...rest] = introCols[0]?.content || [];
+const hasTitle = /^h[1-4]$/.test(cleanString(first?.style) || '');
+const title = hasTitle
+  ? first.children?.map((child: any) => child.text).join('').trim()
+  : '';
+const intro = title ? rest : introCols[0]?.content || [];
 const statement = introCols[1]?.content || [];
 
 const components = {
@@ -30,6 +38,11 @@ const components = {
 <Carousel {slides} />
 
 <PageIntro class="home">
+  {title && (
+    <h1 slot="title" class="intro-title">
+      {title}
+    </h1>
+  )}
   <Fragment slot="column-one">
     <PortableText value={intro} components={components} />
   </Fragment>
@@ -38,4 +51,4 @@ const components = {
   </Fragment>
 </PageIntro>
 
-<ProjectList {projects} layout="grid" />
+<ProjectList {projects} layout="grid" filterBasePath={workPath} />

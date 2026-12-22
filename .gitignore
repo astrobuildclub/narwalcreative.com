@@ -29,7 +29,6 @@ yarn-error.log*
 
 # ignore build folders
 .netlify
-.github
 .astro
 
 # project documentation (local guidelines)
@@ -40,3 +39,6 @@ guidelines.md
 
 # claude local settings
 .claude/
+
+# video-migratie: back-ups met concepten
+.bunny-migration/

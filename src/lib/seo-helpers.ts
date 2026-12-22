@@ -1,126 +1,192 @@
+// Titel, beschrijving, deelafbeelding en JSON-LD. Zie ~/Code/_standards/SEO.md.
+// Fallbacks per veld: SEO-velden van het document → inhoud van het document →
+// Site Settings.
 import type { SanitySEO, SanitySiteSettings } from '../sanity/types';
-import { urlForImage } from '../../src/sanity/lib/image';
+import { urlForImage } from '../sanity/lib/image';
 import { stegaClean } from '@sanity/client/stega';
 
-/**
- * Helper functie om SEO data op te halen met fallback logica:
- * 1. Page/Project SEO velden
- * 2. Default SEO van SiteSettings
- * 3. Hardcoded fallbacks
- */
-export function getSeoData(
-  pageSeo?: SanitySEO,
-  siteSettings?: SanitySiteSettings,
-  fallbackTitle?: string,
-  fallbackDescription?: string,
-  fallbackUrl?: string,
-) {
-  // Debug logging in development (uitgecomment om console te verminderen)
-  // if (import.meta.env.DEV) {
-  //   console.log('🔍 SEO Helper - Input:', {
-  //     hasPageSeo: !!pageSeo,
-  //     hasSiteSettings: !!siteSettings,
-  //   });
-  // }
+const MAX_DESCRIPTION = 160;
 
-  // Priority 1: Page/Project specific SEO
-  const seo = pageSeo || siteSettings?.defaultSeo || {};
-
-  // Build final SEO object with fallbacks
-  // stegaClean: geen Visual Editing-tekens in <head> (title, meta, JSON-LD)
-  return stegaClean({
-    title: seo.title || fallbackTitle || siteSettings?.title || 'Page',
-    description:
-      seo.description || fallbackDescription || siteSettings?.description || '',
-    keywords: seo.keywords || siteSettings?.defaultSeo?.keywords || [],
-    canonicalUrl: seo.canonicalUrl || fallbackUrl || '',
-    // Meta Image: use page image, then default, then fallback
-    metaImage:
-      seo.metaImage ||
-      seo.openGraph?.image ||
-      seo.twitter?.image ||
-      siteSettings?.defaultSeo?.metaImage ||
-      siteSettings?.defaultSeo?.openGraph?.image ||
-      null,
-    // Open Graph
-    openGraph: {
-      title:
-        seo.openGraph?.title ||
-        seo.title ||
-        fallbackTitle ||
-        siteSettings?.title,
-      description:
-        seo.openGraph?.description ||
-        seo.description ||
-        fallbackDescription ||
-        siteSettings?.description,
-      siteName:
-        seo.openGraph?.siteName || siteSettings?.openGraphSiteName || '',
-      type: seo.openGraph?.type || 'website',
-      url: fallbackUrl || siteSettings?.url || '',
-      image:
-        seo.openGraph?.image ||
-        seo.openGraph?.imageUrl ||
-        seo.metaImage ||
-        siteSettings?.defaultSeo?.openGraph?.image ||
-        siteSettings?.defaultSeo?.metaImage ||
-        null,
-      imageUrl: seo.openGraph?.imageUrl || null,
-    },
-    // Twitter
-    twitter: {
-      card: seo.twitter?.card || 'summary_large_image',
-      site: seo.twitter?.site || siteSettings?.twitterSite || '',
-      title:
-        seo.twitter?.title || seo.title || fallbackTitle || siteSettings?.title,
-      description:
-        seo.twitter?.description ||
-        seo.description ||
-        fallbackDescription ||
-        siteSettings?.description,
-      image:
-        seo.twitter?.image ||
-        seo.twitter?.imageUrl ||
-        seo.metaImage ||
-        siteSettings?.defaultSeo?.twitter?.image ||
-        siteSettings?.defaultSeo?.metaImage ||
-        null,
-      imageUrl: seo.twitter?.imageUrl || null,
-    },
-    // Robots
-    robots: {
-      noIndex: seo.robots?.noIndex || false,
-      noFollow: seo.robots?.noFollow || false,
-    },
-  });
+export function getSiteName(settings: SanitySiteSettings): string {
+  return settings.title;
 }
 
-/**
- * Helper om image URL te genereren van Sanity image
- */
-export function getImageUrl(image: any): string {
-  // Als imageUrl beschikbaar is (van URL type)
-  if (image?.imageUrl) {
-    return image.imageUrl;
-  }
+/** Eén regel platte tekst van maximaal 160 tekens, afgebroken op een woord. */
+export function toDescription(text?: unknown): string {
+  if (typeof text !== 'string') return '';
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= MAX_DESCRIPTION) return clean;
+  const cut = clean.slice(0, MAX_DESCRIPTION - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s.,;:]+$/, '')}…`;
+}
 
-  // Gebruik de bestaande urlForImage helper voor Sanity images
-  if (image?.asset) {
-    const url = urlForImage(image)
+/** Tekst uit de eerste introkolom van een pagina (Portable Text). */
+function introText(node: any): string {
+  const blocks = node?.introCols?.[0]?.content;
+  if (!Array.isArray(blocks)) return '';
+  return blocks
+    .flatMap((block: any) => block?.children ?? [])
+    .map((child: any) => child?.text ?? '')
+    .join(' ');
+}
+
+function withSiteName(title: string, siteName: string): string {
+  // Redacteuren zetten de naam soms zelf al in de SEO-titel
+  return title.includes(siteName) ? title : `${title} | ${siteName}`;
+}
+
+/** Deelafbeelding als JPG van 1200×630, het formaat dat we ook in de meta-tags opgeven. */
+function shareImageUrl(image: any): string {
+  // coverMedia kan ook een videobestand zijn; alleen image-assets meenemen
+  const id = image?.asset?._id ?? image?.asset?._ref;
+  if (typeof id !== 'string' || !id.startsWith('image-')) return '';
+  return (
+    urlForImage(image)
       ?.width(1200)
       .height(630)
-      .fit('max')
-      .auto('format')
-      .url();
-    if (url) {
-      return url;
-    }
+      .fit('crop')
+      .format('jpg')
+      .url() ?? ''
+  );
+}
 
-    // Fallback naar direct asset URL als beschikbaar
-    if (image.asset.url) {
-      return image.asset.url;
-    }
-  }
+export function getSeoData(
+  rawNode: any,
+  rawSettings: SanitySiteSettings,
+  fallbackTitle: string,
+) {
+  // stegaClean: geen Visual Editing-tekens in <head> (title, meta, JSON-LD)
+  const node = stegaClean(rawNode);
+  const settings = stegaClean(rawSettings);
+  const seo: SanitySEO = node?.seo ?? {};
+  const defaults: SanitySEO = settings.defaultSeo ?? {};
+  const siteName = getSiteName(settings);
+  const isHome = node?._type === 'page' && node.pageType === 'homepage';
 
-  return '';
+  const title = isHome
+    ? seo.title || siteName
+    : withSiteName(seo.title || node?.title || fallbackTitle, siteName);
+  const description =
+    toDescription(seo.description) ||
+    toDescription(node?.hero?.intro) ||
+    toDescription(introText(node)) ||
+    toDescription(settings.description);
+
+  // Een losse URL (imageUrl) of upload van het document wint van de inhoud,
+  // en die wint van de standaardafbeelding.
+  const image =
+    seo.openGraph?.imageUrl ||
+    [
+      seo.openGraph?.image,
+      seo.metaImage,
+      node?.hero?.coverMedia,
+      node?.thumbnail?.image,
+      defaults.openGraph?.image,
+      defaults.metaImage,
+    ]
+      .map(shareImageUrl)
+      .find(Boolean) ||
+    '/social-preview-image.png';
+
+  return {
+    siteName,
+    title,
+    description,
+    keywords: seo.keywords?.length ? seo.keywords : (defaults.keywords ?? []),
+    canonicalUrl: seo.canonicalUrl,
+    image,
+    openGraph: {
+      title: seo.openGraph?.title || title,
+      description: seo.openGraph?.description || description,
+      type: seo.openGraph?.type || 'website',
+    },
+    twitter: {
+      card: seo.twitter?.card || 'summary_large_image',
+      site: seo.twitter?.site || settings.twitterSite,
+      title: seo.twitter?.title || seo.openGraph?.title || title,
+      description:
+        seo.twitter?.description || seo.openGraph?.description || description,
+      image:
+        seo.twitter?.imageUrl || shareImageUrl(seo.twitter?.image) || image,
+    },
+    noIndex: seo.robots?.noIndex === true,
+    noFollow: seo.robots?.noFollow === true,
+  };
+}
+
+const entityId = (site: URL) => new URL('/#entity', site).href;
+
+/** Wie staat er achter de site. */
+export function entityJsonLd(rawSettings: SanitySiteSettings, site: URL) {
+  const settings = stegaClean(rawSettings);
+  const org = settings.organisation ?? {};
+  const sameAs = (org.socials ?? []).map(({ url }) => url).filter(Boolean);
+  const logo = (settings.logo?.asset as any)?.url;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': entityId(site),
+    name: getSiteName(settings),
+    url: site.href,
+    ...(settings.description && { description: settings.description }),
+    ...(logo && { logo }),
+    ...(org.email && { email: org.email }),
+    ...(org.phone && { telephone: org.phone }),
+    ...(org.city && {
+      address: {
+        '@type': 'PostalAddress',
+        ...(org.street && { streetAddress: org.street }),
+        ...(org.postalCode && { postalCode: org.postalCode }),
+        addressLocality: org.city,
+        ...(org.country && { addressCountry: org.country }),
+      },
+    }),
+    ...(org.kvk && {
+      identifier: {
+        '@type': 'PropertyValue',
+        propertyID: 'KvK',
+        value: org.kvk,
+      },
+    }),
+    ...(org.vat && { vatID: org.vat }),
+    ...(sameAs.length > 0 && { sameAs }),
+  };
+}
+
+export function websiteJsonLd(rawSettings: SanitySiteSettings, site: URL) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': new URL('/#website', site).href,
+    url: site.href,
+    name: getSiteName(stegaClean(rawSettings)),
+    inLanguage: 'en',
+    publisher: { '@id': entityId(site) },
+  };
+}
+
+/** Een case (documenttype `work`). */
+export function projectJsonLd(
+  rawNode: any,
+  project: { description: string; image: string },
+  url: string,
+  site: URL,
+) {
+  const node = stegaClean(rawNode);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: node.title,
+    url,
+    ...(project.description && { description: project.description }),
+    image: project.image,
+    inLanguage: 'en',
+    creator: { '@id': entityId(site) },
+  };
+}
+
+/** JSON voor in een <script>: `<` escapen, zodat tekst de tag niet kan sluiten. */
+export function serializeJsonLd(data: object): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
 }

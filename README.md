@@ -14,7 +14,8 @@ Modern, toegankelijke website gebouwd met [Astro](https://astro.build) en [Sanit
 
 ### 🎬 Media & Embedding
 
-- **GDPR-compliant video embeds** (YouTube/Vimeo) met cookie consent
+- **YouTube/Vimeo-embeds na toestemming**: de vraag staat op de video zelf (`src/lib/consent.ts`)
+- **Statistiek**: dienst en ID in Site Settings → Analytics. Alleen Google Analytics toont een cookiebanner; met een Google Ads-ID erbij krijgt die een aparte keuze voor advertenties
 - **MP4 upload** ondersteuning voor directe video hosting
 - **Custom poster images** voor alle video types
 - **Responsive image handling** met Sanity CDN optimalisatie
@@ -36,12 +37,10 @@ Modern, toegankelijke website gebouwd met [Astro](https://astro.build) en [Sanit
 
 ## ♿ (Accessibility) Features
 
-- Astro 4.0
+- Astro 7
 - Tailwind CSS support
 - Prettier integration with `prettier-plugin-astro` and `prettier-plugin-tailwind`
 - ESLint integration with strict accessibility settings for `eslint-plugin-jsx-a11y`
-- Markdown and MDX support with examples included in the theme
-- Uses the awesome `astro-icon` package for the icons
 - Excellent Lighthouse/PageSpeed scores
 - Accessible landmarks such as `header`, `main`, `footer`, `section` and `nav`
 - Outline focus indicator which works on dark and light backgrounds
@@ -88,10 +87,13 @@ npm install
    - `PUBLIC_SANITY_DATASET`: Meestal `"production"` of `"development"`
    - `PUBLIC_SANITY_API_VERSION`: API versie (standaard: `"2025-01-28"`)
    - `SANITY_API_READ_TOKEN`: server-only read token (rol Viewer), alleen nodig voor Visual Editing. Zonder token werkt de site gewoon, alleen de preview niet.
+   - `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY`: server-only, voor video-uploads (Bunny → Stream → library → API). Ook `SANITY_API_READ_TOKEN` is daarvoor nodig.
 
 4. **Vul je Mailchimp credentials in** in `.env`:
    - `MAILCHIMP_API_KEY`: Je Mailchimp API key (vind je in Account → Extras → API keys)
    - `MAILCHIMP_LIST_ID`: Je Mailchimp Audience/List ID (vind je in Audience → Settings → Audience name and defaults → Audience ID)
+
+   Nieuwe inschrijvingen krijgen eerst een bevestigingsmail (dubbele opt-in) en staan tot de klik als *Pending* in Mailchimp. De tekst van die mail pas je in Mailchimp aan bij de *opt-in confirmation email*. Let op: ook lokaal schrijf je in op de echte lijst.
 
 
 **Tip – Afbeeldingen:** Upload afbeeldingen bij voorkeur in hoge resolutie (bijv. 1920px breed of groter voor full-width). De site optimaliseert ze automatisch via Astro Image (responsive srcset, AVIF).
@@ -118,6 +120,15 @@ De Studio is ingebouwd in de site en draait op `/admin` (lokaal `http://localhos
 | `npm run preview` | Preview je build lokaal, voor deployen      |
 | `npm run format`  | Format alle bestanden met Prettier          |
 
+### Oude Sanity-video's omzetten naar Bunny
+
+`scripts/migrate-videos-to-bunny.mjs`. Zonder `--write` verandert er niets.
+
+1. `node scripts/migrate-videos-to-bunny.mjs copy --write`: Bunny haalt de video's op bij Sanity. Volg de verwerking met `status`.
+2. Zet de code met Bunny-ondersteuning live; `convert` weigert als de live site Bunny nog niet kent.
+3. `convert` toont wat er wijzigt, `convert --write` voert het uit en maakt eerst een back-up in `.bunny-migration/` (niet in git: bevat concepten). Vraagt een Sanity-token met rol Editor als `SANITY_API_TOKEN`; trek die daarna weer in.
+4. Terug: `revert <back-upbestand> --write`. De bestanden in Sanity blijven staan.
+
 ## 📐 Content Blocks
 
 Het project bevat 11 verschillende content blocks die je in Sanity Studio kunt gebruiken:
@@ -126,14 +137,14 @@ Het project bevat 11 verschillende content blocks die je in Sanity Studio kunt g
 | -------------------- | ---------------------------------------------------- |
 | **TextBlock**        | Rijke tekst content met Portable Text                |
 | **ImageBlock**       | Afbeeldingen met optionele captions en sizing        |
-| **VideoBlock**       | YouTube/Vimeo embeds (GDPR-compliant) of MP4 uploads |
+| **VideoBlock**       | YouTube/Vimeo embeds (na toestemming) of MP4 uploads |
 | **ColumnsBlock**     | 2-4 kolommen met geneste content blocks              |
 | **ServicesBlock**    | Service overzicht met optionele beschrijvingen       |
 | **TeamBlock**        | Team member presentatie                              |
 | **TestimonialBlock** | Klant testimonials met foto's                        |
 | **ClientsBlock**     | Client logos overzicht                               |
 | **ColorBlock**       | Volledige breedte kleur blokken                      |
-| **EmbedBlock**       | Custom embed code                                    |
+| **EmbedBlock**       | YouTube/Vimeo via embedcode of URL (na toestemming)  |
 | **TextGridBlock**    | Grid layout voor tekst content                       |
 
 Alle blocks ondersteunen verschillende size opties (content, popout, feature, page, full) voor flexibele layout controle.
@@ -152,7 +163,7 @@ Blocks kunnen deze sizes gebruiken voor responsieve, flexibele layouts.
 
 ## 🔄 Navigatie & Page Transitions
 
-De site gebruikt **Astro's `ClientRouter`** (`astro:transitions`, zie `src/components/SiteMeta.astro`) als navigatiemechanisme: een same-document implementatie van de browser View Transitions API met een JS-router. Bij een interne link-klik fetcht de router de nieuwe pagina, swapt de DOM binnen een `document.startViewTransition()`, en valt op browsers zonder View Transitions-support terug op een gewone, ongeanimeerde DOM-swap (`fallback="swap"` — geen animatie, wel altijd een werkende pagina). Dit is bewust géén native *cross-document* view transition (`@view-transition { navigation: auto }`): die werkt alleen in Chromium, zonder polyfill, en zou de bestaande prefetching en persisted elements (zie hieronder) kosten zonder visueel iets toe te voegen.
+Elke interne link loopt via **Astro's `ClientRouter`** (`src/components/SiteMeta.astro`) met daarop [Interlude](https://github.com/codrops/interlude) (MIT, commit `3f1a9ce`): een vlak schuift over de pagina, daaronder wisselt de inhoud, en het vlak schuift weer weg. Bij terug loopt alles andersom. Volgens `~/Code/_standards/TRANSITIONS.md` §7.
 
 **Belangrijkste onderdelen:**
 
@@ -160,16 +171,17 @@ De site gebruikt **Astro's `ClientRouter`** (`astro:transitions`, zie `src/compo
 | --- | --- | --- |
 | Router | `src/components/SiteMeta.astro` | `<ClientRouter fallback="swap" />`, site-wide via `DefaultLayout.astro` |
 | Prefetch | `astro.config.mjs` | `viewport`-strategie: links prefetchen zodra ze in beeld scrollen, zodat swaps meestal instant aanvoelen |
-| Preloader / progress bar | `src/components/Preloader.astro` + `public/js/preloader.js` | Dunne topbar tijdens navigatie (`mode-nav`) + volledig scherm bij eerste page load (`mode-initial`); `transition:persist` zodat hij navigatie overleeft |
-| Vertrek-feedback | `src/layouts/DefaultLayout.astro` (CSS vars `--nav-transition-*`) + `preloader.js` (`startNav`) | Subtiele dim/blur op de oude pagina, ~60ms gedebounced zodat snelle/geprefetchte navigatie niet flitst |
-| Crossfade | `src/layouts/DefaultLayout.astro` (`::view-transition-old/new(page-main)`) | Named view transition op `<main>`, canonieke plek voor deze CSS (niet dupliceren in `global.css`) |
-| Coördinatie-event | `preloader.js` → `document.dispatchEvent(new CustomEvent('preloader:nav-complete'))` | Signaal dat de preloader écht klaar is; overige systemen wachten hierop i.p.v. meteen bij de DOM-swap te reageren |
-| Content reveal | `src/layouts/DefaultLayout.astro` (`initImageFadeInOnView`, `initStaggerOnView`, `initRevealOnView`) + `global.css` (`.fade-on-view`, `.stagger-on-view-item`, `.reveal-on-view`) | IntersectionObserver-gedreven fade/slide-in; content die al in beeld is bij binnenkomst wacht op `preloader:nav-complete` voor die reveal, met een safety-timeout zodat niets permanent onzichtbaar kan blijven |
-| Project thumbs | `src/components/ProjectCard.astro` (`data-reveal-children`) | Gebruikt hetzelfde reveal-systeem als hierboven — geen aparte animatie-library meer voor de thumbs |
+| Transitie | `src/transitions/curtain-narwal.ts` | Duur, easing en beweging. Menu, inhoud en footer drijven mee. Kleur: `--interlude-color` in `DefaultLayout.astro` |
+| Engine + laag | `src/lib/interlude/`, `src/components/Interlude.astro` | Niet aanpassen: `_standards/scripts/add-interlude.sh` overschrijft ze. Instellingen in `src/interlude.config.ts` |
+| Intro (eerste load) | `src/components/Intro.astro` | 1× per sessie, ±1,2 s, puur CSS. Zonder JS, bij reduced motion en in de Presentation tool geen intro. Vuurt `intro:leave` als de overlay begint te faden |
+| Thema | `src/components/ThemeScript.astro` + `src/components/DarkMode.astro` | Zet `data-theme` vóór de eerste paint en opnieuw op `astro:after-swap` |
+| Smooth scroll | `src/lib/lenis.ts` | Eén Lenis-instantie; `stop()` op `interlude:leave`, `start()` op `interlude:idle` |
+| Content reveal | `src/lib/reveal-on-view.ts` + `global.css` (`.fade-on-view`, `.stagger-on-view-item`, `.reveal-on-view`) | IntersectionObserver-gedreven fade/slide-in. Wat bij binnenkomst al in beeld is, onthult via `whenPageReady()` (`src/lib/gsap-inview.ts`): na `interlude:enter` of `intro:leave` |
+| Project thumbs | `src/components/ProjectCard.astro` (`data-reveal-children`) | Gebruikt hetzelfde reveal-systeem als hierboven |
 
-**Volgorde bij een klik:** vertrek-feedback (dim/blur, gedebounced) → progress bar → DOM-swap + crossfade → preloader rondt af → pas dán animeert de nieuwe content (bv. de thumbs) in, in plaats van gelijktijdig met de preloader.
+**Volgorde bij een klik:** `interlude:leave` (Lenis stopt, vlak schuift dicht, pagina wordt opgehaald) → `interlude:covered` → DOM-swap → `interlude:enter` (vlak schuift weg, content boven de vouw onthult) → `interlude:idle` (Lenis start).
 
-**Toegankelijkheid:** alle bovenstaande animaties (dim/blur, crossfade, reveal-on-view) respecteren `prefers-reduced-motion: reduce` en tonen content dan direct zonder transitie. De ingebouwde route-announcer van `ClientRouter` blijft ongemoeid voor screenreader-gebruikers.
+**Toegankelijkheid:** bij `prefers-reduced-motion: reduce` wisselt de pagina direct, zonder vlak. Tijdens de transitie is de pagina `inert`; daarna gaat de focus naar `<main>`. De route-announcer van `ClientRouter` blijft werken.
 
 ## ✏️ Visual Editing (live preview)
 
@@ -190,10 +202,38 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4321/api/preview   # 4
 curl -s -H "Cookie: sanity-preview=true" -H "Sec-Fetch-Dest: iframe" http://localhost:4321/ | grep -c astro-island   # 0: nagemaakte cookie werkt niet
 ```
 
+## 🔎 SEO en AI readiness
+
+Volgens de standaard in `~/Code/_standards/SEO.md`.
+
+| Onderdeel | Bestand |
+| --- | --- |
+| Titel, beschrijving, canonical, Open Graph, JSON-LD | `src/components/SiteMeta.astro` + `src/lib/seo-helpers.ts` |
+| `/robots.txt`, `/sitemap.xml`, `/llms.txt` | `src/pages/*.ts`, queries in `src/sanity/lib/queries.ts` |
+| 404 | `src/pages/404.astro`; `[...uri].astro` stuurt onbekende URL's hierheen met `Astro.rewrite` |
+| Niet indexeren op netlify.app | `src/lib/indexing.ts` + `src/middleware.ts` |
+
+**Fallbacks per veld:** SEO-velden van het document → inhoud van het document (titel, intro, hero-beeld) → Site Settings.
+
+**AI:** in Site Settings → AI staan `llmsIntro` (tekst bovenaan `/llms.txt`) en `allowAiTraining`. Alleen als die uit staat, blokkeert `/robots.txt` de trainingscrawlers uit `src/lib/robots.ts`; AI-zoekmachines blijven altijd toegestaan. Controleer die lijst eens per halfjaar.
+
+**netlify.app blijft uit de index.** Op elke host die eindigt op `.netlify.app` stuurt de middleware `X-Robots-Tag: noindex` mee en zet `SiteMeta` dezelfde waarde in de meta-tag. De check kijkt naar de host van het verzoek, dus op narwalcreative.com staat indexeren vanzelf aan. `robots.txt` blokkeert netlify.app bewust niet: een geblokkeerde crawler ziet de `noindex` niet.
+
+**Bij livegang op narwalcreative.com:**
+
+1. `site` in `astro.config.mjs` omzetten naar `https://narwalcreative.com` (canonical, sitemap, `llms.txt` en JSON-LD volgen vanzelf). Afwijking van de standaard: tot die tijd staat `site` op netlify.app, omdat op het domein nog de oude site draait.
+2. `SITE_URL` in `sanity.config.ts` omzetten en de Studio opnieuw deployen.
+3. Echte adres- en contactgegevens invullen in Site Settings → Organisation.
+4. Vimeo-mp4's ("Direct URL", carrousel, projectkaarten) laden vóór toestemming en zetten de cookie `__cf_bm`. Voorlopig bewust zo gelaten (december 2026); noem Vimeo in de privacyverklaring.
+5. Privacyverklaring plaatsen vóór Google Analytics aan gaat (inhoud: `_standards/CONSENT.md` §5).
+6. Redirects voor de oude URL's `/contact/` en `/2026/`.
+7. Controleren: `curl -sI https://narwalcreative.com/ | grep -i x-robots-tag` geeft niets terug.
+8. Sitemap indienen in Google Search Console en Bing Webmaster Tools.
+
 ## 🛠️ Tech Stack
 
-- **Framework**: [Astro](https://astro.build) 5.15.1
-- **CMS**: [Sanity](https://www.sanity.io) 4.11.0
+- **Framework**: [Astro](https://astro.build) 7.5
+- **CMS**: [Sanity](https://www.sanity.io) 4.22.1
 - **Styling**: SCSS + Tailwind CSS
 - **Type Safety**: TypeScript
 - **Image Optimization**: @sanity/image-url
@@ -232,6 +272,16 @@ narwal-astro-sanity/
 
 ## 🚢 Deployment
 
+### Branches
+
+| Branch | Deploy | URL |
+|---|---|---|
+| `main` | Productie | https://narwalcreative.netlify.app |
+| `staging` | Branch deploy (goedgekeurde features, nog niet live) | https://staging--narwalcreative.netlify.app |
+| PR's | Deploy preview | link in de PR |
+
+Features gaan via een PR naar `staging`. Naar `main` alleen gebundelde releases (PR `staging → main`) en hotfixes. Commits met alleen documentatie (`*.md`, `.github/`) starten geen build. Zie `~/Code/_standards/DEPLOY.md`.
+
 ### Netlify
 
 Het project is geconfigureerd voor Netlify deployment:
@@ -240,6 +290,7 @@ Het project is geconfigureerd voor Netlify deployment:
    - `PUBLIC_SANITY_PROJECT_ID`
    - `PUBLIC_SANITY_DATASET`
    - `PUBLIC_SANITY_API_VERSION`
+   - `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY` (de laatste als Secret; zelfde contexts als hieronder)
    - `SANITY_API_READ_TOKEN` (Secret; contexts Production, Deploy previews én Branch deploys, anders faalt de preview)
    - `MAILCHIMP_API_KEY` (markeer als "Secret" voor beveiliging)
    - `MAILCHIMP_LIST_ID`

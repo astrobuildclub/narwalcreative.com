@@ -3,6 +3,7 @@
 // Homepage query - zoek specifiek naar pageType "homepage"
 export const HOME_QUERY = `*[_type == "page" && pageType == "homepage"][0] {
   _id,
+  "workSlug": *[_type == "page" && pageType == "work"][0].slug.current,
   _type,
   title,
   pageType,
@@ -49,6 +50,7 @@ export const HOME_QUERY = `*[_type == "page" && pageType == "homepage"][0] {
   },
   featuredProjects[]-> {
     _id,
+    expertise,
     _type,
     title,
     "slug": slug.current,
@@ -135,6 +137,7 @@ export const HOME_QUERY = `*[_type == "page" && pageType == "homepage"][0] {
 // Fallback query voor als pageType niet is ingesteld
 export const HOME_FALLBACK_QUERY = `*[_type == "page" && title == "Homepage"][0] {
   _id,
+  "workSlug": *[_type == "page" && pageType == "work"][0].slug.current,
   _type,
   title,
   pageType,
@@ -181,6 +184,7 @@ export const HOME_FALLBACK_QUERY = `*[_type == "page" && title == "Homepage"][0]
   },
   featuredProjects[]-> {
     _id,
+    expertise,
     _type,
     title,
     "slug": slug.current,
@@ -267,6 +271,7 @@ export const HOME_FALLBACK_QUERY = `*[_type == "page" && title == "Homepage"][0]
 // All projects query - sorted by manual order (orderRank)
 export const ALL_PROJECTS_QUERY = `*[_type == "work"] | order(orderRank) {
   _id,
+  expertise,
   _type,
   title,
   "slug": slug.current,
@@ -531,10 +536,14 @@ export const PROJECT_BY_SLUG_QUERY = `*[_type == "work" && slug.current == $slug
 // Page by slug query
 export const PAGE_BY_SLUG_QUERY = `*[_type == "page" && slug.current == $slug][0] {
   _id,
+  expertiseHeading,
   _type,
   title,
   "slug": slug.current,
   pageType,
+  pageType == "terms" => {
+    "termsPdf": *[_type == "siteSettings"][0].footer.termsAndConditions.asset-> { url, size }
+  },
   hero {
     title,
     col1,
@@ -638,6 +647,12 @@ export const PAGE_BY_SLUG_QUERY = `*[_type == "page" && slug.current == $slug][0
       title,
       content
     },
+    _type == "addressBlock" => {
+      "organisation": *[_type == "siteSettings"][0] {
+        "name": title,
+        ...organisation { street, postalCode, city, country, phone, email }
+      }
+    },
     "clients": clients[]-> {
       _id,
       title,
@@ -703,10 +718,10 @@ export const PAGE_BY_SLUG_QUERY = `*[_type == "page" && slug.current == $slug][0
 // Site settings query
 export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
   _id,
+  analytics,
   _type,
   title,
   description,
-  url,
   logo {
     ...,
     asset->
@@ -726,21 +741,49 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
       order
     }
   },
+  organisation {
+    street,
+    postalCode,
+    city,
+    country,
+    phone,
+    email,
+    kvk,
+    vat,
+    socials[] { _key, label, url }
+  },
   footer {
-    address {
-      company,
-      street,
-      city,
-      country
+    headline,
+    columns[] {
+      _key,
+      _type,
+      title,
+      text[] {
+        ...,
+        markDefs[] {
+          ...,
+          link {
+            ...,
+            internalLink-> {
+              _type,
+              pageType,
+              "slug": slug.current
+            }
+          }
+        }
+      }
     },
-    contact {
-      phone,
-      email
+    logos[] {
+      _key,
+      name,
+      url,
+      "src": image.asset->url,
+      "ratio": image.asset->metadata.dimensions.aspectRatio
     },
-    social {
-      instagram,
-      behance,
-      linkedin
+    "termsPage": *[_type == "page" && pageType == "terms" && defined(slug.current)][0] {
+      _type,
+      pageType,
+      "slug": slug.current
     },
     termsAndConditions {
       asset-> {
@@ -750,8 +793,9 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0] {
       }
     }
   },
-  openGraphSiteName,
   twitterSite,
+  llmsIntro,
+  allowAiTraining,
   defaultSeo {
     _type,
     title,
@@ -817,4 +861,38 @@ export const ALL_SLUGS_QUERY = `{
   "pages": *[_type == "page" && defined(slug.current)].slug.current,
   "projects": *[_type == "work" && defined(slug.current)].slug.current,
   "homepage": *[_type == "page" && pageType == "homepage"][0].slug.current
+}`;
+
+// Alle URL's voor /sitemap.xml. sanity-plugin-seofields bewaart noindex in
+// seo.robots.noIndex. Nieuw documenttype met een eigen URL? Hier toevoegen, en in
+// LLMS_QUERY en resolveHref().
+export const SITEMAP_QUERY = `*[
+  _type in ["page", "work"] && defined(slug.current) && seo.robots.noIndex != true
+] | order(_type asc, slug.current asc) {
+  _type,
+  "slug": slug.current,
+  pageType,
+  _updatedAt
+}`;
+
+// Index voor /llms.txt
+export const LLMS_QUERY = `{
+  "pages": *[
+    _type == "page" && defined(slug.current) && seo.robots.noIndex != true
+  ] | order(title asc) {
+    _type,
+    title,
+    "slug": slug.current,
+    pageType,
+    "description": coalesce(seo.description, pt::text(introCols[0].content))
+  },
+  "projects": *[
+    _type == "work" && defined(slug.current) && seo.robots.noIndex != true
+  ] | order(orderRank) {
+    _type,
+    title,
+    "slug": slug.current,
+    "client": client->title,
+    "description": coalesce(seo.description, hero.intro)
+  }
 }`;

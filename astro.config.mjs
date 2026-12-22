@@ -3,7 +3,6 @@ import { defineConfig } from 'astro/config';
 
 import sanity from '@sanity/astro';
 import react from '@astrojs/react';
-import tailwind from '@astrojs/tailwind';
 import netlify from '@astrojs/netlify';
 
 import { loadEnv } from 'vite';
@@ -37,21 +36,49 @@ export default defineConfig({
       },
     }),
     react(),
-    tailwind({
-      applyBaseStyles: false,
-    }),
   ],
 
   vite: {
+    // Browsers die we ondersteunen; zonder dit laat Vite 8 oudere vendor-prefixes weg.
+    build: {
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+    },
     optimizeDeps: {
       force: true,
       include: [
         'react',
         'react-dom',
+        // Alles wat de Studio laadt vooraf bundelen, anders kan /admin in dev wit blijven.
         'sanity',
+        'sanity/structure',
+        'sanity/presentation',
+        'sanity-plugin-seofields',
+        '@sanity/orderable-document-list',
+        '@sanity/icons',
+        '@sanity/client/stega',
         '@sanity/astro',
+        '@sanity/visual-editing/react',
         'sanity-plugin-link-field',
         'styled-components',
+        'react-dom/client',
+        'react-is',
+        'react-compiler-runtime',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        // Site: anders bundelt Vite opnieuw bij het eerste paginabezoek (504 Outdated Optimize Dep).
+        'gsap',
+        'gsap/ScrollTrigger',
+        'gsap/SplitText',
+        'lenis',
+        'motion',
+        'swiper',
+        'swiper/modules',
+        'vanilla-cookieconsent',
+        '@orestbida/iframemanager',
+        'astro/virtual-modules/transitions-events.js',
+        'astro/virtual-modules/transitions-router.js',
+        'astro/virtual-modules/transitions-swap-functions.js',
+        'astro/virtual-modules/transitions-types.js',
       ],
     },
     ssr: {
@@ -63,6 +90,9 @@ export default defineConfig({
       },
     },
   },
+
+  // Astro 7 haalt standaard ('jsx') spaties tussen inline-elementen weg; zo blijven ze staan.
+  compressHTML: true,
 
   // SSR: Visual Editing toont drafts per request (zie src/middleware.ts)
   output: 'server',
