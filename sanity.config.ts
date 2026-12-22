@@ -5,7 +5,7 @@ import { schemaTypes } from './src/sanity/schemaTypes';
 import { presentationTool } from 'sanity/presentation';
 import { resolve } from './src/sanity/lib/resolve';
 import { structure } from './src/sanity/deskStructure';
-import { singletonActions, withoutSingletons } from './src/sanity/lib/singletons';
+import { singletonActions, creatableTemplates } from './src/sanity/lib/singletons';
 // Tabblad Manual (_standards/SANITY.md §7): eerst de Narwal-tekst, dan de algemene uitleg over de Studio.
 // docs/handleiding-general.md is een vertaling van algemeen.md: wijzigt de standaard, werk hem dan bij.
 import { handleiding } from './src/sanity/handleiding/handleiding';
@@ -13,6 +13,7 @@ import general from './docs/handleiding-general.md?raw';
 import site from './docs/handleiding.md?raw';
 // plug-ins
 import { linkField } from 'sanity-plugin-link-field';
+import { media } from 'sanity-plugin-media';
 
 // Studio in de site (/admin): preview op hetzelfde domein. In de gedeployde
 // Studio op *.sanity.studio wijst de preview naar de live site.
@@ -45,6 +46,8 @@ export default defineConfig({
       },
     }),
     handleiding({ taal: 'en', inhoud: [site, general] }),
+    // Tabblad Media en bron bij afbeeldingsvelden. Bunny-video's staan hier niet in.
+    media(),
     linkField({
       linkableSchemaTypes: ['page', 'work'],
       // Vast: de plugin kent ook bestand, sms, WhatsApp en fax, maar de site toont die niet.
@@ -53,7 +56,7 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
-    templates: withoutSingletons,
+    templates: creatableTemplates,
   },
   document: {
     actions: singletonActions,

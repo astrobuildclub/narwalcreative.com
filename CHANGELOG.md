@@ -10,6 +10,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ## [Unreleased]
 
 ### Toegevoegd
+- Studio: tabblad *Media* (`sanity-plugin-media` 7) om afbeeldingen en bestanden te bekijken, zoeken, taggen en wissen; ook als keuze bij afbeeldingsvelden. Wissen is definitief, zie de handleiding. Bunny-video's staan er niet in
 - `scripts/migrate-videos-to-bunny.mjs cleanup`: wist Sanity-video's die exact gelijk in Bunny staan en nergens meer worden gebruikt; zonder `--write` verandert er niets
 
 ### Gewijzigd

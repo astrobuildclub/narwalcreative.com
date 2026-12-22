@@ -80,6 +80,7 @@ export default defineConfig({
         '@sanity/astro',
         '@sanity/visual-editing/react',
         'sanity-plugin-link-field',
+        'sanity-plugin-media',
         'styled-components',
         'react-dom/client',
         'react-is',

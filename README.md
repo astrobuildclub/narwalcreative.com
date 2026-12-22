@@ -234,7 +234,7 @@ Volgens de standaard in `~/Code/_standards/SEO.md`.
 ## 🛠️ Tech Stack
 
 - **Framework**: [Astro](https://astro.build) 7.5
-- **CMS**: [Sanity](https://www.sanity.io) 4.22.1
+- **CMS**: [Sanity](https://www.sanity.io) 6.28
 - **Styling**: SCSS + Tailwind CSS
 - **Type Safety**: TypeScript
 - **Image Optimization**: @sanity/image-url
