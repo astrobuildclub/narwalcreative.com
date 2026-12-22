@@ -9,6 +9,10 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+### Gewijzigd
+- Projects en casepagina delen vanaf 1024px één grid (16 kolommen, `--grid-gutter`): de filters, Industry, Services en Credits beginnen gelijk met Description, Info gelijk met Title. Credits staat daar onder Services in plaats van in een eigen kolom
+- Address Block: tekst in dezelfde stijl als de omschrijvingen in het Text Grid Block, met minder witruimte en links van minstens 24px hoog
+
 ## [2026-12-22]
 
 ### Toegevoegd
@@ -30,8 +34,6 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - `/api/video-thumbnail/[service]/[id]`: thumbnails van YouTube en Vimeo via onze eigen server.
 
 ### Gewijzigd
-- Projects en casepagina delen vanaf 1024px één grid (16 kolommen, `--grid-gutter`): de filters, Industry, Services en Credits beginnen gelijk met Description, Info gelijk met Title. Credits staat daar onder Services in plaats van in een eigen kolom
-- Address Block: tekst in dezelfde stijl als de omschrijvingen in het Text Grid Block, met minder witruimte en links van minstens 24px hoog
 - Inhoud, navigatie en footer zijn maximaal 1728px breed (`--page-max` in `default.css`); schermvullend beeld en achtergronden lopen door
 - Tags: meer ruimte ertussen en onder de projecttitel, gevulde tag met meer contrast (16% in plaats van 5%) en donkerder tekst
 - Footer: nieuwsbrief op een eigen rij onder de kolommen, invulvelden met één lijn van 1 px in elke staat, kop met gelijke ruimte boven en onder
