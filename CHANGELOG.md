@@ -54,6 +54,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Reveal-scripts uit `DefaultLayout.astro` samengevoegd in `src/lib/reveal-on-view.ts`.
 
 ### Opgelost
+- Projectpagina's: industrie en services onderaan vallen op mobiel en tablet niet meer buiten beeld
 - Projectkaarten met video: geen gekleurd lijntje van de poster meer langs de rand
 - Footerkop verschijnt zodra hij vrijkomt in plaats van pas in de laatste 10% van de scroll; op Projects bleef het vlak daardoor leeg
 - Footer: de themaknop viel op desktop over "Terms & Conditions", en zonder PDF stond daar een dode link.
