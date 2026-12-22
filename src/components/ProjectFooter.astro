@@ -120,6 +120,11 @@ const serviceTags = (services || [])
   }
 
   @media (min-width: 768px) and (max-width: 1023px) {
+    /* 15 tussenruimtes van --space-xl zijn samen breder dan een tablet */
+    .project-footer-content {
+      column-gap: var(--space-s);
+    }
+
     .project-footer-info {
       grid-column: 1 / 9;
     }
