@@ -176,7 +176,8 @@ const backgroundSlides =
     line-height: 112.5%;
     margin-bottom: var(--space-xl);
     font-weight: 500;
-    padding: var(--site-padding);
+    padding: var(--site-padding)
+      max(var(--site-padding), (100% - var(--page-max)) / 2);
     position: relative;
     z-index: 3;
     color: white;
