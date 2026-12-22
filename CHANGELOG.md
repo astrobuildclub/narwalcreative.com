@@ -10,6 +10,8 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ## [Unreleased]
 
 ### Toegevoegd
+- Gallery Block: naast afbeeldingen nu ook video's (Bunny Stream), als stille loop in het formaat van de galerij
+- `scripts/case-media-to-bunny.mjs`: zet losse mp4-links en zware GIF's op zes casepagina's om naar Bunny Stream, met back-up en `revert`; zonder `--write` verandert er niets
 - `scripts/migrate-videos-to-bunny.mjs cleanup`: wist Sanity-video's die exact gelijk in Bunny staan en nergens meer worden gebruikt; zonder `--write` verandert er niets
 
 ### Gewijzigd
@@ -17,6 +19,9 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Address Block: tekst in dezelfde stijl als de omschrijvingen in het Text Grid Block, met minder witruimte en links van minstens 24px hoog
 
 ### Opgelost
+- Haperend scrollen in Safari: het scrollwiel is daar van de browser zelf in plaats van Lenis (`src/lib/lenis.ts`). In andere browsers blijft de smooth scroll
+- Stille loops in de carrousel, projectkaarten, Next Project en Video Blocks zonder bediening spelen alleen in beeld (`src/lib/loop-videos.ts`); voorheen draaiden ze op de homepage alle tien tegelijk door. In de carrousel speelt alleen de actieve slide
+- Projectkaarten laden afbeeldingen op de breedte van de kaart in plaats van het scherm, en de poster niet meer dubbel en vooraf
 - Video Block met een directe link: links met `&amp;` in plaats van `&` (gekopieerd uit een embedcode) laden nu ook, o.a. op Make it tiny. Make it matter.
 
 ## [2026-12-22]
