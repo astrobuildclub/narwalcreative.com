@@ -81,7 +81,7 @@ A still from the video is shown until it plays. To choose your own, add a **Thum
 
 ## Images and files
 
-The **Media** tab at the top shows all images and files in the Studio. Search by name, filter by type or by whether something is in use, and add tags or folders to keep things together. In an image field you can open the same overview to pick an existing image. Videos you upload in a *Video Block* are not here: you find those with **Choose existing** in the block itself.
+The **Media** tab at the top shows all images and files in the Studio. Search by name, filter by type or by whether something is in use, and add tags or folders to keep things together. In an image field you can open the same overview to pick an existing image. Videos you upload in a *Video Block* are not here: you find those with **Choose existing** in the block itself. Only a few older videos (*Upload (legacy)*) are still in Media.
 
 **Deleting in Media is permanent.** There is no trash and no version history for images and files, so nobody can bring them back. Before you delete:
 
