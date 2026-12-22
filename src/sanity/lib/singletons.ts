@@ -18,6 +18,12 @@ export const singletonActions = (
     ? actions.filter(({ action }) => action && SINGLETON_ACTIONS.has(action))
     : actions;
 
-/** Singletons niet aanbieden bij "Create new document". */
-export const withoutSingletons = (templates: Template[]) =>
-  templates.filter(({ schemaType }) => !SINGLETON_TYPES.has(schemaType));
+/** Tags en mappen van sanity-plugin-media: die maak je in het tabblad Media. */
+const MEDIA_TYPES = new Set(['media.tag', 'media.folder']);
+
+/** Singletons en mediatypes niet aanbieden bij "Create new document". */
+export const creatableTemplates = (templates: Template[]) =>
+  templates.filter(
+    ({ schemaType }) =>
+      !SINGLETON_TYPES.has(schemaType) && !MEDIA_TYPES.has(schemaType),
+  );

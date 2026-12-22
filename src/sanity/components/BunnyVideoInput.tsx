@@ -235,7 +235,7 @@ export function BunnyVideoInput(props: ObjectInputProps) {
   const uploading = progress !== null;
 
   return (
-    <Stack space={3}>
+    <Stack gap={3}>
       {videoId && !uploading && (
         <Card padding={3} radius={2} border>
           <Flex gap={3} align="center">
@@ -251,7 +251,7 @@ export function BunnyVideoInput(props: ObjectInputProps) {
                 }}
               />
             )}
-            <Stack space={3} flex={1}>
+            <Stack gap={3} flex={1}>
               <Text size={1} weight="semibold">
                 {value?.title ?? 'Video'}
               </Text>
@@ -275,7 +275,7 @@ export function BunnyVideoInput(props: ObjectInputProps) {
 
       {uploading && (
         <Card padding={3} radius={2} border>
-          <Stack space={3}>
+          <Stack gap={3}>
             <Text size={1}>Uploading… {progress}%. Keep this page open.</Text>
             <progress
               value={progress}

@@ -409,7 +409,7 @@ export interface SanitySiteSettings {
   defaultSeo?: SanitySEO;
 }
 
-// SEO types - Updated for sanity-plugin-seofields
+// SEO-velden, zie src/sanity/schemaTypes/objects/seoFields.ts
 export interface SanitySEO {
   _type?: 'seoFields';
   title?: string;

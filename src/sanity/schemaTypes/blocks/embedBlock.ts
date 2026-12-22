@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { CodeIcon } from '@sanity/icons';
+import { CodeIcon } from '@sanity/icons/Code';
 import { parseEmbed } from '../../../lib/embed';
 
 export default defineType({
