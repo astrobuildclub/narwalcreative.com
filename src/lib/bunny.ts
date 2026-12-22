@@ -133,28 +133,64 @@ export async function createUpload(config: Config, title: string) {
   };
 }
 
+interface BunnyApiVideo {
+  guid: string;
+  title: string;
+  status: number;
+  encodeProgress?: number;
+  width: number;
+  height: number;
+  length: number;
+  hasMP4Fallback?: boolean;
+  availableResolutions?: string | null;
+}
+
 /** Bunny-status: 4 = klaar, 5 en 6 = mislukt, de rest is nog bezig. */
-export async function getVideo(config: Config, videoId: string) {
-  const video = await bunnyFetch(config, `/videos/${videoId}`);
-  if (!video) return null;
+function toVideo(video: BunnyApiVideo) {
   const status =
     video.status === 4
       ? 'ready'
       : video.status === 5 || video.status === 6
         ? 'error'
         : 'processing';
-  const urls = getBunnyUrls(videoId);
+  const urls = getBunnyUrls(video.guid);
   const mp4Height = video.hasMP4Fallback
     ? bestMp4Height(video.availableResolutions)
     : undefined;
   return {
     status,
-    progress: video.encodeProgress as number | undefined,
-    width: video.width as number,
-    height: video.height as number,
-    duration: video.length as number,
+    videoId: video.guid,
+    // scripts/migrate-videos-to-bunny.mjs zet het Sanity-bestand in de titel.
+    title: video.title.replace(/ \[sanity-[0-9a-f]+\]$/, ''),
+    progress: video.encodeProgress,
+    width: video.width,
+    height: video.height,
+    duration: video.length,
     mp4Height,
     thumbnailUrl: urls?.poster,
     mp4Url: mp4Height ? urls?.mp4(mp4Height) : undefined,
+  };
+}
+
+export async function getVideo(config: Config, videoId: string) {
+  const video = await bunnyFetch(config, `/videos/${videoId}`);
+  return video ? toVideo(video) : null;
+}
+
+const PAGE_SIZE = 24;
+
+/** Video's in de library, nieuwste eerst. */
+export async function listVideos(config: Config, search: string, page: number) {
+  const params = new URLSearchParams({
+    page: String(page),
+    itemsPerPage: String(PAGE_SIZE),
+    orderBy: 'date',
+  });
+  if (search) params.set('search', search);
+  const result = await bunnyFetch(config, `/videos?${params}`);
+  if (!result) return null;
+  return {
+    videos: ((result.items ?? []) as BunnyApiVideo[]).map(toVideo),
+    hasMore: page * PAGE_SIZE < (result.totalItems ?? 0),
   };
 }

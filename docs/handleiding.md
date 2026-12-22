@@ -71,6 +71,8 @@ Pages and projects are built from blocks. Drag a block to move it.
 
 Several qualities are made of every video. Visitors automatically get the one that fits their screen and connection, so upload the best version you have. Uploading only works in the Studio on the website (`/admin`).
 
+Is the video already used somewhere else on the site? Click **Choose existing** and pick it from the list; you can search by file name.
+
 A still from the video is shown until it plays. To choose your own, add a **Thumbnail Image**.
 
 *Upload (legacy)* is for older videos. They keep working; to replace one, set **Video Type** to *Upload*.

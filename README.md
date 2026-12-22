@@ -120,6 +120,15 @@ De Studio is ingebouwd in de site en draait op `/admin` (lokaal `http://localhos
 | `npm run preview` | Preview je build lokaal, voor deployen      |
 | `npm run format`  | Format alle bestanden met Prettier          |
 
+### Oude Sanity-video's omzetten naar Bunny
+
+`scripts/migrate-videos-to-bunny.mjs`. Zonder `--write` verandert er niets.
+
+1. `node scripts/migrate-videos-to-bunny.mjs copy --write`: Bunny haalt de video's op bij Sanity. Volg de verwerking met `status`.
+2. Zet de code met Bunny-ondersteuning live; `convert` weigert als de live site Bunny nog niet kent.
+3. `convert` toont wat er wijzigt, `convert --write` voert het uit en maakt eerst een back-up in `.bunny-migration/` (niet in git: bevat concepten). Vraagt een Sanity-token met rol Editor als `SANITY_API_TOKEN`; trek die daarna weer in.
+4. Terug: `revert <back-upbestand> --write`. De bestanden in Sanity blijven staan.
+
 ## 📐 Content Blocks
 
 Het project bevat 11 verschillende content blocks die je in Sanity Studio kunt gebruiken:

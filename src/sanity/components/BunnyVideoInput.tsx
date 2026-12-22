@@ -17,6 +17,7 @@ import {
 import { Box, Button, Card, Flex, Stack, Text } from '@sanity/ui';
 import { createPreviewSecret } from '@sanity/preview-url-secret/create-secret';
 import { Upload } from 'tus-js-client';
+import { BunnyVideoPicker, type PickerVideo } from './BunnyVideoPicker';
 import {
   BUNNY_SECRET_HEADER,
   BUNNY_SECRET_SOURCE,
@@ -58,6 +59,7 @@ export function BunnyVideoInput(props: ObjectInputProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [details, setDetails] = useState<VideoStatus | null>(null);
 
@@ -192,6 +194,25 @@ export function BunnyVideoInput(props: ObjectInputProps) {
     }
   };
 
+  // Bestaande video: alleen verwijzen, er wordt niets gekopieerd.
+  const choose = (video: PickerVideo) => {
+    setPicking(false);
+    setError(null);
+    setDetails(null);
+    onChange(
+      set({
+        _type: 'bunnyVideo',
+        videoId: video.videoId,
+        title: video.title,
+        status: 'ready',
+        width: video.width,
+        height: video.height,
+        duration: video.duration,
+        ...(video.mp4Height ? { mp4Height: video.mp4Height } : {}),
+      }),
+    );
+  };
+
   const cancel = () => {
     uploadRef.current?.abort();
     uploadRef.current = null;
@@ -312,6 +333,11 @@ export function BunnyVideoInput(props: ObjectInputProps) {
               mode="ghost"
               onClick={() => fileRef.current?.click()}
             />
+            <Button
+              text="Choose existing"
+              mode="ghost"
+              onClick={() => setPicking(true)}
+            />
             {videoId && (
               <Button
                 text="Remove"
@@ -336,6 +362,15 @@ export function BunnyVideoInput(props: ObjectInputProps) {
             />
           </Flex>
         </Card>
+      )}
+
+      {picking && (
+        <BunnyVideoPicker
+          api={api}
+          currentId={videoId}
+          onClose={() => setPicking(false)}
+          onSelect={choose}
+        />
       )}
     </Stack>
   );
