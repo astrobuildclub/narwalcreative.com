@@ -69,7 +69,7 @@ Pages and projects are built from blocks. Drag a block to move it.
 2. Drag the video into the field, or click **Upload video**. Keep the page open until the upload is done.
 3. The video is then processed, which can take a few minutes. Publish once it says *Ready*.
 
-Several qualities are made of every video. Visitors automatically get the one that fits their screen and connection, so upload the best version you have. Uploading only works in the Studio on the website (`/admin`).
+Several qualities are made of every video. Visitors automatically get the one that fits their screen and connection, so upload the best version you have.
 
 Do not use GIFs for animations: they are often many times larger and slow the page down. Upload the animation as a video instead, in a **Video Block** (turn **Show Controls** off) or as **Video** in a **Gallery Block**.
 

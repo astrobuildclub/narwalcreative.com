@@ -9,6 +9,9 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+### Verwijderd
+- De losse Studio op `narwal.sanity.studio`: die liep achter op de site. De Studio staat op `/admin` van de site. Ook de uitzonderingen daarvoor in de code en `*.sanity.studio` in de CSP (`frame-ancestors`) zijn weg
+
 ## [2026-12-23]
 
 ### Toegevoegd

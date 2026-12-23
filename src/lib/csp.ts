@@ -19,7 +19,7 @@ const googleAds = [
  * - Google Analytics staat er altijd in, ook als het in Site Settings uit staat. Kiest de klant
  *   Umami of Plausible, voeg die hosts dan hier toe.
  * - frame-ancestors: de Presentation tool laadt de site in een iframe, ook vanaf
- *   *.sanity.studio en het Sanity-dashboard.
+ *   het Sanity-dashboard.
  */
 const directives: Record<string, string[]> = {
   'default-src': ["'self'"],
@@ -66,11 +66,7 @@ const directives: Record<string, string[]> = {
   'object-src': ["'none'"],
   'base-uri': ["'self'"],
   'form-action': ["'self'"],
-  'frame-ancestors': [
-    "'self'",
-    'https://*.sanity.studio',
-    'https://www.sanity.io',
-  ],
+  'frame-ancestors': ["'self'", 'https://www.sanity.io'],
 };
 
 export const CSP = Object.entries(directives)
