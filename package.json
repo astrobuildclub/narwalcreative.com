@@ -53,7 +53,7 @@
     "motion": "^10.18.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanity": "^6.28.2",
+    "sanity": "^7.1.0",
     "sanity-plugin-media": "^7.1.2",
     "styled-components": "^6.7.0",
     "swiper": "^12.2.0",
