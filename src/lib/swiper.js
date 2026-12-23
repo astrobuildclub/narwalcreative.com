@@ -78,6 +78,10 @@ document.addEventListener(
           speed: 600,
           loop: true,
           allowTouchMove: false, // Geen touch events - wordt doorgegeven aan background
+          // Met allowTouchMove: false ziet Swiper elke muisbeweging tijdens een klik als
+          // slepen en blokkeert hij de link. De eigen veegcode hieronder regelt dat al.
+          preventClicks: false,
+          preventClicksPropagation: false,
           modules: [Navigation, Controller], // Geen Autoplay module
         });
 

@@ -9,6 +9,9 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+### Opgelost
+- Homepage-carrousel: een klik met een kleine muisbeweging opent nu meteen de case; Swiper zag dat als slepen en blokkeerde de link
+
 ## [2026-12-23]
 
 ### Toegevoegd
