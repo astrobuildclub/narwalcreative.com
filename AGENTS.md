@@ -4,7 +4,7 @@ Instructies voor AI-agents (Claude Code, Cursor, Codex) en ontwikkelaars die aan
 Lees eerst `README.md` voor context en `CHANGELOG.md` voor recente wijzigingen.
 
 ## Project
-- Klant: Narwal Creative · Bedrijf: All This
+- Klant: Narwal Creative · Bedrijf: MIERAS
 - De repo is public: geen persoonsgegevens, SLA, prijzen of klantafspraken in code of docs (zie `~/Code/_standards/GITHUB.md#public-repos`).
 - Stack: Astro 7, Tailwind 3 (via `postcss.config.mjs`), Sanity 6 (Studio op `/admin`), Netlify SSR, Node 22 (zie `.nvmrc`)
 

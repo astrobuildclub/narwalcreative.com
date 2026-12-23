@@ -18,7 +18,7 @@
 
 - **Not published yet:** open the menu next to **Publish** and choose **Discard changes**. The document goes back to what is online now. If it has never been published, the whole draft is deleted.
 - **Already published:** open the document's **History**, pick an earlier version and click **Revert to revision**. Then publish again.
-- **Deleted:** a deleted document can be brought back too. If you still have it open, or have its link, click **Restore most recent revision**. Ask All This if you can't find it any more.
+- **Deleted:** a deleted document can be brought back too. If you still have it open, or have its link, click **Restore most recent revision**. Ask MIERAS if you can't find it any more.
 
 ## Uploading and cropping images
 
@@ -48,4 +48,4 @@
 
 - **Change not showing?** Check that you have published it. Then reload the page.
 - **Broke something?** Don't worry: you can go back to an earlier version through the history (see [Undoing changes](#undoing-changes)).
-- **Still stuck?** Contact All This. Say which page it is and what you see; a screenshot helps.
+- **Still stuck?** Contact MIERAS. Say which page it is and what you see; a screenshot helps.
