@@ -31,6 +31,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ### Onderhoud
 - Project verhuisd van All This naar MIERAS: repo-link, bedrijf en contact in de handleiding aangepast
 - Netlify-build draait nu `npm ci && npm run build`, zodat er geen oude packages uit de cache meekomen
+- `package-lock.json`: ontbrekende regel toegevoegd, `npm ci` faalde met de npm-versie van Netlify (npm 10)
 - De vijf bestaande typefouten opgelost (`Hero`, `ProjectFooter`, `ProjectList`): `npx astro check` is nu schoon, dus een nieuwe fout valt meteen op
 - Sanity 4.22 → 6.28, met `@sanity/client` 8, `@sanity/ui` 4, `@sanity/icons` 5 (import per icoon), `@sanity/astro` 4, `@sanity/visual-editing` 6, `sanity-plugin-link-field` 3 en `@sanity/orderable-document-list` 3. `npm audit` van 40 naar 34 meldingen (high van 9 naar 3). Merkbaar in de Studio: rechte aanhalingstekens worden tijdens het typen gekruld en zoekresultaten kunnen anders sorteren.
 - Linkvelden: de keuze staat vast op intern, extern, e-mail en telefoon, zoals het was. Versie 3 van de plugin kent meer types, maar de site toont die niet.
