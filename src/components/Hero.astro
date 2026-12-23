@@ -1,7 +1,14 @@
 ---
-import type { Details } from '../types/projectdetails';
+import type { SanityImage } from '../sanity/types';
+
 type Props = {
-  data: Details;
+  data: {
+    title?: string;
+    intro?: string;
+    color?: string;
+    coverMedia?: SanityImage;
+    clients?: { title?: string }[];
+  };
 };
 
 const { data } = Astro.props;
@@ -26,7 +33,7 @@ const heroBackgroundColor = data.color;
       heroClients && (
         <div class="hero-client order-2 md:col-span-4 lg:order-1 lg:col-span-2">
           <h3 class="hero-meta">Client</h3>
-          {heroClients.map((client: any) => (
+          {heroClients.map((client) => (
             <span class=""> {client.title} </span>
           ))}
         </div>
