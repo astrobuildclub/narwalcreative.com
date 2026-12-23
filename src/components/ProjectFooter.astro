@@ -32,11 +32,9 @@ const hasMiddleColumn =
   Boolean(industry?.title) || Boolean(services && services.length > 0);
 
 const serviceTags = (services || [])
-  .filter((service) => service?.title)
-  .map((service) => ({
-    title: service.title,
-    variant: 'outline' as const,
-  }));
+  .map((service) => service?.title)
+  .filter((title): title is string => Boolean(title))
+  .map((title) => ({ title, variant: 'outline' as const }));
 ---
 
 <section class="project-footer page">
@@ -81,7 +79,7 @@ const serviceTags = (services || [])
         <div class="project-footer-column project-footer-credits">
           <h4 class="title">Credits</h4>
           <div class="project-footer-text">
-            <PortableText value={credits} components={components} />
+            <PortableText value={credits ?? []} components={components} />
           </div>
         </div>
       )
