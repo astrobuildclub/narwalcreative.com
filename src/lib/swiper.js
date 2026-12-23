@@ -78,6 +78,10 @@ document.addEventListener(
           speed: 600,
           loop: true,
           allowTouchMove: false, // Geen touch events - wordt doorgegeven aan background
+          // Met allowTouchMove: false ziet Swiper elke muisbeweging tijdens een klik als
+          // slepen en blokkeert hij de link. De eigen veegcode hieronder regelt dat al.
+          preventClicks: false,
+          preventClicksPropagation: false,
           modules: [Navigation, Controller], // Geen Autoplay module
         });
 
@@ -125,7 +129,10 @@ document.addEventListener(
             slide.inert = !slide.classList.contains('swiper-slide-active');
           });
         updateInert();
-        foregroundSwiper.on('slideChangeTransitionStart', updateInert);
+        // Op de start van de achtergrond: dan heeft de voorgrond de nieuwe actieve klasse al.
+        // Alleen het einde van de voorgrond is niet genoeg: dat event valt weg bij een klik
+        // tijdens de wissel, en dan blijft de zichtbare slide onklikbaar.
+        backgroundSwiper.on('slideChangeTransitionStart', updateInert);
         foregroundSwiper.on('slideChangeTransitionEnd', updateInert);
 
         // Niet doorschuiven zolang iemand met het toetsenbord op de link staat.
