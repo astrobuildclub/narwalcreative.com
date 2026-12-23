@@ -10,7 +10,7 @@ import { CSP } from './lib/csp';
 
 // Headers uit netlify.toml gelden alleen voor statische bestanden, niet voor
 // SSR-antwoorden. Daarom hier. Bewust geen X-Frame-Options: de Presentation tool
-// laadt de site in een iframe, ook vanaf *.sanity.studio.
+// laadt de site in een iframe.
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',

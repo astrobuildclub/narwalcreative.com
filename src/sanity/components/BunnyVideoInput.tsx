@@ -43,9 +43,6 @@ interface VideoStatus extends BunnyValue {
 const POLL_MS = 5000;
 const SECRET_REFRESH_MS = 50 * 60 * 1000; // het secret zelf geldt een uur
 
-// De gedeployde Studio (*.sanity.studio) heeft geen /api van de site.
-const isHostedStudio = () => location.hostname.endsWith('.sanity.studio');
-
 export function BunnyVideoInput(props: ObjectInputProps) {
   const { onChange, readOnly } = props;
   const value = props.value as BunnyValue | undefined;
@@ -95,7 +92,7 @@ export function BunnyVideoInput(props: ObjectInputProps) {
 
   // Status ophalen: één keer bij openen, en blijven vragen zolang Bunny bezig is.
   useEffect(() => {
-    if (!videoId || isHostedStudio()) return;
+    if (!videoId) return;
     let timer: number | undefined;
     let active = true;
 
@@ -220,17 +217,6 @@ export function BunnyVideoInput(props: ObjectInputProps) {
     // Anders gebeurt er niets als je daarna hetzelfde bestand kiest.
     if (fileRef.current) fileRef.current.value = '';
   };
-
-  if (isHostedStudio()) {
-    return (
-      <Card padding={3} radius={2} tone="caution" border>
-        <Text size={1}>
-          {videoId ? `${value?.title ?? 'Video'} is linked. ` : ''}
-          Uploading videos only works in the Studio on the website (/admin).
-        </Text>
-      </Card>
-    );
-  }
 
   const uploading = progress !== null;
 

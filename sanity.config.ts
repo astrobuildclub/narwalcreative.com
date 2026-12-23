@@ -15,20 +15,13 @@ import site from './docs/handleiding.md?raw';
 import { linkField } from 'sanity-plugin-link-field';
 import { media } from 'sanity-plugin-media';
 
-// Studio in de site (/admin): preview op hetzelfde domein. In de gedeployde
-// Studio op *.sanity.studio wijst de preview naar de live site.
-const SITE_URL = 'https://narwalcreative.netlify.app';
+// Studio in de site (/admin): preview op hetzelfde domein.
 const previewOrigin =
-  typeof location === 'undefined'
-    ? 'http://localhost:4321'
-    : location.hostname.endsWith('.sanity.studio')
-      ? SITE_URL
-      : location.origin;
+  typeof location === 'undefined' ? 'http://localhost:4321' : location.origin;
 
 export default defineConfig({
   name: 'narwal-creative',
   title: 'Narwal Creative',
-  // Vaste waarden zodat de gedeployde studio (sanity.studio) altijd werkt; .env wordt daar niet geladen
   projectId: 'q178y836',
   dataset: 'production',
   plugins: [
