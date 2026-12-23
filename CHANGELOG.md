@@ -11,6 +11,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ### Opgelost
 - Homepage-carrousel: een klik met een kleine muisbeweging opent nu meteen de case; Swiper zag dat als slepen en blokkeerde de link
+- Homepage-carrousel: na een klik tijdens een slidewissel bleef de nieuwe slide soms seconden lang onklikbaar
 
 ## [2026-12-23]
 
