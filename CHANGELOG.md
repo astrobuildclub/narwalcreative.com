@@ -9,6 +9,8 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+## [2026-12-23]
+
 ### Toegevoegd
 - Footer: vermelding `website by mieras.xyz`
 - Gallery Block: naast afbeeldingen nu ook video's (Bunny Stream), als stille loop in het formaat van de galerij
