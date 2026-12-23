@@ -7,6 +7,10 @@
   - interlude:idle   → start() + ScrollTrigger.refresh(). Pas dan, want tijdens de
     transitie staat de pagina verschoven en zou ScrollTrigger verkeerd meten.
 
+  Safari (WebKit): het scrollwiel blijft van de browser. Lenis is daar afgetopt op 60fps
+  en vaste elementen haperen (zie "Limitations" in de Lenis-README). scrollTo(), ankers
+  en stop() tijdens een transitie werken er wel gewoon.
+
   Geen autoToggle: die werkt via inline overflow en classes op <html>, en Astro
   vervangt de attributen van <html> bij elke swap.
 */
@@ -23,7 +27,11 @@ declare global {
   }
 }
 
+// Alle WebKit-browsers melden Apple als vendor; Chrome en Firefox op de Mac niet.
+const isWebKit = navigator.vendor.startsWith('Apple');
+
 const lenis = new Lenis({
+  smoothWheel: !isWebKit,
   autoRaf: false,
   anchors: true,
   allowNestedScroll: true,

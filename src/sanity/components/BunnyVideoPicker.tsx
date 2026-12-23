@@ -84,7 +84,7 @@ export function BunnyVideoPicker({ api, currentId, onClose, onSelect }: Props) {
       onClose={onClose}
     >
       <Box padding={4}>
-        <Stack space={4}>
+        <Stack gap={4}>
           <TextInput
             aria-label="Search videos"
             placeholder="Search by file name"
@@ -98,7 +98,7 @@ export function BunnyVideoPicker({ api, currentId, onClose, onSelect }: Props) {
             </Card>
           )}
 
-          <Grid columns={[1, 2, 3]} gap={3}>
+          <Grid gridTemplateColumns={[1, 2, 3]} gap={3}>
             {videos.map((video) => {
               const ready = video.status === 'ready';
               return (
@@ -114,7 +114,7 @@ export function BunnyVideoPicker({ api, currentId, onClose, onSelect }: Props) {
                   onClick={() => onSelect(video)}
                   style={{ cursor: ready ? 'pointer' : 'not-allowed' }}
                 >
-                  <Stack space={3}>
+                  <Stack gap={3}>
                     {ready && video.thumbnailUrl ? (
                       <img
                         src={video.thumbnailUrl}

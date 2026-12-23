@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { ImagesIcon } from '@sanity/icons';
+import { ImagesIcon } from '@sanity/icons/Images';
 
 export default defineType({
   name: 'galleryBlock',
@@ -15,7 +15,7 @@ export default defineType({
     defineField({
       name: 'gallery',
       type: 'array',
-      title: 'Gallery Images',
+      title: 'Images and videos',
       of: [
         {
           type: 'image',
@@ -34,6 +34,7 @@ export default defineType({
             }),
           ],
         },
+        { type: 'galleryVideo' },
       ],
       validation: (Rule) => Rule.min(1),
     }),
@@ -79,7 +80,7 @@ export default defineType({
     prepare({ title, gallery, layout }) {
       return {
         title: title || 'Gallery Block',
-        subtitle: `${gallery?.length || 0} images - ${layout} layout`,
+        subtitle: `${gallery?.length || 0} items - ${layout} layout`,
         media: ImagesIcon,
       };
     },

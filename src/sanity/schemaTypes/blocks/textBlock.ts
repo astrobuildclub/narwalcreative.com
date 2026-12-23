@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { TextIcon } from '@sanity/icons';
+import { TextIcon } from '@sanity/icons/Text';
 
 export default defineType({
   name: 'textBlock',

@@ -9,6 +9,37 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+## [2026-12-23]
+
+### Toegevoegd
+- Footer: vermelding `website by mieras.xyz`
+- Gallery Block: naast afbeeldingen nu ook video's (Bunny Stream), als stille loop in het formaat van de galerij
+- `scripts/case-media-to-bunny.mjs`: zet losse mp4-links en zware GIF's op zes casepagina's om naar Bunny Stream, met back-up en `revert`; zonder `--write` verandert er niets
+- Studio: tabblad *Media* (`sanity-plugin-media` 7) om afbeeldingen en bestanden te bekijken, zoeken, taggen en wissen; ook als keuze bij afbeeldingsvelden. Wissen is definitief, zie de handleiding. Bunny-video's staan er niet in
+- `scripts/migrate-videos-to-bunny.mjs cleanup`: wist Sanity-video's die exact gelijk in Bunny staan en nergens meer worden gebruikt; zonder `--write` verandert er niets
+
+### Gewijzigd
+- Studio: SEO-velden zijn eigen velden in plaats van `sanity-plugin-seofields` (`src/sanity/schemaTypes/objects/seoFields.ts`): titel, beschrijving, deelafbeelding en verbergen voor zoekmachines. Veldnamen en data blijven gelijk; ingevulde keywords, canonical en teksten voor Open Graph en X blijven werken, zijn alleen zichtbaar als ze gevuld zijn en kunnen worden leeggemaakt. Het SEO-voorbeeld vervalt.
+- Site Settings: uitleg bij *Site Description* en *Default SEO* over welke tekst en afbeelding gelden als een pagina zelf niets heeft
+- Projects en casepagina delen vanaf 1024px één grid (12 kolommen, `--grid-gutter`): de filters, Description, Industry, Services en Credits beginnen op de derde kolom van de projectkaarten, Info gelijk met Title. De kaarten op Projects gebruiken dezelfde tussenruimte. Credits staat daar onder Services in plaats van in een eigen kolom
+- Address Block: tekst in dezelfde stijl als de omschrijvingen in het Text Grid Block, met minder witruimte en links van minstens 24px hoog
+
+### Opgelost
+- Haperend scrollen in Safari: het scrollwiel is daar van de browser zelf in plaats van Lenis (`src/lib/lenis.ts`). In andere browsers blijft de smooth scroll
+- Stille loops in de carrousel, projectkaarten, Next Project en Video Blocks zonder bediening spelen alleen in beeld (`src/lib/loop-videos.ts`); voorheen draaiden ze op de homepage alle tien tegelijk door. In de carrousel speelt alleen de actieve slide
+- Projectkaarten laden afbeeldingen op de breedte van de kaart in plaats van het scherm, en de poster niet meer dubbel en vooraf
+- Video Block met een directe link: links met `&amp;` in plaats van `&` (gekopieerd uit een embedcode) laden nu ook, o.a. op Make it tiny. Make it matter.
+
+### Onderhoud
+- Project verhuisd van All This naar MIERAS: repo-link, bedrijf en contact in de handleiding aangepast
+- Netlify-build draait nu `npm ci && npm run build`, zodat er geen oude packages uit de cache meekomen
+- `package-lock.json`: ontbrekende regel toegevoegd, `npm ci` faalde met de npm-versie van Netlify (npm 10)
+- De vijf bestaande typefouten opgelost (`Hero`, `ProjectFooter`, `ProjectList`): `npx astro check` is nu schoon, dus een nieuwe fout valt meteen op
+- Sanity 4.22 → 6.28, met `@sanity/client` 8, `@sanity/ui` 4, `@sanity/icons` 5 (import per icoon), `@sanity/astro` 4, `@sanity/visual-editing` 6, `sanity-plugin-link-field` 3 en `@sanity/orderable-document-list` 3. `npm audit` van 40 naar 34 meldingen (high van 9 naar 3). Merkbaar in de Studio: rechte aanhalingstekens worden tijdens het typen gekruld en zoekresultaten kunnen anders sorteren.
+- Linkvelden: de keuze staat vast op intern, extern, e-mail en telefoon, zoals het was. Versie 3 van de plugin kent meer types, maar de site toont die niet.
+- Sanity blijft voorlopig op 6: versie 7 is van december 2026 en levert nog geen extra beveiligingswinst op. De plugins ondersteunen 7 al.
+- Ongebruikte packages verwijderd: `@sanity/codegen` en `@sanity/vision`.
+
 ## [2026-12-22]
 
 ### Toegevoegd

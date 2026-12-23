@@ -32,11 +32,9 @@ const hasMiddleColumn =
   Boolean(industry?.title) || Boolean(services && services.length > 0);
 
 const serviceTags = (services || [])
-  .filter((service) => service?.title)
-  .map((service) => ({
-    title: service.title,
-    variant: 'outline' as const,
-  }));
+  .map((service) => service?.title)
+  .filter((title): title is string => Boolean(title))
+  .map((title) => ({ title, variant: 'outline' as const }));
 ---
 
 <section class="project-footer page">
@@ -81,7 +79,7 @@ const serviceTags = (services || [])
         <div class="project-footer-column project-footer-credits">
           <h4 class="title">Credits</h4>
           <div class="project-footer-text">
-            <PortableText value={credits} components={components} />
+            <PortableText value={credits ?? []} components={components} />
           </div>
         </div>
       )
@@ -96,8 +94,8 @@ const serviceTags = (services || [])
 
   .project-footer-content {
     display: grid;
-    grid-template-columns: repeat(16, 1fr);
-    gap: var(--space-xl);
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: var(--grid-gutter);
   }
 
   .project-footer-info {
@@ -105,18 +103,29 @@ const serviceTags = (services || [])
   }
 
   .project-footer-taxonomies {
-    grid-column: 10 / 13;
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: var(--space-m);
   }
 
-  .project-footer-credits {
-    grid-column: 13 / 17;
-  }
+  /* Zelfde kolommen als Hero.astro: Info onder Title, de rest onder Description */
+  @media (min-width: 1024px) {
+    .project-footer-content {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      row-gap: var(--space-m);
+      /* De tweede rij vangt een lange Info op, zodat Credits direct onder Services blijft */
+      grid-template-rows: auto 1fr;
+    }
 
-  .project-footer-content:not(.has-credits) .project-footer-taxonomies {
-    grid-column: 10 / 17;
+    .project-footer-info {
+      grid-column: 3 / 9;
+      grid-row: 1 / span 2;
+    }
+
+    .project-footer-taxonomies,
+    .project-footer-credits {
+      grid-column: 9 / -1;
+    }
   }
 
   @media (min-width: 768px) and (max-width: 1023px) {
@@ -161,11 +170,7 @@ const serviceTags = (services || [])
     font-size: var(--fs--1);
     font-weight: 600;
     line-height: 1;
-    margin-block: 1rem;
-  }
-
-  .project-footer-taxonomy .title {
-    margin-top: 0;
+    margin-block: 0 var(--space-s);
   }
 
   .project-footer-taxonomy-value {

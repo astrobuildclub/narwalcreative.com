@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { FaceHappyIcon } from '@sanity/icons';
+import { FaceHappyIcon } from '@sanity/icons/FaceHappy';
 
 export default defineType({
   name: 'teamBlock',

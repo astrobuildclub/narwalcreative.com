@@ -133,6 +133,8 @@ const projectCards = projects.map((project: any) => {
   @media (min-width: 1024px) {
     .layout-list .project-list {
       grid-template-columns: repeat(6, minmax(0, 1fr));
+      /* Zelfde tussenruimte als PageIntro: de derde kaart lijnt uit met de filters */
+      column-gap: var(--grid-gutter);
     }
   }
 
@@ -267,10 +269,12 @@ const projectCards = projects.map((project: any) => {
   function initializeLoadMore() {
     if (isLoadMoreInitialized) return;
 
-    const sentinel = document.querySelector(
+    const sentinelElement = document.querySelector<HTMLElement>(
       '.load-more-sentinel',
-    ) as HTMLElement | null;
-    if (!sentinel) return;
+    );
+    if (!sentinelElement) return;
+    // Apart, zodat TypeScript ook in de functies hieronder weet dat hij bestaat
+    const sentinel: HTMLElement = sentinelElement;
 
     isLoadMoreInitialized = true;
 

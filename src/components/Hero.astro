@@ -1,7 +1,14 @@
 ---
-import type { Details } from '../types/projectdetails';
+import type { SanityImage } from '../sanity/types';
+
 type Props = {
-  data: Details;
+  data: {
+    title?: string;
+    intro?: string;
+    color?: string;
+    coverMedia?: SanityImage;
+    clients?: { title?: string }[];
+  };
 };
 
 const { data } = Astro.props;
@@ -16,23 +23,23 @@ const heroBackgroundColor = data.color;
 
 <section class:list={['hero page', { is_cover: isCover }]}>
   <div
-    class="mt-40 grid gap-4 md:grid-cols-12 md:gap-4 lg:mt-0 lg:grid-cols-16 lg:gap-12"
+    class="mt-40 grid gap-4 md:grid-cols-12 md:gap-4 lg:mt-0 lg:gap-[--grid-gutter]"
   >
-    <div class="title order-1 md:col-span-8 lg:order-2 lg:col-span-7">
+    <div class="title order-1 md:col-span-8 lg:order-2 lg:col-span-6">
       <h3 class="hero-meta">Title</h3>
       {heroTitle && <h1 class="hero-title">{heroTitle}</h1>}
     </div>
     {
       heroClients && (
-        <div class="hero-client order-2 md:col-span-4 lg:order-1 lg:col-span-3">
+        <div class="hero-client order-2 md:col-span-4 lg:order-1 lg:col-span-2">
           <h3 class="hero-meta">Client</h3>
-          {heroClients.map((client: any) => (
+          {heroClients.map((client) => (
             <span class=""> {client.title} </span>
           ))}
         </div>
       )
     }
-    <div class="order-3 md:col-span-12 lg:order-3 lg:col-span-6">
+    <div class="order-3 md:col-span-12 lg:order-3 lg:col-span-4 lg:col-start-9">
       <p class="hero-meta">Description</p>
       {
         heroDescription && (

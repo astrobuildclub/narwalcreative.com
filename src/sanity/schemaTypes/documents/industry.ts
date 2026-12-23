@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity';
-import { CaseIcon } from '@sanity/icons';
+import { CaseIcon } from '@sanity/icons/Case';
 
 export default defineType({
   name: 'industry',
