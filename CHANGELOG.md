@@ -10,6 +10,7 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 ## [Unreleased]
 
 ### Toegevoegd
+- Footer: vermelding `website by mieras.xyz`
 - Gallery Block: naast afbeeldingen nu ook video's (Bunny Stream), als stille loop in het formaat van de galerij
 - `scripts/case-media-to-bunny.mjs`: zet losse mp4-links en zware GIF's op zes casepagina's om naar Bunny Stream, met back-up en `revert`; zonder `--write` verandert er niets
 - Studio: tabblad *Media* (`sanity-plugin-media` 7) om afbeeldingen en bestanden te bekijken, zoeken, taggen en wissen; ook als keuze bij afbeeldingsvelden. Wissen is definitief, zie de handleiding. Bunny-video's staan er niet in
@@ -28,6 +29,8 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 - Video Block met een directe link: links met `&amp;` in plaats van `&` (gekopieerd uit een embedcode) laden nu ook, o.a. op Make it tiny. Make it matter.
 
 ### Onderhoud
+- Project verhuisd van All This naar MIERAS: repo-link, bedrijf en contact in de handleiding aangepast
+- Netlify-build draait nu `npm ci && npm run build`, zodat er geen oude packages uit de cache meekomen
 - De vijf bestaande typefouten opgelost (`Hero`, `ProjectFooter`, `ProjectList`): `npx astro check` is nu schoon, dus een nieuwe fout valt meteen op
 - Sanity 4.22 → 6.28, met `@sanity/client` 8, `@sanity/ui` 4, `@sanity/icons` 5 (import per icoon), `@sanity/astro` 4, `@sanity/visual-editing` 6, `sanity-plugin-link-field` 3 en `@sanity/orderable-document-list` 3. `npm audit` van 40 naar 34 meldingen (high van 9 naar 3). Merkbaar in de Studio: rechte aanhalingstekens worden tijdens het typen gekruld en zoekresultaten kunnen anders sorteren.
 - Linkvelden: de keuze staat vast op intern, extern, e-mail en telefoon, zoals het was. Versie 3 van de plugin kent meer types, maar de site toont die niet.

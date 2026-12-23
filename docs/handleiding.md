@@ -8,7 +8,7 @@ How to manage the site: where everything is and how to change it. The second hal
 |---|---|
 | **Studio** | `/admin` after the address of the site, for example `narwalcreative.com/admin` |
 
-Always log in the same way you accepted the invitation (Google, GitHub or email). No access? Ask All This to add you.
+Always log in the same way you accepted the invitation (Google, GitHub or email). No access? Ask MIERAS to add you.
 
 ## Where everything is
 

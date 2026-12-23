@@ -65,8 +65,8 @@ Modern, toegankelijke website gebouwd met [Astro](https://astro.build) en [Sanit
 ### 1. Clone de repository
 
 ```bash
-git clone https://github.com/astrobuildclub/narwal-astro-sanity.git
-cd narwal-astro-sanity
+git clone https://github.com/mieras/narwalcreative.com.git
+cd narwalcreative.com
 ```
 
 ### 2. Installeer dependencies
