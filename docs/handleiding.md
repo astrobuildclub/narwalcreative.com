@@ -85,6 +85,15 @@ A still from the video is shown until it plays. To choose your own, add a **Thum
 
 The **Media** tab at the top shows all images and files in the Studio. Search by name, filter by type or by whether something is in use, and add tags or folders to keep things together. In an image field you can open the same overview to pick an existing image. Videos you upload in a *Video Block* are not here: you find those with **Choose existing** in the block itself. Only a few older videos (*Upload (legacy)*) are still in Media.
 
+**Keep files small.** The Studio checks every image and file you add:
+
+- Over **5 MB** you see a warning. You can still publish, but a smaller file is better.
+- Over **20 MB** you can't publish. Is the file already used in published content? Then you only see a warning.
+
+Resize photos to 3200 pixels wide at most and save them as JPG. Is it a GIF? [Upload it as a video](#uploading-a-video) instead.
+
+A file that is too large has already been uploaded when you see the message. Remove it from the field, and delete it in **Media** if you don't need it.
+
 **Deleting in Media is permanent.** There is no trash and no version history for images and files, so nobody can bring them back. Before you delete:
 
 - Add the filter **In use** and set it to **False**. An image that is still used in a page or project, also in a draft, can't be deleted.
