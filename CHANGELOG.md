@@ -9,6 +9,9 @@ Eerdere wijzigingen (vóór oktober 2026) staan alleen in de git-geschiedenis.
 
 ## [Unreleased]
 
+### Toegevoegd
+- Studio: melding bij te grote afbeeldingen en bestanden (`src/sanity/lib/sanity-bestandsgrootte.ts`). Boven 5 MB een waarschuwing, boven 20 MB is publiceren geblokkeerd, behalve als het bestand al in gepubliceerde content staat. Uitleg in de handleiding
+
 ## [2026-12-23]
 
 ### Toegevoegd

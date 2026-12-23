@@ -5,6 +5,7 @@ import { schemaTypes } from './src/sanity/schemaTypes';
 import { presentationTool } from 'sanity/presentation';
 import { resolve } from './src/sanity/lib/resolve';
 import { structure } from './src/sanity/deskStructure';
+import { metBestandsgrootte } from './src/sanity/lib/sanity-bestandsgrootte';
 import { singletonActions, creatableTemplates } from './src/sanity/lib/singletons';
 // Tabblad Manual (_standards/SANITY.md §7): eerst de Narwal-tekst, dan de algemene uitleg over de Studio.
 // docs/handleiding-general.md is een vertaling van algemeen.md: wijzigt de standaard, werk hem dan bij.
@@ -55,7 +56,8 @@ export default defineConfig({
     }),
   ],
   schema: {
-    types: schemaTypes,
+    // Te grote bestanden: waarschuwing boven 5 MB, niet publiceren boven 20 MB (_standards/IMAGES.md §4)
+    types: metBestandsgrootte(schemaTypes, { taal: 'en' }),
     templates: creatableTemplates,
   },
   document: {
