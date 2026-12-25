@@ -11,6 +11,7 @@ import { singletonActions, creatableTemplates } from './src/sanity/lib/singleton
 import { handleiding } from './src/sanity/handleiding/handleiding';
 import general from './docs/handleiding-general.md?raw';
 import site from './docs/handleiding.md?raw';
+import { tickets } from './src/sanity/tickets/tickets';
 // plug-ins
 import { linkField } from 'sanity-plugin-link-field';
 import { media } from 'sanity-plugin-media';
@@ -44,6 +45,13 @@ export default defineConfig({
           disable: '/api/preview/disable',
         },
       },
+    }),
+    // Tabblad Tickets: meldingen van de redactie (_standards/TICKETS.md). Zonder PUBLIC_TICKETS_API geen tabblad.
+    tickets({
+      site: 'narwalcreative.com',
+      mail: 'studio@mieras.xyz',
+      api: import.meta.env.PUBLIC_TICKETS_API,
+      taal: 'en',
     }),
     handleiding({ taal: 'en', inhoud: [site, general] }),
     // Tabblad Media en bron bij afbeeldingsvelden. Bunny-video's staan hier niet in.

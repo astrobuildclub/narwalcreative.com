@@ -44,6 +44,16 @@
 - The site only places cookies after consent. YouTube and Vimeo videos ask for consent on the video itself.
 - Don't put other people's personal details on the site (names, photos of recognisable people) without their permission.
 
+## Reporting something
+
+Is there a **Tickets** tab at the top? Use it to report what is broken, what you want changed or what you want to know.
+
+1. Click **New ticket** and choose whether it is a bug, a new feature or a question.
+2. Describe what is going on and on which page. A screenshot helps, but leave out passwords and private data.
+3. Click **Send**. The same tab then shows the status and our replies: click a ticket to open it. Finished tickets are under **Closed**.
+
+Does a ticket say *Not confirmed*? Email it to be safe. Is the whole site down? Email or call right away.
+
 ## Getting help
 
 - **Change not showing?** Check that you have published it. Then reload the page.
