@@ -86,6 +86,7 @@ npm install
    - `PUBLIC_SANITY_PROJECT_ID`: Je Sanity Project ID (vind je in [Sanity Manage](https://www.sanity.io/manage))
    - `PUBLIC_SANITY_DATASET`: Meestal `"production"` of `"development"`
    - `PUBLIC_SANITY_API_VERSION`: API versie (standaard: `"2025-01-28"`)
+   - `PUBLIC_TICKETS_API`: adres van de tickets-function; leeg = geen tabblad *Tickets* in de Studio (`~/Code/_standards/TICKETS.md` §4)
    - `SANITY_API_READ_TOKEN`: server-only read token (rol Viewer), alleen nodig voor Visual Editing. Zonder token werkt de site gewoon, alleen de preview niet.
    - `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY`: server-only, voor video-uploads (Bunny → Stream → library → API). Ook `SANITY_API_READ_TOKEN` is daarvoor nodig.
 
@@ -291,6 +292,7 @@ Het project is geconfigureerd voor Netlify deployment:
    - `PUBLIC_SANITY_PROJECT_ID`
    - `PUBLIC_SANITY_DATASET`
    - `PUBLIC_SANITY_API_VERSION`
+   - `PUBLIC_TICKETS_API` (alleen Production en Branch deploys)
    - `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_CDN_HOSTNAME`, `BUNNY_STREAM_API_KEY` (de laatste als Secret; zelfde contexts als hieronder)
    - `SANITY_API_READ_TOKEN` (Secret; contexts Production, Deploy previews én Branch deploys, anders faalt de preview)
    - `MAILCHIMP_API_KEY` (markeer als "Secret" voor beveiliging)
